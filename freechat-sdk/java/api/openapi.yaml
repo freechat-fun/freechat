@@ -7582,7 +7582,7 @@ components:
           description: Thinking information
           type: string
         context:
-          description: Contextual information in this round of conversation (the external
+          description: Contextual information in this turn of conversation (the external
             RAG result can be passed in through this parameter)
           type: string
         messageId:
@@ -8112,7 +8112,7 @@ components:
           format: int32
           type: integer
         longTermMemoryWindowSize:
-          description: "Max rounds (a round includes a user message and a character\
+          description: "Max turns (a turn includes a user message and a character\
             \ reply) in the character's long term memory, 0 to disable"
           format: int32
           type: integer
@@ -9793,7 +9793,7 @@ components:
           format: int32
           type: integer
         longTermMemoryWindowSize:
-          description: Max rounds (a round includes a user message and a character
+          description: Max turns (a turn includes a user message and a character
             reply) in the character's long term memory
           format: int32
           type: integer

@@ -85,7 +85,7 @@ export class CharacterBackendDetailsDTO {
     */
     'messageWindowSize'?: number;
     /**
-    * Max rounds (a round includes a user message and a character reply) in the character\'s long term memory
+    * Max turns (a turn includes a user message and a character reply) in the character\'s long term memory
     */
     'longTermMemoryWindowSize'?: number;
     /**

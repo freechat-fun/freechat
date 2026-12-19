@@ -210,7 +210,7 @@ public class ChatMessageDTO {
   }
 
   /**
-   * Contextual information in this round of conversation (the external RAG result can be passed in through this parameter)
+   * Contextual information in this turn of conversation (the external RAG result can be passed in through this parameter)
    * @return context
    */
   @javax.annotation.Nullable

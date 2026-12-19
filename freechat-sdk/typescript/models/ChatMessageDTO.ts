@@ -39,7 +39,7 @@ export class ChatMessageDTO {
     */
     'thinking'?: string;
     /**
-    * Contextual information in this round of conversation (the external RAG result can be passed in through this parameter)
+    * Contextual information in this turn of conversation (the external RAG result can be passed in through this parameter)
     */
     'context'?: string;
     /**

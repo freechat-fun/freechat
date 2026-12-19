@@ -79,7 +79,7 @@ import { HelpIcon } from '../../components/icon';
 import { objectsEqual } from '../../libs/js_utils';
 import { Theme } from '@mui/material';
 
-type MessageRound = {
+type MessageTurn = {
   user: ChatMessageDTO;
   assistant: ChatMessageDTO;
 };
@@ -136,8 +136,8 @@ export default function PromptEditor({
   const [tag, setTag] = useState<string>();
   const [models, setModels] = useState<AiModelInfoDTO[]>([]);
 
-  const [rounds, setRounds] = useState<MessageRound[]>([]);
-  const [editRound, setEditRound] = useState(false);
+  const [turns, setTurns] = useState<MessageTurn[]>([]);
+  const [editTurn, setEditTurn] = useState(false);
   const [editUserName, setEditUserName] = useState<string | undefined>('user');
   const [editAssistantName, setEditAssistantName] = useState<
     string | undefined
@@ -160,7 +160,7 @@ export default function PromptEditor({
     },
   ];
 
-  const roundItemStyle = (theme: Theme) => ({
+  const turnItemStyle = (theme: Theme) => ({
     width: '100%',
     mr: 'auto',
     justifyContent: 'flex-end',
@@ -311,7 +311,7 @@ export default function PromptEditor({
 
   useEffect(() => {
     if (originName.current) {
-      setRounds(messagesToRounds(messages));
+      setTurns(messagesToTurns(messages));
       setInputs((prevInputs) =>
         extractVariables(getEditRecord(JSON.stringify(prevInputs)))
       );
@@ -428,31 +428,31 @@ export default function PromptEditor({
     }
   }
 
-  function handleRoundRemoved(round: MessageRound) {
+  function handleTurnRemoved(turn: MessageTurn) {
     const newMessages = messages.filter(
-      (message) => message !== round.assistant && message !== round.user
+      (message) => message !== turn.assistant && message !== turn.user
     );
     setMessages(newMessages);
   }
 
-  function handleRoundEdit(): void {
-    if (rounds.length > 0) {
-      const round = rounds[rounds.length - 1];
+  function handleTurnEdit(): void {
+    if (turns.length > 0) {
+      const turn = turns[turns.length - 1];
       setEditUserName(
-        (round.user.name || round.user.role || 'user').toUpperCase()
+        (turn.user.name || turn.user.role || 'user').toUpperCase()
       );
       setEditAssistantName(
         (
-          round.assistant.name ||
-          round.assistant.role ||
+          turn.assistant.name ||
+          turn.assistant.role ||
           'assistant'
         ).toUpperCase()
       );
     }
-    setEditRound(true);
+    setEditTurn(true);
   }
 
-  function handleRoundCommit(): void {
+  function handleTurnCommit(): void {
     const currentUserMessage = new ChatMessageDTO();
     currentUserMessage.role = 'user';
     currentUserMessage.name = editUserName;
@@ -464,7 +464,7 @@ export default function PromptEditor({
     setMessageText(currentAssistantMessage, editAssistantContent);
 
     setMessages([...messages, currentUserMessage, currentAssistantMessage]);
-    setEditRound(false);
+    setEditTurn(false);
   }
 
   function handleInputsChange(k: string, v: string): void {
@@ -617,13 +617,13 @@ export default function PromptEditor({
       .catch(handleError);
   }
 
-  function messagesToRounds(
+  function messagesToTurns(
     messages: ChatMessageDTO[] | undefined
-  ): MessageRound[] {
-    const rounds: MessageRound[] = [];
+  ): MessageTurn[] {
+    const turns: MessageTurn[] = [];
 
     if (!messages) {
-      return rounds;
+      return turns;
     }
 
     for (let i = 0; i < messages.length; i = i + 2) {
@@ -638,16 +638,16 @@ export default function PromptEditor({
           user = messages[i + 1];
         }
 
-        const round: MessageRound = {
+        const turn: MessageTurn = {
           assistant: assistant,
           user: user,
         };
 
-        rounds.push(round);
+        turns.push(turn);
       }
     }
 
-    return rounds;
+    return turns;
   }
 
   function recordToUpdateRequest(record: PromptDetailsDTO): PromptUpdateDTO {
@@ -874,19 +874,19 @@ export default function PromptEditor({
                       <HelpIcon />
                     </OptionTooltip>
                     <IconButton
-                      disabled={editRound}
+                      disabled={editTurn}
                       color="primary"
-                      onClick={() => handleRoundEdit()}
+                      onClick={() => handleTurnEdit()}
                     >
                       <AddCircleRounded />
                     </IconButton>
                   </FlexBox>
-                  {rounds.length > 0 && (
+                  {turns.length > 0 && (
                     <Fragment>
                       <Divider sx={{ mx: 2 }} />
-                      {rounds?.map((round, index) => {
+                      {turns?.map((turn, index) => {
                         return (
-                          <FlexBox key={`round-${index}`} sx={roundItemStyle}>
+                          <FlexBox key={`turn-${index}`} sx={turnItemStyle}>
                             <GridBox
                               sx={{
                                 flex: 1,
@@ -898,33 +898,33 @@ export default function PromptEditor({
                                 variant="outlined"
                                 color="success"
                                 label={(
-                                  round.user.name ||
-                                  round.user.role ||
+                                  turn.user.name ||
+                                  turn.user.role ||
                                   'user'
                                 ).toUpperCase()}
                               />
                               <TypographyContent>
-                                {getMessageText(round.user)}
+                                {getMessageText(turn.user)}
                               </TypographyContent>
                               <Chip
                                 size="small"
                                 variant="outlined"
                                 color="warning"
                                 label={(
-                                  round.assistant.name ||
-                                  round.assistant.role ||
+                                  turn.assistant.name ||
+                                  turn.assistant.role ||
                                   'assistant'
                                 ).toUpperCase()}
                               />
                               <TypographyContent>
-                                {getMessageText(round.assistant)}
+                                {getMessageText(turn.assistant)}
                               </TypographyContent>
                             </GridBox>
                             <IconButton
                               sx={{
                                 mr: 4,
                               }}
-                              onClick={() => handleRoundRemoved(round)}
+                              onClick={() => handleTurnRemoved(turn)}
                             >
                               <RemoveCircleOutlineRounded />
                             </IconButton>
@@ -933,8 +933,8 @@ export default function PromptEditor({
                       })}
                     </Fragment>
                   )}
-                  {editRound && (
-                    <FlexBox sx={roundItemStyle}>
+                  {editTurn && (
+                    <FlexBox sx={turnItemStyle}>
                       <Box
                         sx={{
                           flex: 1,
@@ -943,7 +943,7 @@ export default function PromptEditor({
                           gap: 1,
                         }}
                       >
-                        {rounds.length > 0 ? (
+                        {turns.length > 0 ? (
                           <Chip
                             size="small"
                             variant="filled"
@@ -966,7 +966,7 @@ export default function PromptEditor({
                             setEditUserContent(event.target.value)
                           }
                         />
-                        {rounds.length > 0 ? (
+                        {turns.length > 0 ? (
                           <Chip
                             size="small"
                             variant="filled"
@@ -994,7 +994,7 @@ export default function PromptEditor({
                         sx={{
                           mx: 1,
                         }}
-                        onClick={() => handleRoundCommit()}
+                        onClick={() => handleTurnCommit()}
                       >
                         <CheckCircleOutlineRounded />
                       </IconButton>
@@ -1002,7 +1002,7 @@ export default function PromptEditor({
                         sx={{
                           mr: 4,
                         }}
-                        onClick={() => setEditRound(false)}
+                        onClick={() => setEditTurn(false)}
                       >
                         <CancelOutlined />
                       </IconButton>
