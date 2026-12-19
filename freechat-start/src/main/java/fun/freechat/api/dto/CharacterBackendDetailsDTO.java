@@ -63,7 +63,7 @@ public class CharacterBackendDetailsDTO extends TraceableDTO {
 
     @Schema(
             description =
-                    "Max rounds (a round includes a user message and a character reply) in the character's long term memory")
+                    "Max turns (a turn includes a user message and a character reply) in the character's long term memory")
     private Integer longTermMemoryWindowSize;
 
     @Schema(description = "Minutes to wait for a proactive chat")

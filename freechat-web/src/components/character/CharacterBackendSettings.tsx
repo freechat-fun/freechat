@@ -410,7 +410,7 @@ const CharacterBackendSettings = forwardRef<
             </Typography>
             <OptionTooltip
               title={t(
-                'Set the maximum number of long term memory rounds (a round includes a user message and a character reply) sent to the model, 0 to disable. Recalled long-term memory messages will be placed at the top of the historical message window.'
+                'Set the maximum number of long term memory turns (a turn includes a user message and a character reply) sent to the model, 0 to disable. Recalled long-term memory messages will be placed at the top of the historical message window.'
               )}
             >
               <HelpIcon />

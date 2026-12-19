@@ -403,7 +403,7 @@ public class CharacterBackendDTO {
   }
 
   /**
-   * Max rounds (a round includes a user message and a character reply) in the character&#39;s long term memory, 0 to disable
+   * Max turns (a turn includes a user message and a character reply) in the character&#39;s long term memory, 0 to disable
    * @return longTermMemoryWindowSize
    */
   @javax.annotation.Nullable

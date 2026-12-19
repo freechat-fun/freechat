@@ -45,7 +45,7 @@ class CharacterBackendDetailsDTO(BaseModel):
     image_api_key_value: Optional[StrictStr] = Field(default=None, description="Api key value for image model", alias="imageApiKeyValue")
     image_params: Optional[StrictStr] = Field(default=None, description="Parameters for image model", alias="imageParams")
     message_window_size: Optional[StrictInt] = Field(default=None, description="Max messages in the character's memory", alias="messageWindowSize")
-    long_term_memory_window_size: Optional[StrictInt] = Field(default=None, description="Max rounds (a round includes a user message and a character reply) in the character's long term memory", alias="longTermMemoryWindowSize")
+    long_term_memory_window_size: Optional[StrictInt] = Field(default=None, description="Max turns (a turn includes a user message and a character reply) in the character's long term memory", alias="longTermMemoryWindowSize")
     proactive_chat_waiting_time: Optional[StrictInt] = Field(default=None, description="Minutes to wait for a proactive chat", alias="proactiveChatWaitingTime")
     init_quota: Optional[StrictInt] = Field(default=None, description="Initial quota when opening a chat", alias="initQuota")
     quota_type: Optional[StrictStr] = Field(default=None, description="Quota type: messages | tokens | none (not limited)", alias="quotaType")

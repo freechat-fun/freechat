@@ -52,7 +52,7 @@ public class ChatMessageDTO {
 
     @Schema(
             description =
-                    "Contextual information in this round of conversation (the external RAG result can be passed in through this parameter)")
+                    "Contextual information in this turn of conversation (the external RAG result can be passed in through this parameter)")
     private String context;
 
     @Schema(description = "Message identifier")

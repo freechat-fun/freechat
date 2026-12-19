@@ -35,7 +35,7 @@ class ChatMessageDTO(BaseModel):
     contents: Optional[List[ChatContentDTO]] = Field(default=None, description="default: dialogue content; tool_result: tool call result, serialized as json")
     tool_calls: Optional[List[ChatToolCallDTO]] = Field(default=None, description="Tool calls information during the conversation", alias="toolCalls")
     thinking: Optional[StrictStr] = Field(default=None, description="Thinking information")
-    context: Optional[StrictStr] = Field(default=None, description="Contextual information in this round of conversation (the external RAG result can be passed in through this parameter)")
+    context: Optional[StrictStr] = Field(default=None, description="Contextual information in this turn of conversation (the external RAG result can be passed in through this parameter)")
     message_id: Optional[StrictInt] = Field(default=None, description="Message identifier", alias="messageId")
     additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["role", "name", "contents", "toolCalls", "thinking", "context", "messageId"]

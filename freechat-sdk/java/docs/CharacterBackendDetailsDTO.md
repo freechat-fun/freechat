@@ -25,7 +25,7 @@ Character backend detailed information
 |**imageApiKeyValue** | **String** | Api key value for image model |  [optional] |
 |**imageParams** | **String** | Parameters for image model |  [optional] |
 |**messageWindowSize** | **Integer** | Max messages in the character&#39;s memory |  [optional] |
-|**longTermMemoryWindowSize** | **Integer** | Max rounds (a round includes a user message and a character reply) in the character&#39;s long term memory |  [optional] |
+|**longTermMemoryWindowSize** | **Integer** | Max turns (a turn includes a user message and a character reply) in the character&#39;s long term memory |  [optional] |
 |**proactiveChatWaitingTime** | **Integer** | Minutes to wait for a proactive chat |  [optional] |
 |**initQuota** | **Long** | Initial quota when opening a chat |  [optional] |
 |**quotaType** | **String** | Quota type: messages | tokens | none (not limited) |  [optional] |

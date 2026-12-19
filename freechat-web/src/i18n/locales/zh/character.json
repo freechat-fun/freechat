@@ -36,7 +36,7 @@
   "Do you really want to delete this document?": "你真的想删除这篇文档吗？",
   "Character backend parameters": "角色后端参数",
   "Set the maximum number of historical messages sent to the model.": "设置发送给模型的历史消息最大数量",
-  "Set the maximum number of long term memory rounds (a round includes a user message and a character reply) sent to the model, 0 to disable. Recalled long-term memory messages will be placed at the top of the historical message window.": "设置发送到模型的长期记忆的最大轮次数量（一个轮次包括一条用户消息和一条角色回复），0 表示禁用。召回的长期记忆消息将放置在历史消息窗口的顶部。",
+  "Set the maximum number of long term memory turns (a turn includes a user message and a character reply) sent to the model, 0 to disable. Recalled long-term memory messages will be placed at the top of the historical message window.": "设置发送到模型的长期记忆的最大轮次数量（一个轮次包括一条用户消息和一条角色回复），0 表示禁用。召回的长期记忆消息将放置在历史消息窗口的顶部。",
   "Set the number of minutes to wait before evoking a proactive message, 0 to disable.": "设置在发出主动消息之前等待的分钟数，0 表示禁用。",
   "Adjust prompt words.": "调整提示词。",
   "Set up the moderation model.": "设置审核模型",

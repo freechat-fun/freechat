@@ -392,11 +392,11 @@ export function createPromptForCharacter(
     variables['USER_PROFILE'] =
       '*(Preset user profile, can be changed when creating a chat)*';
     variables['RELEVANT_INFORMATION'] =
-      '*(Relevant information for each round of conversation)*';
+      '*(Relevant information for each turn of conversation)*';
     variables['CHAT_CONTEXT'] =
       '*(Chat context information, can be set when creating a chat)*';
     variables['MESSAGE_CONTEXT'] =
-      '*(Injected relevant information for the current round of conversation)*';
+      '*(Injected relevant information for the current turn of conversation)*';
     variables['CURRENT_TIME'] = '*(Current time, format: yyyy-MM-dd HH:mm:ss)*';
     variables['input'] = '*(User input)*';
 
