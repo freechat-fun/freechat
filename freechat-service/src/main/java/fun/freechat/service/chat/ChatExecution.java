@@ -3,6 +3,7 @@ package fun.freechat.service.chat;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.ToolExecutionResultMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.model.ModelProvider;
@@ -15,6 +16,9 @@ import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.TokenStream;
+import dev.langchain4j.service.tool.HallucinatedToolNameStrategy;
+import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
+import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutor;
 import fun.freechat.langchain4j.memory.chat.SystemAlwaysOnTopMessageWindowChatMemory;
 import java.util.LinkedHashMap;
@@ -22,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -33,6 +38,7 @@ public final class ChatExecution {
     private final Map<ToolSpecification, ToolExecutor> tools;
     private final fun.freechat.service.skills.SkillInvocation skills;
     private final ChatSession.InvocationTools invocation;
+    private final AtomicBoolean toolRoundFailed = new AtomicBoolean();
     private ChatResponse pending;
     private Long messageId;
 
@@ -62,6 +68,9 @@ public final class ChatExecution {
                         });
                 error = false;
                 return result;
+            } catch (Error failure) {
+                toolRoundFailed.set(true);
+                throw failure;
             } finally {
                 if (run != null) run.toolCompleted(request, error);
             }
@@ -173,6 +182,11 @@ public final class ChatExecution {
 
             @Override
             public void add(ChatMessage message) {
+                // LangChain4j 1.25+ appends synthetic/partial tool results when aborting a failed round;
+                // FreeChat aborts failed tool rounds without persisting any tool results.
+                if (toolRoundFailed.get() && message instanceof ToolExecutionResultMessage) {
+                    return;
+                }
                 guard(() -> {
                     // Input is already persisted; AiServices' required invocation message is execution-only.
                     if (message instanceof UserMessage) {
@@ -208,6 +222,8 @@ public final class ChatExecution {
                 throw new UnsupportedOperationException("Execution cannot clear chat history");
             }
         };
+        ToolArgumentsErrorHandler argumentsErrorHandler = session.getToolArgumentsErrorHandler();
+        ToolExecutionErrorHandler executionErrorHandler = session.getToolExecutionErrorHandler();
         return AiServices.builder(type)
                 .chatMemoryProvider(ignored -> executionMemory)
                 .userMessageProvider(ignored -> "Continue the prepared conversation")
@@ -219,8 +235,30 @@ public final class ChatExecution {
                 })
                 .tools(tools)
                 .maxToolCallingRoundTrips(session.getMaxToolRounds())
-                .toolArgumentsErrorHandler(session.getToolArgumentsErrorHandler())
-                .toolExecutionErrorHandler(session.getToolExecutionErrorHandler());
+                .hallucinatedToolNameStrategy(request -> {
+                    try {
+                        return HallucinatedToolNameStrategy.THROW_EXCEPTION.apply(request);
+                    } catch (RuntimeException | Error failure) {
+                        toolRoundFailed.set(true);
+                        throw failure;
+                    }
+                })
+                .toolArgumentsErrorHandler((error, context) -> {
+                    try {
+                        return argumentsErrorHandler.handle(error, context);
+                    } catch (RuntimeException | Error failure) {
+                        toolRoundFailed.set(true);
+                        throw failure;
+                    }
+                })
+                .toolExecutionErrorHandler((error, context) -> {
+                    try {
+                        return executionErrorHandler.handle(error, context);
+                    } catch (RuntimeException | Error failure) {
+                        toolRoundFailed.set(true);
+                        throw failure;
+                    }
+                });
     }
 
     interface Synchronous {
