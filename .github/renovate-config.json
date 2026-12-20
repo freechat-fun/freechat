@@ -1,0 +1,28 @@
+{
+  "platform": "github",
+  "repositories": [
+    "freechat-fun/freechat"
+  ],
+  "repositoryCache": "enabled",
+  "urlReplacements": [
+    {
+      "matchUrlPrefix": "https://repo.maven.apache.org/maven2/",
+      "replaceUrlPrefix": "https://maven-central.storage-download.googleapis.com/maven2/"
+    },
+    {
+      "matchUrlPrefix": "https://repo1.maven.org/maven2/",
+      "replaceUrlPrefix": "https://maven-central.storage-download.googleapis.com/maven2/"
+    }
+  ],
+  "hostRules": [
+    {
+      "matchHost": "repo.maven.apache.org",
+      "concurrentRequestLimit": 2,
+      "maxRequestsPerSecond": 2
+    },
+    {
+      "matchHost": "maven-central.storage-download.googleapis.com",
+      "concurrentRequestLimit": 4
+    }
+  ]
+}

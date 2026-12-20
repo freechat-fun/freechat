@@ -1,0 +1,104 @@
+name: Renovate
+
+on:
+  schedule:
+    # Run twice daily off the top of the hour (02:23 and 14:23 UTC) to avoid cron congestion
+    - cron: '23 2,14 * * *'
+  workflow_dispatch:
+    inputs:
+      repoCache:
+        description: 'Repository cache mode'
+        type: choice
+        default: enabled
+        options:
+          - enabled
+          - disabled
+          - reset
+      logLevel:
+        description: 'Renovate log level'
+        type: choice
+        default: info
+        options:
+          - info
+          - debug
+      dryRun:
+        description: 'Dry-run mode (none = create/update PRs normally)'
+        type: choice
+        default: none
+        options:
+          - none
+          - lookup
+          - full
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CACHE_DIR: /tmp/renovate/cache/renovate/repository
+  CACHE_KEY: renovate-repo-cache
+
+jobs:
+  renovate:
+    name: Self-hosted Renovate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Verify Renovate token
+        env:
+          TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Missing repository secret RENOVATE_TOKEN. Create a GitHub PAT (classic: repo + workflow, or fine-grained: Contents/Issues/Pull requests/Workflows read & write) and save it as repository secret RENOVATE_TOKEN."
+            exit 1
+          fi
+
+      - name: Configure dry-run mode
+        if: inputs.dryRun != '' && inputs.dryRun != 'none'
+        run: echo "RENOVATE_DRY_RUN=${{ inputs.dryRun }}" >> "$GITHUB_ENV"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Restore Renovate cache
+        id: cache-restore
+        if: inputs.repoCache != 'disabled' && inputs.repoCache != 'reset'
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: ${{ env.CACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ${{ env.CACHE_KEY }}-
+
+      - name: Fix restored cache ownership
+        if: steps.cache-restore.outputs.cache-matched-key != ''
+        run: sudo chown -R 12021:0 /tmp/renovate/
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.3
+        with:
+          configurationFile: .github/renovate-config.json
+          token: ${{ secrets.RENOVATE_TOKEN }}
+        env:
+          GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+          RENOVATE_REPOSITORY_CACHE: ${{ inputs.repoCache || 'enabled' }}
+
+      - name: Prepare cache for saving
+        id: prepare-cache
+        if: inputs.repoCache != 'disabled' && steps.cache-restore.outputs.cache-hit != 'true' && (inputs.dryRun == '' || inputs.dryRun == 'none')
+        run: |
+          if [ -d "$CACHE_DIR" ]; then
+            sudo chown -R "$(id -u):$(id -g)" /tmp/renovate/
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save Renovate cache
+        if: steps.prepare-cache.outputs.exists == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: ${{ env.CACHE_KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
