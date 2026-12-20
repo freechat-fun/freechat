@@ -26,6 +26,7 @@ import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 import dev.langchain4j.model.output.FinishReason;
 import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.service.TokenStream;
+import dev.langchain4j.service.tool.ToolErrorHandlerResult;
 import dev.langchain4j.service.tool.ToolExecutor;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 import dev.langchain4j.store.memory.chat.InMemoryChatMemoryStore;
@@ -386,6 +387,57 @@ class ChatExecutionTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void partialToolRoundFailureDoesNotPersistEarlierResultsOrSyntheticErrors(boolean streaming) {
+        Fixture f = new Fixture(true, false);
+        ToolExecutionRequest first = call("first", "lookup");
+        ToolExecutionRequest second = call("second", "fetch");
+        f.failToolId = "second";
+        f.toolFailure = new IllegalArgumentException("second tool failed");
+        ChatResponse response = tools("partial-failure", FIRST_USAGE, first, second);
+
+        Throwable failure = rootCause(assertThrows(RuntimeException.class, () -> f.run(streaming, List.of(response))));
+
+        assertInstanceOf(IllegalStateException.class, failure);
+        assertEquals("Chat tool execution failed", failure.getMessage());
+        assertEquals(0, failure.getSuppressed().length);
+        assertEquals(1, f.provider.requests.size());
+        assertEquals(List.of(first, second), f.executed);
+        assertEquals(append(f.prepared, response.aiMessage()), f.memory.messages());
+        assertEquals(1, f.store.snapshots.size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void nonFatalToolErrorHandlerStillPersistsErrorResultAndContinues(boolean streaming) {
+        Fixture f = new Fixture(true, false);
+        f.toolFailure = new IllegalArgumentException("recoverable tool failure");
+        f.session
+                .getAiServiceContext()
+                .toolService
+                .executionErrorHandler((error, context) -> ToolErrorHandlerResult.text("handled safely"));
+        ToolExecutionRequest tool = call("recoverable", "lookup");
+        ChatResponse toolCall = tools("tool-call", FIRST_USAGE, tool);
+        ChatResponse finalAnswer = answer("final", "recovered answer", FINAL_USAGE);
+
+        ChatResponse result = f.run(streaming, List.of(toolCall, finalAnswer));
+
+        assertEquals(finalAnswer.aiMessage(), result.aiMessage());
+        assertEquals(2, f.provider.requests.size());
+        ToolExecutionResultMessage expectedError = ToolExecutionResultMessage.builder()
+                .id(tool.id())
+                .toolName(tool.name())
+                .text("handled safely")
+                .isError(true)
+                .build();
+        assertEquals(
+                append(f.prepared, toolCall.aiMessage(), expectedError),
+                f.provider.requests.get(1).messages());
+        assertEquals(
+                append(f.prepared, toolCall.aiMessage(), expectedError, finalAnswer.aiMessage()), f.memory.messages());
+    }
+
     @Test
     void freshExecutionsContinueTheSameSessionWithoutAddingInputOrReusingPendingUsage() {
         Fixture f = new Fixture(true, true);
@@ -700,6 +752,7 @@ class ChatExecutionTest {
         final List<ToolExecutionRequest> executed = new ArrayList<>();
         final List<Object> toolMemoryIds = new ArrayList<>();
         final AtomicInteger moderations = new AtomicInteger();
+        String failToolId;
         RuntimeException toolFailure;
         Pair<ChatResponse, Long> lastReply;
         Terminal terminal;
@@ -724,7 +777,7 @@ class ChatExecutionTest {
                 events.add("tool:" + request.id());
                 executed.add(request);
                 toolMemoryIds.add(id);
-                if (toolFailure != null) {
+                if (toolFailure != null && (failToolId == null || failToolId.equals(request.id()))) {
                     throw toolFailure;
                 }
                 return toolText(request);
