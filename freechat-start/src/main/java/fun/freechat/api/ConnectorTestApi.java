@@ -16,6 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.ConnectorTestApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @RequestMapping("/api/v2/connector")
 @Tag(name = "Connector", description = "Private, user-owned remote MCP connectors")

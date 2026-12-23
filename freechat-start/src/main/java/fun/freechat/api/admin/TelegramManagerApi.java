@@ -21,6 +21,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.admin.TelegramManagerApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Telegram Manager (for admin)", description = "Inspect Telegram chat bindings and message history.")
 @RequestMapping("/api/v2/admin/chat/tg")

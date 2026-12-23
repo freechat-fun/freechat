@@ -3,10 +3,10 @@ package fun.freechat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import fun.freechat.api.SkillApi;
-import fun.freechat.api.SkillApiErrors;
 import fun.freechat.api.access.RoleBasedPermissionEvaluator;
 import fun.freechat.api.dto.*;
+import fun.freechat.api.v3.SkillApi;
+import fun.freechat.api.v3.SkillApiErrors;
 import fun.freechat.model.User;
 import fun.freechat.service.skills.*;
 import fun.freechat.service.tools.network.SkillSourceFetcher;

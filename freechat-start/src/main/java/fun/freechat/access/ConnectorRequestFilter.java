@@ -17,14 +17,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class ConnectorRequestFilter extends OncePerRequestFilter {
     private static final int MAX_REQUEST_BYTES = 64 * 1024;
-    private static final org.springframework.web.util.pattern.PathPattern PATH =
+    private static final org.springframework.web.util.pattern.PathPattern V2_PATH =
             org.springframework.web.util.pattern.PathPatternParser.defaultInstance.parse(
                     "/api/v2/connector/{*remaining}");
+    private static final org.springframework.web.util.pattern.PathPattern V3_PATH =
+            org.springframework.web.util.pattern.PathPatternParser.defaultInstance.parse(
+                    "/api/v3/connector/{*remaining}");
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String raw = request.getRequestURI().substring(request.getContextPath().length());
-        return !PATH.matches(org.springframework.http.server.PathContainer.parsePath(raw));
+        var path = org.springframework.http.server.PathContainer.parsePath(raw);
+        return !V3_PATH.matches(path) && !V2_PATH.matches(path);
     }
 
     @Override

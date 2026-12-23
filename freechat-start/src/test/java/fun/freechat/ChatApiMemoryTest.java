@@ -9,8 +9,8 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.output.TokenUsage;
-import fun.freechat.api.ChatApi;
 import fun.freechat.api.dto.ChatMessageDTO;
+import fun.freechat.api.v3.ChatApi;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.User;
 import fun.freechat.service.character.CharacterService;
@@ -162,7 +162,7 @@ class ChatApiMemoryTest {
     @Test
     void malformedStreamInputRemainsHttpBeforeAdmission() throws Exception {
         MockMvc mvc = MockMvcBuilders.standaloneSetup(api).build();
-        mvc.perform(post("/api/v2/chat/send/stream/chat")
+        mvc.perform(post("/api/v3/chat/send/stream/chat")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{"))
                 .andExpect(status().isBadRequest())
@@ -414,7 +414,7 @@ class ChatApiMemoryTest {
     void synchronousMemoryPreparationDeferralStillReturnsRetryableHttpError() throws Exception {
         doThrow(new PreparationDeferredException(PRIVATE)).when(chats).send(eq("chat"), any(), isNull());
         MockMvc mvc = MockMvcBuilders.standaloneSetup(api).build();
-        MvcResult result = mvc.perform(post("/api/v2/chat/send/chat")
+        MvcResult result = mvc.perform(post("/api/v3/chat/send/chat")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"role\":\"user\",\"contents\":[{\"type\":\"text\",\"content\":\"hello\"}]}"))
                 .andExpect(status().isServiceUnavailable())
@@ -441,8 +441,8 @@ class ChatApiMemoryTest {
 
     private static MockHttpServletRequestBuilder streamRequest(boolean assistant) {
         return assistant
-                ? get("/api/v2/chat/send/stream/assistant/chat/assistant")
-                : post("/api/v2/chat/send/stream/chat")
+                ? get("/api/v3/chat/send/stream/assistant/chat/assistant")
+                : post("/api/v3/chat/send/stream/chat")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"role\":\"user\",\"contents\":[{\"type\":\"text\",\"content\":\"hello\"}]}");
     }

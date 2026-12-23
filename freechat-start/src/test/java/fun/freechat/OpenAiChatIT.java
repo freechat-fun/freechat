@@ -230,7 +230,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         promptId = testClient
                 .post()
-                .uri("/api/v2/prompt")
+                .uri("/api/v3/prompt")
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
                 .exchange()
@@ -254,7 +254,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         promptTaskId = testClient
                 .post()
-                .uri("/api/v2/prompt/task")
+                .uri("/api/v3/prompt/task")
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
@@ -281,7 +281,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         Long characterId = testClient
                 .post()
-                .uri("/api/v2/character")
+                .uri("/api/v3/character")
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
                 .exchange()
@@ -300,7 +300,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_publish_character() {
         Long characterId = testClient
                 .post()
-                .uri("/api/v2/character/publish/" + uidToId(characterUid))
+                .uri("/api/v3/character/publish/" + uidToId(characterUid))
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
                 .expectStatus()
@@ -333,7 +333,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         backendId = testClient
                 .post()
-                .uri("/api/v2/character/backend/" + characterUid)
+                .uri("/api/v3/character/backend/" + characterUid)
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
@@ -353,7 +353,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .put()
-                .uri("/api/v2/character/backend/" + backendId)
+                .uri("/api/v3/character/backend/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
                 .exchange()
@@ -374,7 +374,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/chat")
+                .uri("/api/v3/chat")
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -394,7 +394,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         chatId = testClient
                 .post()
-                .uri("/api/v2/chat")
+                .uri("/api/v3/chat")
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -417,7 +417,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         LlmResultDTO result = testClient
                 .post()
-                .uri("/api/v2/chat/send/" + chatId)
+                .uri("/api/v3/chat/send/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -443,7 +443,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         System.out.println(USER_NICKNAME + ": " + content.getContent());
         testClient
                 .post()
-                .uri("/api/v2/chat/send/stream/" + chatId)
+                .uri("/api/v3/chat/send/stream/" + chatId)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -475,7 +475,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_get_message_usage() {
         MemoryUsageDTO usage = testClient
                 .get()
-                .uri("/api/v2/chat/memory/usage/" + chatId)
+                .uri("/api/v3/chat/memory/usage/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -498,7 +498,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/chat/send/" + chatId)
+                .uri("/api/v3/chat/send/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -508,7 +508,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/chat/send/stream/" + chatId)
+                .uri("/api/v3/chat/send/stream/" + chatId)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -523,7 +523,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .put()
-                .uri("/api/v2/chat/" + chatId)
+                .uri("/api/v3/chat/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(updateDto)
@@ -540,7 +540,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         LlmResultDTO result = testClient
                 .post()
-                .uri("/api/v2/chat/send/" + chatId)
+                .uri("/api/v3/chat/send/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -567,7 +567,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         LlmResultDTO result = testClient
                 .post()
-                .uri("/api/v2/chat/send/" + chatId)
+                .uri("/api/v3/chat/send/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -602,7 +602,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         System.out.println(USER_NICKNAME + ": " + content.getContent());
         testClient
                 .post()
-                .uri("/api/v2/chat/send/stream/" + chatId)
+                .uri("/api/v3/chat/send/stream/" + chatId)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -645,7 +645,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         System.out.println(USER_NICKNAME + ": " + content.getContent());
         testClient
                 .post()
-                .uri("/api/v2/chat/send/stream/" + chatId)
+                .uri("/api/v3/chat/send/stream/" + chatId)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -679,7 +679,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
             throws ExecutionException, InterruptedException, TimeoutException {
         //        String url = testClient
         //                .post()
-        //                .uri("/api/v2/character/picture/" + characterUid)
+        //                .uri("/api/v3/character/picture/" + characterUid)
         //                .header(AUTHORIZATION, "Bearer " + developerApiKey)
         //                .contentType(MediaType.MULTIPART_FORM_DATA)
         //                .accept(MediaType.TEXT_PLAIN)
@@ -704,7 +704,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         System.out.println(USER_NICKNAME + ": " + content.getContent());
         testClient
                 .post()
-                .uri("/api/v2/chat/send/stream/" + chatId)
+                .uri("/api/v3/chat/send/stream/" + chatId)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .bodyValue(dto)
@@ -739,7 +739,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_failed_to_list_messages() {
         testClient
                 .get()
-                .uri("/api/v2/chat/messages/" + chatId)
+                .uri("/api/v3/chat/messages/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -750,7 +750,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_list_messages() {
         List<ChatMessageRecordDTO> messages = testClient
                 .get()
-                .uri("/api/v2/chat/messages/" + chatId)
+                .uri("/api/v3/chat/messages/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -781,7 +781,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_not_allow_to_speak_message() {
         testClient
                 .get()
-                .uri("/api/v2/tts/speak/" + aiMessageId)
+                .uri("/api/v3/tts/speak/" + aiMessageId)
                 .accept(MediaType.valueOf("audio/*"))
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -792,7 +792,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_not_found_message_to_speak() {
         testClient
                 .get()
-                .uri("/api/v2/tts/speak/" + (aiMessageId - 1))
+                .uri("/api/v3/tts/speak/" + (aiMessageId - 1))
                 .accept(MediaType.valueOf("audio/*"))
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -806,7 +806,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
             testClient
                     .get()
-                    .uri("/api/v2/tts/speak/" + aiMessageId)
+                    .uri("/api/v3/tts/speak/" + aiMessageId)
                     .accept(MediaType.valueOf("audio/*"))
                     .header(AUTHORIZATION, "Bearer " + userApiKey)
                     .exchange()
@@ -838,7 +838,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
             testClient
                     .get()
-                    .uri("/api/v2/tts/speak/" + aiMessageId)
+                    .uri("/api/v3/tts/speak/" + aiMessageId)
                     .accept(MediaType.valueOf("audio/*"))
                     .header(AUTHORIZATION, "Bearer " + userApiKey)
                     .exchange()
@@ -868,7 +868,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         // create voice
         String wav = testClient
                 .post()
-                .uri("/api/v2/character/voice/" + backendId)
+                .uri("/api/v3/character/voice/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -884,7 +884,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/character/voice/" + backendId)
+                .uri("/api/v3/character/voice/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -895,7 +895,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         List<String> wavs = testClient
                 .get()
-                .uri("/api/v2/character/voices/" + backendId)
+                .uri("/api/v3/character/voices/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -909,7 +909,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/character/voices/" + backendId)
+                .uri("/api/v3/character/voices/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -924,7 +924,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .put()
-                .uri("/api/v2/character/backend/" + backendId)
+                .uri("/api/v3/character/backend/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(dto)
                 .exchange()
@@ -938,7 +938,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
             testClient
                     .get()
-                    .uri("/api/v2/tts/speak/" + aiMessageId)
+                    .uri("/api/v3/tts/speak/" + aiMessageId)
                     .accept(MediaType.valueOf("audio/*"))
                     .header(AUTHORIZATION, "Bearer " + userApiKey)
                     .exchange()
@@ -965,7 +965,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         // delete voice
         testClient
                 .delete()
-                .uri("/api/v2/character/voice/" + backendId + "/" + wav)
+                .uri("/api/v3/character/voice/" + backendId + "/" + wav)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -974,7 +974,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         Boolean success = testClient
                 .delete()
-                .uri("/api/v2/character/voice/" + backendId + "/" + wav)
+                .uri("/api/v3/character/voice/" + backendId + "/" + wav)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -990,7 +990,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_rollback_messages() {
         testClient
                 .post()
-                .uri("/api/v2/chat/messages/rollback/" + chatId + "/2")
+                .uri("/api/v3/chat/messages/rollback/" + chatId + "/2")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -1003,7 +1003,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_failed_to_send_assistant() {
         testClient
                 .get()
-                .uri("/api/v2/chat/send/assistant/" + chatId + "/" + characterUid)
+                .uri("/api/v3/chat/send/assistant/" + chatId + "/" + characterUid)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -1017,7 +1017,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         LlmResultDTO result = testClient
                 .get()
-                .uri("/api/v2/chat/send/assistant/" + chatId + "/" + characterUid)
+                .uri("/api/v3/chat/send/assistant/" + chatId + "/" + characterUid)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -1041,7 +1041,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/chat/send/stream/assistant/" + chatId + "/" + characterUid)
+                .uri("/api/v3/chat/send/stream/assistant/" + chatId + "/" + characterUid)
                 .accept(MediaType.TEXT_EVENT_STREAM)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -1072,7 +1072,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_failed_to_delete_chat() {
         testClient
                 .delete()
-                .uri("/api/v2/chat/" + chatId)
+                .uri("/api/v3/chat/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -1083,7 +1083,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_delete_chat() {
         Boolean succeed = testClient
                 .delete()
-                .uri("/api/v2/chat/" + chatId)
+                .uri("/api/v3/chat/" + chatId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userApiKey)
                 .exchange()
@@ -1100,7 +1100,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_delete_character_backend() {
         Boolean succeed = testClient
                 .delete()
-                .uri("/api/v2/character/backend/" + backendId)
+                .uri("/api/v3/character/backend/" + backendId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -1117,7 +1117,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_delete_character() {
         List<Long> ids = testClient
                 .delete()
-                .uri("/api/v2/character/uid/" + characterUid)
+                .uri("/api/v3/character/uid/" + characterUid)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -1133,7 +1133,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_delete_prompt_task() {
         Boolean succeed = testClient
                 .delete()
-                .uri("/api/v2/prompt/task/" + promptTaskId)
+                .uri("/api/v3/prompt/task/" + promptTaskId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
@@ -1150,7 +1150,7 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private void should_delete_prompt() {
         Boolean succeed = testClient
                 .delete()
-                .uri("/api/v2/prompt/" + promptId)
+                .uri("/api/v3/prompt/" + promptId)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()

@@ -41,6 +41,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.PromptAiApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Prompt")
 @RequestMapping("/api/v2/prompt")

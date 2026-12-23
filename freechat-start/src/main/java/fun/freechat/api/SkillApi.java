@@ -16,6 +16,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.SkillApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @RequestMapping("/api/v2/skill")
 @Tag(name = "Skill", description = "Private, user-owned prompt-only skills")

@@ -45,6 +45,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.AccountApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Account")
 @RequestMapping("/api/v2/account")

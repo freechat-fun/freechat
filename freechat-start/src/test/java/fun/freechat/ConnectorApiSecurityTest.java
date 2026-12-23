@@ -5,11 +5,11 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 import fun.freechat.access.ConnectorRequestFilter;
-import fun.freechat.api.ConnectorApi;
-import fun.freechat.api.ConnectorApiErrors;
 import fun.freechat.api.access.RoleBasedPermissionEvaluator;
 import fun.freechat.api.dto.ConnectorDetailsDTO;
 import fun.freechat.api.dto.ConnectorWriteDTO;
+import fun.freechat.api.v3.ConnectorApi;
+import fun.freechat.api.v3.ConnectorApiErrors;
 import fun.freechat.config.JacksonConfig;
 import fun.freechat.model.User;
 import fun.freechat.service.connectors.*;
@@ -132,7 +132,7 @@ class ConnectorApiSecurityTest {
             })
     void malformedJsonAndUnknownFieldsAreRejectedAndSanitized(String json) throws Exception {
         authenticate("owner", "ROLE_USER");
-        var response = mvc().perform(post("/api/v2/connector")
+        var response = mvc().perform(post("/api/v3/connector")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andReturn()
@@ -150,7 +150,7 @@ class ConnectorApiSecurityTest {
         when(service.list("intruder")).thenReturn(List.of());
         for (String id : List.of(ID, "c".repeat(32))) {
             var response =
-                    mvc().perform(get("/api/v2/connector/" + id)).andReturn().getResponse();
+                    mvc().perform(get("/api/v3/connector/" + id)).andReturn().getResponse();
             assertEquals(404, response.getStatus());
             assertTrue(response.getContentAsString().contains("CONNECTOR_NOT_FOUND"));
             assertEquals("no-store", response.getHeader("Cache-Control"));
@@ -160,7 +160,7 @@ class ConnectorApiSecurityTest {
     @Test
     void invalidConfigurationAndRevisionErrorsUseStableCodes() throws Exception {
         authenticate("owner", "ROLE_USER");
-        var response = mvc().perform(post("/api/v2/connector")
+        var response = mvc().perform(post("/api/v3/connector")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"name\",\"transport\":\"stdio\",\"url\":\"https://secret.example\"}"))
                 .andReturn()

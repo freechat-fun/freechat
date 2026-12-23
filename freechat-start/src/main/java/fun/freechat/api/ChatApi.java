@@ -82,6 +82,10 @@ import org.springframework.web.context.request.async.WebAsyncUtils;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.ChatApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Chat")
 @RequestMapping("/api/v2/chat")

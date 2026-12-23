@@ -52,7 +52,7 @@ class CharacterIT extends AbstractIntegrationTest {
     void should_upload_and_delete_pictures() {
         String url1 = testClient
                 .post()
-                .uri("/api/v2/character/picture/" + characterUid)
+                .uri("/api/v3/character/picture/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -68,7 +68,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         String url2 = testClient
                 .post()
-                .uri("/api/v2/character/picture/" + characterUid)
+                .uri("/api/v3/character/picture/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -84,7 +84,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/character/picture/" + characterUid)
+                .uri("/api/v3/character/picture/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -95,7 +95,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         List<String> urls = testClient
                 .get()
-                .uri("/api/v2/character/pictures/" + characterUid)
+                .uri("/api/v3/character/pictures/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -109,7 +109,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/character/pictures/" + characterUid)
+                .uri("/api/v3/character/pictures/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -121,7 +121,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .delete()
-                .uri("/api/v2/character/picture/" + key1)
+                .uri("/api/v3/character/picture/" + key1)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -130,7 +130,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         Boolean success = testClient
                 .delete()
-                .uri("/api/v2/character/picture/" + key1)
+                .uri("/api/v3/character/picture/" + key1)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -144,7 +144,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         success = testClient
                 .delete()
-                .uri("/api/v2/character/picture/" + key2)
+                .uri("/api/v3/character/picture/" + key2)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -161,7 +161,7 @@ class CharacterIT extends AbstractIntegrationTest {
     void should_upload_and_delete_documents() {
         String url1 = testClient
                 .post()
-                .uri("/api/v2/character/document/" + characterUid)
+                .uri("/api/v3/character/document/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -177,7 +177,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         String url2 = testClient
                 .post()
-                .uri("/api/v2/character/document/" + characterUid)
+                .uri("/api/v3/character/document/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -193,7 +193,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/character/document/" + characterUid)
+                .uri("/api/v3/character/document/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -204,7 +204,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         List<String> urls = testClient
                 .get()
-                .uri("/api/v2/character/documents/" + characterUid)
+                .uri("/api/v3/character/documents/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -218,7 +218,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/character/documents/" + characterUid)
+                .uri("/api/v3/character/documents/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -230,7 +230,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         testClient
                 .delete()
-                .uri("/api/v2/character/document/" + key1)
+                .uri("/api/v3/character/document/" + key1)
                 .header(AUTHORIZATION, "Bearer " + otherToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -239,7 +239,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         Boolean success = testClient
                 .delete()
-                .uri("/api/v2/character/document/" + key1)
+                .uri("/api/v3/character/document/" + key1)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -253,7 +253,7 @@ class CharacterIT extends AbstractIntegrationTest {
 
         success = testClient
                 .delete()
-                .uri("/api/v2/character/document/" + key2)
+                .uri("/api/v3/character/document/" + key2)
                 .header(AUTHORIZATION, "Bearer " + ownerToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()

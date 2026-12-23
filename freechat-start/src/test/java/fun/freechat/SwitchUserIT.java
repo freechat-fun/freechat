@@ -54,7 +54,7 @@ class SwitchUserIT extends AbstractIntegrationTest {
     void should_switch_user() {
         testClient
                 .get()
-                .uri("/api/v2/account/details")
+                .uri("/api/v3/account/details")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + adminApiToken)
                 .header(impersonateHeaderName, usernameOf("31"))
@@ -72,7 +72,7 @@ class SwitchUserIT extends AbstractIntegrationTest {
     void should_auto_register_and_switch_user() {
         testClient
                 .get()
-                .uri("/api/v2/account/details")
+                .uri("/api/v3/account/details")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + adminApiToken)
                 .header(impersonateHeaderName, usernameOf("51"))
@@ -90,7 +90,7 @@ class SwitchUserIT extends AbstractIntegrationTest {
     void should_failed_to_switch_user() {
         testClient
                 .get()
-                .uri("/api/v2/account/details")
+                .uri("/api/v3/account/details")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + orgApiToken)
                 .header(impersonateHeaderName, usernameOf("31"))

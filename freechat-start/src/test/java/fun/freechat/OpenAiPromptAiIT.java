@@ -115,7 +115,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -137,7 +137,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -166,7 +166,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -199,7 +199,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -216,7 +216,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -239,7 +239,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -269,7 +269,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -284,7 +284,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)
@@ -325,7 +325,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/prompt/send")
+                .uri("/api/v3/prompt/send")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(aiRequest)

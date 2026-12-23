@@ -147,7 +147,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
 
         CharacterBackendDetailsDTO fetched = testClient
                 .get()
-                .uri("/api/v2/character/backend/default/" + characterUid)
+                .uri("/api/v3/character/backend/default/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .exchange()
                 .expectStatus()
@@ -247,7 +247,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
     private void bindTelegramTokenAndAwaitActivation(String token) {
         testClient
                 .put()
-                .uri("/api/v2/character/backend/" + backendId)
+                .uri("/api/v3/character/backend/" + backendId)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(CharacterBackendDTO.builder().tgBotToken(token).build())
                 .exchange()
@@ -273,7 +273,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
                 ChatPromptContentDTO.builder().system("You are a helpful bot.").build();
         promptId = testClient
                 .post()
-                .uri("/api/v2/prompt")
+                .uri("/api/v3/prompt")
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(PromptCreateDTO.builder()
                         .name("tg-it-prompt")
@@ -293,7 +293,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
         String modelId = "[" + modelProvider().text() + "]" + defaultModelFor(modelProvider());
         promptTaskId = testClient
                 .post()
-                .uri("/api/v2/prompt/task")
+                .uri("/api/v3/prompt/task")
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(PromptTaskDTO.builder()
@@ -312,7 +312,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
 
         Long characterId = testClient
                 .post()
-                .uri("/api/v2/character")
+                .uri("/api/v3/character")
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(CharacterCreateDTO.builder()
                         .name("tg-it-char")
@@ -329,7 +329,7 @@ class TelegramChannelIT extends AbstractIntegrationTest {
 
         backendId = testClient
                 .post()
-                .uri("/api/v2/character/backend/" + characterUid)
+                .uri("/api/v3/character/backend/" + characterUid)
                 .accept(MediaType.TEXT_PLAIN)
                 .header(AUTHORIZATION, "Bearer " + developerApiKey)
                 .bodyValue(CharacterBackendDTO.builder()

@@ -15,11 +15,11 @@ class ConnectorRequestFilterTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
-                "/api/v2/connector",
-                "/api/v2/connector/id",
-                "/api/v2/conn%65ctor/id",
-                "/api/v2/connector;param=x/id",
-                "/%61pi/v2/connector/id"
+                "/api/v3/connector",
+                "/api/v3/connector/id",
+                "/api/v3/conn%65ctor/id",
+                "/api/v3/connector;param=x/id",
+                "/%61pi/v3/connector/id"
             })
     void boundsDeclaredRequestsOnDecodedPath(String path) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
@@ -33,7 +33,7 @@ class ConnectorRequestFilterTest {
 
     @Test
     void boundsUnknownLengthAndRepeatedReadsWithoutLeakingBody() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/v2/conn%65ctor/id") {
+        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/v3/conn%65ctor/id") {
             @Override
             public long getContentLengthLong() {
                 return -1;
@@ -51,7 +51,7 @@ class ConnectorRequestFilterTest {
 
     @Test
     void acceptsExactLimitAndUtf8AndSkipsUnrelatedPaths() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v2/connector");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v3/connector");
         request.setContent(new byte[64 * 1024]);
         new ConnectorRequestFilter()
                 .doFilter(
@@ -59,7 +59,7 @@ class ConnectorRequestFilterTest {
                         new MockHttpServletResponse(),
                         (req, res) ->
                                 assertEquals(64 * 1024, req.getInputStream().readAllBytes().length));
-        request = new MockHttpServletRequest("POST", "/app/api/v2/connector");
+        request = new MockHttpServletRequest("POST", "/app/api/v3/connector");
         request.setContextPath("/app");
         String json = "{\"name\":\"中文\"}";
         request.setContent(json.getBytes(StandardCharsets.UTF_8));
@@ -68,7 +68,7 @@ class ConnectorRequestFilterTest {
                         request,
                         new MockHttpServletResponse(),
                         (req, res) -> assertEquals(json, req.getReader().readLine()));
-        MockHttpServletRequest unrelated = new MockHttpServletRequest("POST", "/api/v2/connector-other");
+        MockHttpServletRequest unrelated = new MockHttpServletRequest("POST", "/api/v3/connector-other");
         MockHttpServletResponse response = new MockHttpServletResponse();
         new ConnectorRequestFilter().doFilter(unrelated, response, (req, res) -> assertSame(unrelated, req));
         assertNull(response.getHeader("Cache-Control"));

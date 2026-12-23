@@ -56,7 +56,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
         for (int i = 0; i < apiKeys.size() - 1; ++i) {
             testClient
                     .post()
-                    .uri("/api/v2/ai/apikey")
+                    .uri("/api/v3/ai/apikey")
                     .accept(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, "Bearer " + apiToken)
                     .bodyValue(apiKeys.get(i))
@@ -74,7 +74,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/ai/apikey")
+                .uri("/api/v3/ai/apikey")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .bodyValue(apiKeys.getLast())
@@ -84,7 +84,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/ai/apikeys/dash_scope")
+                .uri("/api/v3/ai/apikeys/dash_scope")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -97,7 +97,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
         for (int i = 0; i < maxCount; ++i) {
             testClient
                     .get()
-                    .uri("/api/v2/ai/apikey/" + ids.get(i))
+                    .uri("/api/v3/ai/apikey/" + ids.get(i))
                     .accept(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, "Bearer " + apiToken)
                     .exchange()
@@ -114,7 +114,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/ai/apikey/" + 1)
+                .uri("/api/v3/ai/apikey/" + 1)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -124,7 +124,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
         for (int i = 0; i < maxCount; ++i) {
             testClient
                     .put()
-                    .uri("/api/v2/ai/apikey/disable/" + ids.get(i))
+                    .uri("/api/v3/ai/apikey/disable/" + ids.get(i))
                     .accept(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, "Bearer " + apiToken)
                     .exchange()
@@ -139,7 +139,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
         for (int i = 0; i < maxCount; ++i) {
             testClient
                     .put()
-                    .uri("/api/v2/ai/apikey/enable/" + ids.get(i))
+                    .uri("/api/v3/ai/apikey/enable/" + ids.get(i))
                     .accept(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, "Bearer " + apiToken)
                     .exchange()
@@ -154,7 +154,7 @@ class AiApiKeyIT extends AbstractIntegrationTest {
         for (int i = 0; i < maxCount; ++i) {
             testClient
                     .delete()
-                    .uri("/api/v2/ai/apikey/" + ids.get(i))
+                    .uri("/api/v3/ai/apikey/" + ids.get(i))
                     .accept(MediaType.APPLICATION_JSON)
                     .header(AUTHORIZATION, "Bearer " + apiToken)
                     .exchange()
