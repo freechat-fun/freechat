@@ -1,0 +1,65 @@
+-- Apply once after S1 to add FreeChat Harness S2 detached task tool-call receipts,
+-- approval bindings, and task result delivery outbox tables.
+USE `freechat`;
+
+CREATE TABLE `chat_run_tool_call` (
+  `tool_call_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'unique tool call UUID',
+  `run_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'owning chat_run.run_id',
+  `target_version` bigint unsigned NOT NULL COMMENT 'chat_run.target_version bound to this tool call',
+  `step_no` int unsigned NOT NULL COMMENT 'step number within run',
+  `ordinal` int unsigned NOT NULL COMMENT '0-based batch ordinal within step',
+  `provider_tool_id` varchar(128) DEFAULT NULL COMMENT 'provider tool call correlation ID',
+  `tool_name` varchar(128) NOT NULL COMMENT 'registered tool name',
+  `capability_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 of authorized capability catalog',
+  `arguments_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 of canonical arguments JSON',
+  `arguments_ref` varchar(256) NOT NULL COMMENT 'inline JSON or RunArtifactStore reference',
+  `effect` varchar(16) NOT NULL COMMENT 'READ_ONLY | LOCAL_WRITE | EXTERNAL_WRITE | UNKNOWN',
+  `state` varchar(24) NOT NULL COMMENT 'PREPARED | WAITING_APPROVAL | DISPATCHED | SUCCEEDED | FAILED | UNKNOWN | DENIED | CANCELLED | SUPERSEDED',
+  `idempotency_key` varchar(128) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'stable key derived from ToolIdentity; invariant across retries',
+  `receipt_ref` varchar(256) DEFAULT NULL COMMENT 'inline receipt summary or RunArtifactStore reference',
+  `result_ref` varchar(256) DEFAULT NULL COMMENT 'inline result or RunArtifactStore spill reference',
+  `approval_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'SHA-256 binding toolName+args+identity+capHash+targetVersion+generation+expiresAt',
+  `approval_expires_at` datetime(6) DEFAULT NULL COMMENT 'approval expiration deadline (UTC)',
+  `approval_state` varchar(16) NOT NULL DEFAULT 'none' COMMENT 'none | pending | approved | rejected | expired',
+  `decision_user_id` varchar(32) DEFAULT NULL COMMENT 'user who approved or rejected the tool call',
+  `decision_at` datetime(6) DEFAULT NULL COMMENT 'approval decision timestamp (UTC)',
+  `error_code` varchar(64) DEFAULT NULL COMMENT 'sanitized error code',
+  `started_at` datetime(6) DEFAULT NULL COMMENT 'dispatch start time (UTC)',
+  `settled_at` datetime(6) DEFAULT NULL COMMENT 'receipt settlement time (UTC)',
+  `gmt_create` datetime(6) NOT NULL COMMENT 'row creation time (UTC)',
+  `gmt_modified` datetime(6) NOT NULL COMMENT 'row last update time (UTC)',
+  PRIMARY KEY (`tool_call_id`),
+  UNIQUE KEY `uk_run_ver_step_ordinal` (`run_id`, `target_version`, `step_no`, `ordinal`),
+  INDEX `idx_run_state_call` (`run_id`, `state`, `tool_call_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='durable task tool call ledger, approval bindings and side-effect receipts'
+;
+
+CREATE TABLE `chat_run_delivery` (
+  `delivery_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'unique delivery outbox UUID',
+  `source_run_id` char(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'producing task chat_run.run_id',
+  `target_version` bigint unsigned NOT NULL COMMENT 'task target_version that produced this result',
+  `chat_id` varchar(32) NOT NULL COMMENT 'destination chat_context.chat_id',
+  `generation` bigint unsigned NOT NULL COMMENT 'chat_run_scope generation at task creation',
+  `destination` varchar(16) NOT NULL COMMENT 'TEXT | LIVE',
+  `live_id` char(36) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'target chat_live_session.live_id when destination=LIVE',
+  `connection_generation` bigint unsigned DEFAULT NULL COMMENT 'target Live connection generation',
+  `result_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'SHA-256 of canonical task result',
+  `payload_ref` varchar(256) NOT NULL COMMENT 'inline JSON or RunArtifactStore reference',
+  `state` varchar(24) NOT NULL COMMENT 'PENDING | CLAIMED | DELIVERED | FAILED | SUPERSEDED | DROPPED | UNKNOWN',
+  `due_at` datetime(6) NOT NULL COMMENT 'earliest delivery attempt timestamp (UTC)',
+  `claim_token` char(36) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'active delivery worker claim UUID',
+  `lease_until` datetime(6) DEFAULT NULL COMMENT 'delivery worker lease expiry (UTC)',
+  `destination_run_id` char(36) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'created TASK_RESULT foreground run UUID',
+  `destination_message_id` bigint unsigned DEFAULT NULL COMMENT 'committed chat_history.id in destination chat',
+  `provider_event_id` varchar(128) DEFAULT NULL COMMENT 'provider acknowledgement ID for Live delivery',
+  `delegation_id` varchar(128) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL COMMENT 'provider delegation ID for Live delivery',
+  `error_code` varchar(64) DEFAULT NULL COMMENT 'sanitized failure code',
+  `gc_after` datetime(6) DEFAULT NULL COMMENT 'earliest GC eligibility timestamp (UTC)',
+  `gmt_create` datetime(6) NOT NULL COMMENT 'row creation time (UTC)',
+  `gmt_modified` datetime(6) NOT NULL COMMENT 'row last update time (UTC)',
+  PRIMARY KEY (`delivery_id`),
+  UNIQUE KEY `uk_source_ver_dest` (`source_run_id`, `target_version`, `destination`),
+  INDEX `idx_state_due_delivery` (`state`, `due_at`, `delivery_id`),
+  INDEX `idx_gc_delivery` (`gc_after`, `delivery_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='durable task result delivery outbox with generation and targetVersion gates'
+;
