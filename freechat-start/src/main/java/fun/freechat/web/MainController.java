@@ -84,11 +84,8 @@ public class MainController {
         }
 
         String location = request.getHeader("x-location");
-        String host = request.getServerName();
         if (StringUtils.isNotBlank(location)) {
-            model.addAttribute("location", request.getHeader("x-location"));
-        } else if (host.startsWith("cn.")) {
-            model.addAttribute("location", "CN");
+            model.addAttribute("location", location);
         }
 
         if ("CN".equalsIgnoreCase((String) model.getAttribute("location"))) {

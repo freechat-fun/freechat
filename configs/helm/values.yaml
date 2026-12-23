@@ -60,10 +60,6 @@ backend:
         paths:
           - path: /
             pathType: Prefix
-      - host: cn.freechat.fun
-        paths:
-          - path: /
-            pathType: Prefix
     tls:
       enabled: true
   persistence:
@@ -123,10 +119,6 @@ frontend:
           - path: /assets
             pathType: Prefix
       - host: www.freechat.fun
-        paths:
-          - path: /assets
-            pathType: Prefix
-      - host: cn.freechat.fun
         paths:
           - path: /assets
             pathType: Prefix
