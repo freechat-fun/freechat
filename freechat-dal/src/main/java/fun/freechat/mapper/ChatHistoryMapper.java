@@ -30,7 +30,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
 
 @Mapper
 public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper, CommonUpdateMapper {
-    BasicColumn[] selectList = BasicColumn.columnList(id, memoryId, gmtCreate, gmtModified, enabled, tgMessageId, turnId, recordKind, messageOrigin, systemMessageRef, episode, message, ext, sourceMessage);
+    BasicColumn[] selectList = BasicColumn.columnList(id, memoryId, gmtCreate, gmtModified, enabled, tgMessageId, turnId, recordKind, messageOrigin, systemMessageRef, episode, runId, message, ext, sourceMessage);
 
     @InsertProvider(type=SqlProviderAdapter.class, method="insert")
     @SelectKey(statement="SELECT LAST_INSERT_ID()", keyProperty="row.id", before=false, resultType=Long.class)
@@ -49,6 +49,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
         @Result(column="message_origin", property="messageOrigin", jdbcType=JdbcType.VARCHAR),
         @Result(column="system_message_ref", property="systemMessageRef", jdbcType=JdbcType.VARCHAR),
         @Result(column="episode", property="episode", jdbcType=JdbcType.BIGINT),
+        @Result(column="run_id", property="runId", jdbcType=JdbcType.CHAR),
         @Result(column="message", property="message", jdbcType=JdbcType.LONGVARCHAR),
         @Result(column="ext", property="ext", jdbcType=JdbcType.LONGVARCHAR),
         @Result(column="source_message", property="sourceMessage", jdbcType=JdbcType.LONGVARCHAR)
@@ -85,6 +86,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
             .withMappedColumn(messageOrigin)
             .withMappedColumn(systemMessageRef)
             .withMappedColumn(episode)
+            .withMappedColumn(runId)
             .withMappedColumn(message)
             .withMappedColumn(ext)
             .withMappedColumn(sourceMessage)
@@ -103,6 +105,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
             .withMappedColumnWhenPresent(messageOrigin, row::getMessageOrigin)
             .withMappedColumnWhenPresent(systemMessageRef, row::getSystemMessageRef)
             .withMappedColumnWhenPresent(episode, row::getEpisode)
+            .withMappedColumnWhenPresent(runId, row::getRunId)
             .withMappedColumnWhenPresent(message, row::getMessage)
             .withMappedColumnWhenPresent(ext, row::getExt)
             .withMappedColumnWhenPresent(sourceMessage, row::getSourceMessage)
@@ -143,6 +146,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
                 .set(messageOrigin).equalTo(row::getMessageOrigin)
                 .set(systemMessageRef).equalTo(row::getSystemMessageRef)
                 .set(episode).equalTo(row::getEpisode)
+                .set(runId).equalTo(row::getRunId)
                 .set(message).equalTo(row::getMessage)
                 .set(ext).equalTo(row::getExt)
                 .set(sourceMessage).equalTo(row::getSourceMessage);
@@ -160,6 +164,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
                 .set(messageOrigin).equalToWhenPresent(row::getMessageOrigin)
                 .set(systemMessageRef).equalToWhenPresent(row::getSystemMessageRef)
                 .set(episode).equalToWhenPresent(row::getEpisode)
+                .set(runId).equalToWhenPresent(row::getRunId)
                 .set(message).equalToWhenPresent(row::getMessage)
                 .set(ext).equalToWhenPresent(row::getExt)
                 .set(sourceMessage).equalToWhenPresent(row::getSourceMessage);
@@ -177,6 +182,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
             .set(messageOrigin).equalTo(row::getMessageOrigin)
             .set(systemMessageRef).equalTo(row::getSystemMessageRef)
             .set(episode).equalTo(row::getEpisode)
+            .set(runId).equalTo(row::getRunId)
             .set(message).equalTo(row::getMessage)
             .set(ext).equalTo(row::getExt)
             .set(sourceMessage).equalTo(row::getSourceMessage)
@@ -196,6 +202,7 @@ public interface ChatHistoryMapper extends CommonCountMapper, CommonDeleteMapper
             .set(messageOrigin).equalToWhenPresent(row::getMessageOrigin)
             .set(systemMessageRef).equalToWhenPresent(row::getSystemMessageRef)
             .set(episode).equalToWhenPresent(row::getEpisode)
+            .set(runId).equalToWhenPresent(row::getRunId)
             .set(message).equalToWhenPresent(row::getMessage)
             .set(ext).equalToWhenPresent(row::getExt)
             .set(sourceMessage).equalToWhenPresent(row::getSourceMessage)

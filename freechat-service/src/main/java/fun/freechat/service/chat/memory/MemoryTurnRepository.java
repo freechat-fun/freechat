@@ -18,6 +18,9 @@ import fun.freechat.mapper.ChatMemoryStateMapper;
 import fun.freechat.model.ChatHistory;
 import fun.freechat.model.ChatMemoryState;
 import fun.freechat.service.chat.SystemPromptSnapshotStore;
+import fun.freechat.service.chat.harness.QuotaExhaustedException;
+import fun.freechat.service.chat.harness.RunCommitBinding;
+import fun.freechat.service.chat.harness.RunConflictException;
 import fun.freechat.service.util.InfoUtils;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -52,7 +55,9 @@ public class MemoryTurnRepository {
         ASSISTANT_OUTPUT("assistant-output"),
         TOOL("tool"),
         TEMPLATE_EXAMPLE("template-example"),
-        SYSTEM("system");
+        SYSTEM("system"),
+        TASK_RESULT("task-result"),
+        LIVE_CONFIRMED("live-confirmed");
 
         private final String text;
 
@@ -150,33 +155,91 @@ public class MemoryTurnRepository {
             SystemMessage systemSnapshot,
             Origin origin,
             TokenUsage usage) {
+        return append(lease, message, originalInput, systemSnapshot, origin, usage, null);
+    }
+
+    /**
+     * Appends a turn message, optionally fusing {@link RunCommitBinding} (T02 lock order:
+     * {@code chat_run_quota} -> {@code chat_memory_state} -> {@code chat_run_scope} -> {@code chat_run})
+     * and writing {@code chat_history.run_id} inside the same short {@code REQUIRES_NEW} transaction.
+     */
+    public long append(
+            TurnLease lease,
+            ChatMessage message,
+            ChatMessage originalInput,
+            SystemMessage systemSnapshot,
+            Origin origin,
+            TokenUsage usage,
+            RunCommitBinding binding) {
         validateLease(lease);
         if (message == null || origin == null) {
             throw new IllegalArgumentException("Invalid memory message");
         }
         String snapshotRef = snapshots.save(lease.scope().chatId(), systemSnapshot);
         return inTransaction(() -> {
+            if (binding != null) {
+                binding.runBeforeMemoryLock();
+            }
             ChatMemoryState state = lock(lease.scope().chatId());
             LocalDateTime now = coordination.databaseNow();
             requireLease(state, lease, now, false);
-            return insertMessage(state, message, originalInput, snapshotRef, origin, usage, now);
+            long rowId = insertMessage(
+                    state,
+                    message,
+                    originalInput,
+                    snapshotRef,
+                    origin,
+                    usage,
+                    binding == null ? null : binding.runId(),
+                    now);
+            if (binding != null) {
+                binding.runAfterMessageInserted(rowId);
+            }
+            return rowId;
         });
     }
 
     /** Returns the final answer's row ID; latestFinalizedId points to the accompanying terminal marker. */
     public long complete(TurnLease lease, AiMessage finalAnswer, SystemMessage snapshot, TokenUsage usage) {
+        return complete(lease, finalAnswer, snapshot, usage, null);
+    }
+
+    /**
+     * Completes a turn and optionally fuses run completion, O(1) quota settlement, and lifecycle journaling
+     * inside the same short {@code REQUIRES_NEW} transaction following T02 lock ordering.
+     */
+    public long complete(
+            TurnLease lease,
+            AiMessage finalAnswer,
+            SystemMessage snapshot,
+            TokenUsage usage,
+            RunCommitBinding binding) {
         validateLease(lease);
         if (finalAnswer == null || finalAnswer.hasToolExecutionRequests()) {
             throw new IllegalArgumentException("A final non-tool assistant answer is required");
         }
         String snapshotRef = snapshots.save(lease.scope().chatId(), snapshot);
         return inTransaction(() -> {
+            if (binding != null) {
+                binding.runBeforeMemoryLock();
+            }
             ChatMemoryState state = lock(lease.scope().chatId());
             LocalDateTime now = coordination.databaseNow();
             requireLease(state, lease, now, false);
-            long answerId = insertMessage(state, finalAnswer, null, snapshotRef, Origin.ASSISTANT_OUTPUT, usage, now);
+            long answerId = insertMessage(
+                    state,
+                    finalAnswer,
+                    null,
+                    snapshotRef,
+                    Origin.ASSISTANT_OUTPUT,
+                    usage,
+                    binding == null ? null : binding.runId(),
+                    now);
             terminate(state, "turn-complete", now);
             save(state, now);
+            if (binding != null) {
+                binding.runAfterMessageInserted(answerId);
+            }
             return answerId;
         });
     }
@@ -335,8 +398,10 @@ public class MemoryTurnRepository {
             String snapshotRef,
             Origin origin,
             TokenUsage usage,
+            String runId,
             LocalDateTime now) {
         ChatHistory row = row(state, "message", now)
+                .withRunId(runId)
                 .withMessage(ChatMessageSerializer.messageToJson(message))
                 .withSourceMessage(original == null ? null : ChatMessageSerializer.messageToJson(original))
                 .withSystemMessageRef(snapshotRef)
@@ -452,6 +517,8 @@ public class MemoryTurnRepository {
                     return action.get();
                 } catch (Rejected rejected) {
                     throw new Rejected();
+                } catch (QuotaExhaustedException | RunConflictException harnessControlled) {
+                    throw harnessControlled;
                 } catch (Error failure) {
                     fatal[0] = true;
                     throw new Error("Memory transaction failed");
@@ -467,6 +534,9 @@ public class MemoryTurnRepository {
             }
             if (failure instanceof Rejected) {
                 throw new Rejected();
+            }
+            if (failure instanceof QuotaExhaustedException || failure instanceof RunConflictException) {
+                throw (RuntimeException) failure;
             }
             throw new IllegalStateException("Memory transaction failed");
         }

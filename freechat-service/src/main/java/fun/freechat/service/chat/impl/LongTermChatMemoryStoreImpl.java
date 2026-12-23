@@ -9,11 +9,14 @@ import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.ChatContextService;
 import fun.freechat.service.chat.ChatSession;
 import fun.freechat.service.chat.LongTermChatMemoryStore;
+import fun.freechat.service.chat.harness.DiagnosticSink;
+import fun.freechat.service.chat.harness.HarnessProperties;
 import fun.freechat.service.chat.memory.*;
 import fun.freechat.service.prompt.PromptService;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +36,18 @@ public class LongTermChatMemoryStoreImpl implements LongTermChatMemoryStore {
     private final MemoryBoundsFactory boundsFactory;
     private final LongTermMemoryProperties properties;
     private final ScheduledExecutorService renewals;
+    private HarnessProperties harnessProperties;
+    private DiagnosticSink diagnosticSink;
+
+    @Autowired(required = false)
+    public void setHarnessProperties(HarnessProperties harnessProperties) {
+        this.harnessProperties = harnessProperties;
+    }
+
+    @Autowired(required = false)
+    public void setDiagnosticSink(DiagnosticSink diagnosticSink) {
+        this.diagnosticSink = diagnosticSink;
+    }
 
     public LongTermChatMemoryStoreImpl(
             ChatContextService contexts,
@@ -110,15 +125,18 @@ public class LongTermChatMemoryStoreImpl implements LongTermChatMemoryStore {
         var lease = turns.begin(scope, model.fingerprint());
         MemoryTurnLifetime lifetime = null;
         try {
+            int foregroundMaxToolRounds = harnessProperties != null
+                    ? harnessProperties.getForeground().getMaxToolRounds()
+                    : properties.getMaxToolRounds();
             MemoryBounds bounds = boundsFactory.forLanguage(model.language());
-            MemoryInvocation memory =
-                    new MemoryInvocation(lease, model, turns, sources, publications, publisher, bounds, properties);
+            MemoryInvocation memory = new MemoryInvocation(
+                    lease, model, turns, sources, publications, publisher, bounds, properties, foregroundMaxToolRounds);
             lifetime = new MemoryTurnLifetime(turns, memory, properties, renewals);
             var recall = new MemoryRecallTools(
                     scope, model.recallLimit(), vectors, publisher, bounds, properties, lifetime::check);
             var streaming = new MemoryStreamingModel(session.getStreamingChatModel(), memory, lifetime);
             ChatSession invocation = session.forInvocation(
-                    memory, streaming, List.of(recall), properties.getMaxToolRounds(), lifetime::check);
+                    memory, streaming, List.of(recall), foregroundMaxToolRounds, lifetime::check, diagnosticSink);
             try {
                 memory.tools(invocation.getToolSpecifications());
                 memory.add(SystemMessage.from(prompts.apply(
