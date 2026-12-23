@@ -71,14 +71,17 @@ public class MilvusEmbeddingStoreServiceImpl implements ExactEmbeddingStoreServi
     @PostConstruct
     public void init() {
         String memoryDatabase = database == null ? "default" : database;
-        memoryClient = new MemoryMilvusClient(ConnectParam.newBuilder()
+        ConnectParam.Builder connectParam = ConnectParam.newBuilder()
                 .withUri(url)
                 .withToken(token)
-                .withAuthorization(username == null ? "" : username, password == null ? "" : password)
                 .withDatabaseName(memoryDatabase)
                 .withConnectTimeout(10, TimeUnit.SECONDS)
-                .withRpcDeadline(30, TimeUnit.SECONDS)
-                .build());
+                .withRpcDeadline(30, TimeUnit.SECONDS);
+        // Local Milvus runs without authorization; the SDK rejects null or blank usernames.
+        if (username != null && !username.isBlank()) {
+            connectParam.withAuthorization(username, password == null ? "" : password);
+        }
+        memoryClient = new MemoryMilvusClient(connectParam.build());
         embeddingStores = HashMap.newHashMap(EmbeddingStoreType.values().length);
         try {
             for (EmbeddingStoreType type : EmbeddingStoreType.values()) {
