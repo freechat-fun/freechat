@@ -7,9 +7,11 @@ public enum RunState {
     WAITING_EXTERNAL(false),
     RETRY_WAIT(false),
     SUCCEEDED(true),
+    PARTIAL(true),
     FAILED(true),
     CANCELLED(true),
     TIMED_OUT(true),
+    UNKNOWN(true),
     NEEDS_RESTART(true);
 
     private final boolean terminal;

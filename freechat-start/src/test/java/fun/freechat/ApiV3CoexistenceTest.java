@@ -44,7 +44,10 @@ class ApiV3CoexistenceTest {
         }
 
         assertEquals(27, v2Classes.size(), "Expected all 27 legacy v2 API classes registered");
-        assertEquals(v2Classes.keySet(), v3Classes.keySet(), "v3 API classes must mirror v2 API classes");
+        assertTrue(
+                v3Classes.keySet().containsAll(v2Classes.keySet()),
+                "v3 API classes must cover all legacy v2 API classes plus new v3-only controllers");
+        assertTrue(v3Classes.containsKey("ChatRunApi"), "Expected new v3 ChatRunApi registered");
 
         for (var entry : v2Classes.entrySet()) {
             Class<?> v2Type = entry.getValue();
