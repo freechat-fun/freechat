@@ -84,7 +84,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
 
         url = testClient
                 .post()
-                .uri("/api/v2/character/document/" + characterUid)
+                .uri("/api/v3/character/document/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .contentType(MediaType.MULTIPART_FORM_DATA)
                 .accept(MediaType.TEXT_PLAIN)
@@ -107,7 +107,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
 
         Boolean success = testClient
                 .delete()
-                .uri("/api/v2/character/document/" + getKeyFromUrl(url))
+                .uri("/api/v3/character/document/" + getKeyFromUrl(url))
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -133,7 +133,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
 
         taskId = testClient
                 .post()
-                .uri("/api/v2/rag/task/" + characterUid)
+                .uri("/api/v3/rag/task/" + characterUid)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .bodyValue(fileRequest)
@@ -151,7 +151,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
         Boolean result;
         result = testClient
                 .delete()
-                .uri("/api/v2/rag/task/" + taskId)
+                .uri("/api/v3/rag/task/" + taskId)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -167,7 +167,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
     private void should_get_rag_task() {
         RagTaskDetailsDTO task1 = testClient
                 .get()
-                .uri("/api/v2/rag/task/" + taskId)
+                .uri("/api/v3/rag/task/" + taskId)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -183,7 +183,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
         List<RagTaskDetailsDTO> tasks;
         tasks = testClient
                 .get()
-                .uri("/api/v2/rag/task/" + taskId)
+                .uri("/api/v3/rag/task/" + taskId)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -202,7 +202,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
 
         result = testClient
                 .post()
-                .uri("/api/v2/rag/task/start/" + taskId)
+                .uri("/api/v3/rag/task/start/" + taskId)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
@@ -217,7 +217,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
         for (int i = 0; i < 30; ++i) {
             String status = testClient
                     .get()
-                    .uri("/api/v2/rag/task/status/" + taskId)
+                    .uri("/api/v3/rag/task/status/" + taskId)
                     .header(AUTHORIZATION, "Bearer " + userToken)
                     .accept(MediaType.TEXT_PLAIN)
                     .exchange()
@@ -253,7 +253,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
 
         LlmResultDTO result = testClient
                 .post()
-                .uri("/api/v2/chat/send/" + chatId1)
+                .uri("/api/v3/chat/send/" + chatId1)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + userToken)
                 .bodyValue(dto)

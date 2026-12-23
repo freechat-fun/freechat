@@ -37,7 +37,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
     public void should_pass_all_tests() {
         testClient
                 .post()
-                .uri("/api/v2/stats/prompt/" + promptUid + "/score/5")
+                .uri("/api/v3/stats/prompt/" + promptUid + "/score/5")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -50,7 +50,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/stats/prompt/" + promptUid + "/refer_count")
+                .uri("/api/v3/stats/prompt/" + promptUid + "/refer_count")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -63,7 +63,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .post()
-                .uri("/api/v2/stats/prompt/" + promptUid + "/score/3")
+                .uri("/api/v3/stats/prompt/" + promptUid + "/score/3")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -76,7 +76,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/public/stats/prompt/" + promptUid + "/score")
+                .uri("/api/v3/public/stats/prompt/" + promptUid + "/score")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -89,7 +89,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/public/score/prompt/" + promptUid)
+                .uri("/api/v3/public/score/prompt/" + promptUid)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -102,7 +102,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/public/stats/prompt/" + promptUid)
+                .uri("/api/v3/public/stats/prompt/" + promptUid)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -126,7 +126,7 @@ class InteractiveStatsApiIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/public/stats/prompts/by/score/10/0")
+                .uri("/api/v3/public/stats/prompts/by/score/10/0")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()

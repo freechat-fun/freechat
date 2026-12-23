@@ -69,7 +69,7 @@ class TtsIT extends AbstractIntegrationTest {
     void should_list_builtin_speakers() {
         testClient
                 .get()
-                .uri("/api/v2/public/tts/builtin/speakers")
+                .uri("/api/v3/public/tts/builtin/speakers")
                 .accept(MediaType.APPLICATION_JSON)
                 .exchange()
                 .expectStatus()
@@ -88,7 +88,7 @@ class TtsIT extends AbstractIntegrationTest {
         try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
             testClient
                     .get()
-                    .uri("/api/v2/public/tts/play/sample/idx/Claribel Dervla")
+                    .uri("/api/v3/public/tts/play/sample/idx/Claribel Dervla")
                     .accept(MediaType.valueOf(ttsService.mimeType()))
                     .exchange()
                     .expectStatus()
@@ -117,7 +117,7 @@ class TtsIT extends AbstractIntegrationTest {
             throws IOException, ExecutionException, InterruptedException, TimeoutException {
         testClient
                 .get()
-                .uri("/api/v2/public/tts/play/sample/wav/" + VOICE_FILENAME)
+                .uri("/api/v3/public/tts/play/sample/wav/" + VOICE_FILENAME)
                 .accept(MediaType.valueOf(ttsService.mimeType()))
                 .exchange()
                 .expectStatus()
@@ -131,7 +131,7 @@ class TtsIT extends AbstractIntegrationTest {
         try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
             testClient
                     .get()
-                    .uri("/api/v2/public/tts/play/sample/wav/" + voiceKey)
+                    .uri("/api/v3/public/tts/play/sample/wav/" + voiceKey)
                     .accept(MediaType.valueOf(ttsService.mimeType()))
                     .exchange()
                     .expectStatus()

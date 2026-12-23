@@ -25,6 +25,10 @@ import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.admin.AccountManagerApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Account Manager (for admin)", description = "Manage users, callable only by super administrators.")
 @RequestMapping("/api/v2/admin")

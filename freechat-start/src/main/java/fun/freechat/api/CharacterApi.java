@@ -76,6 +76,10 @@ import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.representer.Representer;
 
+/**
+ * @deprecated Replaced by {@link fun.freechat.api.v3.CharacterApi}. Scheduled for removal in v3.1.
+ */
+@Deprecated(since = "3.0.0", forRemoval = true)
 @RestController
 @Tag(name = "Character")
 @RequestMapping("/api/v2/character")

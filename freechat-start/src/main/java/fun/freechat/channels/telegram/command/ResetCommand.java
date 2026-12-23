@@ -16,7 +16,7 @@ import org.telegram.telegrambots.meta.api.objects.message.Message;
 
 /**
  * /reset — clears the conversation memory for the bound FreeChat chat session, mirroring
- * {@link fun.freechat.api.ChatApi#clearMemory}. Does NOT create a session if none exists; the user
+ * {@link fun.freechat.api.v3.ChatApi#clearMemory}. Does NOT create a session if none exists; the user
  * is told to send a message to start one.
  */
 @Component

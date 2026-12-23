@@ -17,14 +17,16 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class SkillRequestFilter extends OncePerRequestFilter {
     private static final int MAX_REQUEST_BYTES = 2 * 1024 * 1024;
+    private static final org.springframework.web.util.pattern.PathPattern V2_PATH =
+            org.springframework.web.util.pattern.PathPatternParser.defaultInstance.parse("/api/v2/skill/{*remaining}");
+    private static final org.springframework.web.util.pattern.PathPattern V3_PATH =
+            org.springframework.web.util.pattern.PathPatternParser.defaultInstance.parse("/api/v3/skill/{*remaining}");
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String raw = request.getRequestURI().substring(request.getContextPath().length());
         var path = org.springframework.http.server.PathContainer.parsePath(raw);
-        var pattern = org.springframework.web.util.pattern.PathPatternParser.defaultInstance.parse(
-                "/api/v2/skill/{*remaining}");
-        return !pattern.matches(path);
+        return !V3_PATH.matches(path) && !V2_PATH.matches(path);
     }
 
     @Override

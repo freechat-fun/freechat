@@ -463,7 +463,7 @@ class MemoryPrivacyLoggingTest {
 
     @Test
     void shippedRulesKeepSpringMvcFromLoggingMemoryDerivedResponseBodies() throws Exception {
-        var api = new fun.freechat.api.ChatApi();
+        var api = new fun.freechat.api.v3.ChatApi();
         ChatService chats = mock(ChatService.class, withSettings().mockMaker(MockMakers.SUBCLASS));
         var contexts = mock(
                 fun.freechat.service.chat.ChatContextService.class,
@@ -479,7 +479,7 @@ class MemoryPrivacyLoggingTest {
                         9L));
         var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup(api)
                 .build();
-        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v2/chat/send/chat")
+        var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v3/chat/send/chat")
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content("{\"role\":\"user\",\"contents\":[{\"type\":\"text\",\"content\":\"hello\"}]}");
         mvc.perform(request)

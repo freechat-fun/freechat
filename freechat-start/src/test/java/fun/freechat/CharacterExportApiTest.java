@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fun.freechat.api.CharacterApi;
+import fun.freechat.api.v3.CharacterApi;
 import fun.freechat.model.CharacterInfo;
 import fun.freechat.model.RagTask;
 import fun.freechat.model.User;
@@ -218,7 +218,7 @@ class CharacterExportApiTest {
     }
 
     private static MockHttpServletRequestBuilder exportRequest(String force) {
-        var request = get("/api/v2/character/export/{characterId}", 1L);
+        var request = get("/api/v3/character/export/{characterId}", 1L);
         if (force != null) request.param("force", force);
         return request;
     }

@@ -13,10 +13,10 @@ class SkillRequestFilterTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(
             strings = {
-                "/api/v2/skill/install",
-                "/api/v2/sk%69ll/install",
-                "/api/v2/skill;param=value/install",
-                "/%61pi/v2/skill/install"
+                "/api/v3/skill/install",
+                "/api/v3/sk%69ll/install",
+                "/api/v3/skill;param=value/install",
+                "/%61pi/v3/skill/install"
             })
     void rejectsOversizedDeclaredBodiesBeforeParsing(String path) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", path);
@@ -28,7 +28,7 @@ class SkillRequestFilterTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"/api/v2/skill/id", "/api/v2/sk%69ll/id"})
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"/api/v3/skill/id", "/api/v3/sk%69ll/id"})
     void boundsUnknownLengthStreamingRequestsBeforeJsonMaterialization(String path) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("PUT", path) {
             @Override
@@ -53,14 +53,14 @@ class SkillRequestFilterTest {
     @Test
     void preservesSmallUtf8RequestsAndDoesNotAffectUnrelatedApis() throws Exception {
         String json = "{\"files\":{\"SKILL.md\":\"中文\"}}";
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v2/skill/install");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v3/skill/install");
         request.setContent(json.getBytes(StandardCharsets.UTF_8));
         new SkillRequestFilter()
                 .doFilter(
                         request,
                         new MockHttpServletResponse(),
                         (req, res) -> assertEquals(json, req.getReader().readLine()));
-        MockHttpServletRequest unrelated = new MockHttpServletRequest("POST", "/api/v2/character");
+        MockHttpServletRequest unrelated = new MockHttpServletRequest("POST", "/api/v3/character");
         new SkillRequestFilter()
                 .doFilter(unrelated, new MockHttpServletResponse(), (req, res) -> assertSame(unrelated, req));
     }

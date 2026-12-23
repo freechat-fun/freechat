@@ -37,7 +37,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
     void should_get_solid_owners() {
         testClient
                 .get()
-                .uri("/api/v2/org/owners")
+                .uri("/api/v3/org/owners")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -54,7 +54,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
     void should_get_all_owners() {
         testClient
                 .get()
-                .uri("/api/v2/org/manage/41/owners")
+                .uri("/api/v3/org/manage/41/owners")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -71,7 +71,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
     void should_get_subordinate_solid_owners() {
         testClient
                 .get()
-                .uri("/api/v2/org/manage/41/owners")
+                .uri("/api/v3/org/manage/41/owners")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -88,7 +88,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
     void should_update_subordinate_owners() {
         testClient
                 .get()
-                .uri("/api/v2/org/manage/40/owners")
+                .uri("/api/v3/org/manage/40/owners")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -102,7 +102,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
 
         testClient
                 .put()
-                .uri("/api/v2/org/manage/40/owners")
+                .uri("/api/v3/org/manage/40/owners")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
@@ -114,7 +114,7 @@ class OrganizationApiOwnersIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/org/manage/40/owners")
+                .uri("/api/v3/org/manage/40/owners")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()

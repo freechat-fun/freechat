@@ -3,9 +3,9 @@ package fun.freechat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import fun.freechat.api.CharacterApi;
 import fun.freechat.api.dto.CharacterCreateDTO;
 import fun.freechat.api.dto.CharacterUpdateDTO;
+import fun.freechat.api.v3.CharacterApi;
 import fun.freechat.mapper.CharacterInfoMapper;
 import fun.freechat.model.CharacterInfo;
 import fun.freechat.model.User;

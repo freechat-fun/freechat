@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import fun.freechat.api.CharacterApi;
-import fun.freechat.api.ConnectorApiErrors;
-import fun.freechat.api.ConnectorCharacterApiErrors;
-import fun.freechat.api.ConnectorTestApi;
+import fun.freechat.api.v3.CharacterApi;
+import fun.freechat.api.v3.ConnectorApiErrors;
+import fun.freechat.api.v3.ConnectorCharacterApiErrors;
+import fun.freechat.api.v3.ConnectorTestApi;
 import fun.freechat.mapper.CharacterInfoMapper;
 import fun.freechat.model.User;
 import fun.freechat.service.connectors.*;
@@ -43,7 +43,7 @@ class ConnectorErrorMappingTest {
     @Test
     void connectorControllersShareOneOpenApiTagDefinition() {
         assertEquals(
-                fun.freechat.api.ConnectorApi.class.getAnnotation(io.swagger.v3.oas.annotations.tags.Tag.class),
+                fun.freechat.api.v3.ConnectorApi.class.getAnnotation(io.swagger.v3.oas.annotations.tags.Tag.class),
                 ConnectorTestApi.class.getAnnotation(io.swagger.v3.oas.annotations.tags.Tag.class));
     }
 
@@ -68,7 +68,7 @@ class ConnectorErrorMappingTest {
             for (String id : List.of("a".repeat(32), "invalid")) {
                 String ext = ToolArguments.result(
                         Map.of("tools", Map.of("enabled", List.of()), "connectors", Map.of("enabled", List.of(id))));
-                var response = mvc.perform(post("/api/v2/character")
+                var response = mvc.perform(post("/api/v3/character")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(ToolArguments.result(
                                         Map.of("name", "Role", "visibility", "private", "ext", ext))))
@@ -101,7 +101,7 @@ class ConnectorErrorMappingTest {
             var mvc = MockMvcBuilders.standaloneSetup(new ConnectorTestApi(probe))
                     .setControllerAdvice(new ConnectorApiErrors())
                     .build();
-            var response = mvc.perform(post("/api/v2/connector/id/test").param("expectedRevision", "revision"))
+            var response = mvc.perform(post("/api/v3/connector/id/test").param("expectedRevision", "revision"))
                     .andReturn()
                     .getResponse();
             assertEquals(422, response.getStatus());

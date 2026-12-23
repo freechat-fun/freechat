@@ -45,7 +45,7 @@ class TagIT extends AbstractIntegrationTest {
     void should_list_hot_tags() {
         testClient
                 .get()
-                .uri("/api/v2/public/tags/hot/prompt/10")
+                .uri("/api/v3/public/tags/hot/prompt/10")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()

@@ -37,7 +37,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
     void should_get_solid_subordinates() {
         testClient
                 .get()
-                .uri("/api/v2/org/subordinates")
+                .uri("/api/v3/org/subordinates")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -54,7 +54,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
     void should_get_all_subordinates() {
         testClient
                 .get()
-                .uri("/api/v2/org/subordinates?all=1")
+                .uri("/api/v3/org/subordinates?all=1")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -71,7 +71,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
     void should_get_subordinate_all_subordinates() {
         testClient
                 .get()
-                .uri("/api/v2/org/manage/41/subordinates?all=1")
+                .uri("/api/v3/org/manage/41/subordinates?all=1")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -88,7 +88,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
     void should_update_subordinate_subordinates() {
         testClient
                 .get()
-                .uri("/api/v2/org/manage/41/subordinates?all=1")
+                .uri("/api/v3/org/manage/41/subordinates?all=1")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()
@@ -102,7 +102,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
 
         testClient
                 .put()
-                .uri("/api/v2/org/manage/41/subordinates")
+                .uri("/api/v3/org/manage/41/subordinates")
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
@@ -114,7 +114,7 @@ class OrganizationApiSubordinatesIT extends AbstractIntegrationTest {
 
         testClient
                 .get()
-                .uri("/api/v2/org/manage/41/subordinates?all=1")
+                .uri("/api/v3/org/manage/41/subordinates?all=1")
                 .accept(MediaType.APPLICATION_JSON)
                 .header(AUTHORIZATION, "Bearer " + apiToken)
                 .exchange()

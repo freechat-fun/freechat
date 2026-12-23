@@ -176,7 +176,7 @@ class MemoryStreamingTest {
         queue.startWorker(worker);
         AtomicReference<MemoryTokenStream> stream = new AtomicReference<>();
         AtomicReference<fun.freechat.service.chat.ChatRunHandle> run = new AtomicReference<>();
-        var api = new fun.freechat.api.ChatApi();
+        var api = new fun.freechat.api.v3.ChatApi();
         var chats = testMock(fun.freechat.service.chat.ChatService.class);
         var contexts = testMock(fun.freechat.service.chat.ChatContextService.class);
         var memories = testMock(fun.freechat.service.chat.ChatMemoryService.class);
@@ -214,7 +214,7 @@ class MemoryStreamingTest {
             var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup(api)
                     .build();
             var result = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
-                                    "/api/v2/chat/send/stream/chat")
+                                    "/api/v3/chat/send/stream/chat")
                             .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                             .content("{\"role\":\"user\",\"contents\":[{\"type\":\"text\",\"content\":\"hello\"}]}"))
                     .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.request()
