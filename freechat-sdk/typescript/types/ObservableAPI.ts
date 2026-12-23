@@ -2447,15 +2447,16 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param characterId Character identifier
      * @param [includeConnectors] Include credentialless connector definitions (character owner only)
+     * @param [force] Omit missing knowledge source documents and their RAG tasks; other validation still applies
      */
-    public exportCharacterWithHttpInfo(characterId: number, includeConnectors?: boolean, _options?: ConfigurationOptions): Observable<HttpInfo<void>> {
+    public exportCharacterWithHttpInfo(characterId: number, includeConnectors?: boolean, force?: boolean, _options?: ConfigurationOptions): Observable<HttpInfo<void>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.exportCharacter(characterId, includeConnectors, _config);
+        const requestContextPromise = this.requestFactory.exportCharacter(characterId, includeConnectors, force, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -2473,13 +2474,14 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param characterId Character identifier
      * @param [includeConnectors] Include credentialless connector definitions (character owner only)
+     * @param [force] Omit missing knowledge source documents and their RAG tasks; other validation still applies
      */
-    public exportCharacter(characterId: number, includeConnectors?: boolean, _options?: ConfigurationOptions): Observable<void> {
-        return this.exportCharacterWithHttpInfo(characterId, includeConnectors, _options).pipe(map((apiResponse: HttpInfo<void>) => apiResponse.data));
+    public exportCharacter(characterId: number, includeConnectors?: boolean, force?: boolean, _options?: ConfigurationOptions): Observable<void> {
+        return this.exportCharacterWithHttpInfo(characterId, includeConnectors, force, _options).pipe(map((apiResponse: HttpInfo<void>) => apiResponse.data));
     }
 
     /**
@@ -3961,7 +3963,7 @@ export class ObservableChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param assistantUid Assistant uid
@@ -3987,7 +3989,7 @@ export class ObservableChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param assistantUid Assistant uid
@@ -3997,7 +3999,7 @@ export class ObservableChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param chatMessageDTO Chat message
@@ -4023,7 +4025,7 @@ export class ObservableChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param chatMessageDTO Chat message

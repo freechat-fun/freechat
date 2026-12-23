@@ -2,7 +2,7 @@ lazy val root = (project in file(".")).
   settings(
     organization := "fun.freechat",
     name := "freechat-sdk",
-    version := "2.10.0",
+    version := "2.11.0",
     scalaVersion := "2.13.6",
     scalacOptions ++= Seq("-feature"),
     compile / javacOptions ++= Seq("-Xlint:deprecation"),

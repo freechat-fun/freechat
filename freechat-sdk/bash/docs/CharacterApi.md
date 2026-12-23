@@ -588,12 +588,12 @@ Name | Type | Description  | Notes
 
 Export Character Configuration
 
-Export character configuration in tar.gz format, including settings, documents and pictures.
+Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
 
 ### Example
 
 ```bash
-freechat-cli exportCharacter characterId=value  includeConnectors=value
+freechat-cli exportCharacter characterId=value  includeConnectors=value  force=value
 ```
 
 ### Parameters
@@ -603,6 +603,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **characterId** | **integer** | Character identifier | [default to null]
  **includeConnectors** | **boolean** | Include credentialless connector definitions (character owner only) | [optional] [default to false]
+ **force** | **boolean** | Omit missing knowledge source documents and their RAG tasks; other validation still applies | [optional] [default to false]
 
 ### Return type
 
@@ -615,7 +616,7 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not Applicable
-- **Accept**: Not Applicable
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

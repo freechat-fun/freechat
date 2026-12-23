@@ -928,9 +928,9 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](README.md#documentation-for-api-endpoints) [[Back to Model list]](README.md#documentation-for-models) [[Back to README]](README.md)
 
 # **exportCharacter**
-> void exportCharacter()
+> exportCharacter()
 
-Export character configuration in tar.gz format, including settings, documents and pictures.
+Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
 
 ### Example
 
@@ -947,6 +947,8 @@ const request: CharacterApiExportCharacterRequest = {
   characterId: 0,
     // Include credentialless connector definitions (character owner only) (optional)
   includeConnectors: false,
+    // Omit missing knowledge source documents and their RAG tasks; other validation still applies (optional)
+  force: false,
 };
 
 const data = await apiInstance.exportCharacter(request);
@@ -960,11 +962,12 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **characterId** | [**number**] | Character identifier | defaults to undefined
  **includeConnectors** | [**boolean**] | Include credentialless connector definitions (character owner only) | (optional) defaults to false
+ **force** | [**boolean**] | Omit missing knowledge source documents and their RAG tasks; other validation still applies | (optional) defaults to false
 
 
 ### Return type
 
-**void**
+void (empty response body)
 
 ### Authorization
 
@@ -973,13 +976,13 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | OK |  -  |
+**409** | CHARACTER_EXPORT_DOCUMENTS_MISSING: confirm incomplete knowledge export before retrying with force&#x3D;true |  -  |
 
 [[Back to top]](#) [[Back to API list]](README.md#documentation-for-api-endpoints) [[Back to Model list]](README.md#documentation-for-models) [[Back to README]](README.md)
 

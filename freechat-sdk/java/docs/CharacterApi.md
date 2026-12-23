@@ -1060,11 +1060,11 @@ public class Example {
 
 <a id="exportCharacter"></a>
 # **exportCharacter**
-> exportCharacter(characterId, includeConnectors)
+> exportCharacter(characterId, includeConnectors, force)
 
 Export Character Configuration
 
-Export character configuration in tar.gz format, including settings, documents and pictures.
+Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force&#x3D;true to omit missing documents and their RAG task definitions.
 
 ### Example
 ```java
@@ -1088,8 +1088,9 @@ public class Example {
     CharacterApi apiInstance = new CharacterApi(defaultClient);
     Long characterId = 56L; // Long | Character identifier
     Boolean includeConnectors = false; // Boolean | Include credentialless connector definitions (character owner only)
+    Boolean force = false; // Boolean | Omit missing knowledge source documents and their RAG tasks; other validation still applies
     try {
-      apiInstance.exportCharacter(characterId, includeConnectors);
+      apiInstance.exportCharacter(characterId, includeConnectors, force);
     } catch (ApiException e) {
       System.err.println("Exception when calling CharacterApi#exportCharacter");
       System.err.println("Status code: " + e.getCode());
@@ -1107,6 +1108,7 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **characterId** | **Long**| Character identifier | |
 | **includeConnectors** | **Boolean**| Include credentialless connector definitions (character owner only) | [optional] [default to false] |
+| **force** | **Boolean**| Omit missing knowledge source documents and their RAG tasks; other validation still applies | [optional] [default to false] |
 
 ### Return type
 
@@ -1119,12 +1121,12 @@ null (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | OK |  -  |
+| **409** | CHARACTER_EXPORT_DOCUMENTS_MISSING: confirm incomplete knowledge export before retrying with force&#x3D;true |  -  |
 
 <a id="getCharacterDetails"></a>
 # **getCharacterDetails**

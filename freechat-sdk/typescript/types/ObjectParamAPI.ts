@@ -1741,6 +1741,13 @@ export interface CharacterApiExportCharacterRequest {
      * @memberof CharacterApiexportCharacter
      */
     includeConnectors?: boolean
+    /**
+     * Omit missing knowledge source documents and their RAG tasks; other validation still applies
+     * Defaults to: false
+     * @type boolean
+     * @memberof CharacterApiexportCharacter
+     */
+    force?: boolean
 }
 
 export interface CharacterApiGetCharacterDetailsRequest {
@@ -2347,21 +2354,21 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param param the request object
      */
     public exportCharacterWithHttpInfo(param: CharacterApiExportCharacterRequest, options?: ConfigurationOptions): Promise<HttpInfo<void>> {
-        return this.api.exportCharacterWithHttpInfo(param.characterId, param.includeConnectors,  options).toPromise();
+        return this.api.exportCharacterWithHttpInfo(param.characterId, param.includeConnectors, param.force,  options).toPromise();
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param param the request object
      */
     public exportCharacter(param: CharacterApiExportCharacterRequest, options?: ConfigurationOptions): Promise<void> {
-        return this.api.exportCharacter(param.characterId, param.includeConnectors,  options).toPromise();
+        return this.api.exportCharacter(param.characterId, param.includeConnectors, param.force,  options).toPromise();
     }
 
     /**
@@ -3387,7 +3394,7 @@ export class ObjectChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param param the request object
      */
@@ -3396,7 +3403,7 @@ export class ObjectChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param param the request object
      */
@@ -3405,7 +3412,7 @@ export class ObjectChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param param the request object
      */
@@ -3414,7 +3421,7 @@ export class ObjectChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param param the request object
      */

@@ -351,7 +351,7 @@ _freechat-cli()
     operation_parameters["deleteCharacterVideo"]="key= "
     operation_parameters["deleteCharacterVoice"]="characterBackendId= key= "
     operation_parameters["existsCharacterName"]="name= "
-    operation_parameters["exportCharacter"]="characterId= includeConnectors= "
+    operation_parameters["exportCharacter"]="characterId= includeConnectors= force= "
     operation_parameters["getCharacterDetails"]="characterId= "
     operation_parameters["getCharacterLatestIdByName"]="name= "
     operation_parameters["getCharacterSummary"]="characterId= "
@@ -501,7 +501,11 @@ _freechat-cli()
     # An associative array of possible values for enum parameters
     declare -A operation_parameters_enum_values
     operation_parameters_enum_values["exportCharacter::includeConnectors"]="true false"
+    operation_parameters_enum_values["exportCharacter::force"]="true false"
     operation_parameters_enum_values["exportCharacter::includeConnectors"]="true false"
+    operation_parameters_enum_values["exportCharacter::force"]="true false"
+    operation_parameters_enum_values["exportCharacter::includeConnectors"]="true false"
+    operation_parameters_enum_values["exportCharacter::force"]="true false"
 
     #
     # Check if this is OSX and use special __osx_init_completion function

@@ -138,7 +138,7 @@ info:
     \ your model, please contact us. We look forward to AI technology helping people\
     \ create their own \"soul mates\" in the future.\n"
   title: FreeChat OpenAPI Definition
-  version: 2.10.0
+  version: 2.11.0
 servers:
 - url: http://127.0.0.1:8080/
 security:
@@ -3230,8 +3230,9 @@ paths:
       - application/json
   /api/v2/chat/send/stream/{chatId}:
     post:
-      description: "Refer to /api/v2/chat/send/{chatId}, stream back chunks of the\
-        \ response."
+      description: "Streams versioned Hermes-style FreeChat run, message, reasoning\
+        \ and tool events. run.completed, run.failed or run.cancelled terminates the\
+        \ stream. Replaces the previous LlmResultDTO-only SSE contract."
       operationId: streamSendMessage
       parameters:
       - description: Chat session identifier
@@ -5951,8 +5952,9 @@ paths:
       - text/plain
   /api/v2/chat/send/stream/assistant/{chatId}/{assistantUid}:
     get:
-      description: "Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid},\
-        \ stream back chunks of the response."
+      description: "Streams assistant suggestions using the versioned Hermes-style\
+        \ FreeChat run event contract. run.completed, run.failed or run.cancelled\
+        \ terminates the stream. Replaces the previous LlmResultDTO-only SSE contract."
       operationId: streamSendAssistant
       parameters:
       - description: Chat session identifier
@@ -6392,7 +6394,9 @@ paths:
   /api/v2/character/export/{characterId}:
     get:
       description: "Export character configuration in tar.gz format, including settings,\
-        \ documents and pictures."
+        \ documents and pictures. Missing knowledge source documents return HTTP 409\
+        \ with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit\
+        \ missing documents and their RAG task definitions."
       operationId: exportCharacter
       parameters:
       - description: Character identifier
@@ -6416,9 +6420,22 @@ paths:
           default: false
           type: boolean
         style: form
+      - description: Omit missing knowledge source documents and their RAG tasks;
+          other validation still applies
+        explode: true
+        in: query
+        name: force
+        required: false
+        schema:
+          default: false
+          type: boolean
+        style: form
       responses:
-        "200":
-          description: OK
+        "409":
+          content:
+            application/json: {}
+          description: "CHARACTER_EXPORT_DOCUMENTS_MISSING: confirm incomplete knowledge\
+            \ export before retrying with force=true"
       summary: Export Character Configuration
       tags:
       - Character
@@ -8545,16 +8562,13 @@ components:
     AiModelInfoDTO:
       description: Model information
       example:
-        requestId: requestId
         modelId: modelId
         name: name
         description: description
         provider: provider
         type: type
+        requestId: requestId
       properties:
-        requestId:
-          description: Request identifier
-          type: string
         modelId:
           description: "Model identifier: [provider]name"
           type: string
@@ -8571,6 +8585,9 @@ components:
         type:
           description: "Model type: text2text | text2chat | text2image | embedding\
             \ | moderation | multimodal"
+          type: string
+        requestId:
+          description: Request identifier
           type: string
     PromptSummaryDTO:
       description: Prompt summary content
@@ -8593,18 +8610,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
       properties:
         requestId:
           description: Request identifier
@@ -8916,7 +8933,6 @@ components:
     InteractiveStatsDTO:
       description: Interactive statistics information
       example:
-        requestId: requestId
         gmtCreate: 2000-01-23T04:56:07.000+00:00
         gmtModified: 2000-01-23T04:56:07.000+00:00
         referType: referType
@@ -8926,10 +8942,8 @@ components:
         recommendCount: 1
         scoreCount: 5
         score: 5
+        requestId: requestId
       properties:
-        requestId:
-          description: Request identifier
-          type: string
         gmtCreate:
           description: Creation time
           format: date-time
@@ -8964,6 +8978,9 @@ components:
           description: Average score
           format: int64
           type: integer
+        requestId:
+          description: Request identifier
+          type: string
     PromptItemForNameDTO:
       description: Prompt identifier and version information
       example:
@@ -9042,15 +9059,12 @@ components:
     LlmResultDTO:
       description: Prompt service result
       example:
-        requestId: requestId
         text: text
         message: ""
         finishReason: finishReason
         tokenUsage: ""
+        requestId: requestId
       properties:
-        requestId:
-          description: Request identifier
-          type: string
         text:
           description: "Model response content, the complete content is included in\
             \ non-streaming responses; only the delta content is included in streaming\
@@ -9068,6 +9082,9 @@ components:
           allOf:
           - $ref: "#/components/schemas/TokenUsageDTO"
           description: Token usage information
+        requestId:
+          description: Request identifier
+          type: string
     TokenUsageDTO:
       description: Token usage information
       properties:
@@ -9109,18 +9126,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         template: template
         chatTemplate: ""
         example: example
@@ -9363,18 +9380,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
       properties:
         requestId:
           description: Request identifier
@@ -9442,18 +9459,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         manifestInfo: manifestInfo
         apiInfo: apiInfo
         toolSpecFormat: toolSpecFormat
@@ -9793,8 +9810,8 @@ components:
           format: int32
           type: integer
         longTermMemoryWindowSize:
-          description: Max turns (a turn includes a user message and a character
-            reply) in the character's long term memory
+          description: Max turns (a turn includes a user message and a character reply)
+            in the character's long term memory
           format: int32
           type: integer
         proactiveChatWaitingTime:
@@ -10232,18 +10249,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
       properties:
         requestId:
           description: Request identifier
@@ -10316,18 +10333,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         config: config
         example: example
         parameters: parameters
@@ -10536,18 +10553,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         viewCount: 1
         referCount: 5
         recommendCount: 5
@@ -10652,18 +10669,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         viewCount: 6
         referCount: 1
         recommendCount: 5
@@ -10886,18 +10903,18 @@ components:
         - tags
         - tags
         aiModels:
-        - requestId: requestId
-          modelId: modelId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
-        - requestId: requestId
-          modelId: modelId
+          requestId: requestId
+        - modelId: modelId
           name: name
           description: description
           provider: provider
           type: type
+          requestId: requestId
         viewCount: 1
         referCount: 5
         recommendCount: 5
@@ -11168,13 +11185,10 @@ components:
     MemoryUsageDTO:
       description: Memory usage information
       example:
-        requestId: requestId
         messageUsage: 0
         tokenUsage: ""
+        requestId: requestId
       properties:
-        requestId:
-          description: Request identifier
-          type: string
         messageUsage:
           description: Messages usage information
           format: int64
@@ -11183,6 +11197,9 @@ components:
           allOf:
           - $ref: "#/components/schemas/TokenUsageDTO"
           description: Token usage information
+        requestId:
+          description: Request identifier
+          type: string
     AiApiKeyInfoDTO:
       description: Model credential information
       example:

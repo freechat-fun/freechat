@@ -1225,11 +1225,11 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **export_character**
-> export_character(character_id, include_connectors=include_connectors)
+> export_character(character_id, include_connectors=include_connectors, force=force)
 
 Export Character Configuration
 
-Export character configuration in tar.gz format, including settings, documents and pictures.
+Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
 
 ### Example
 
@@ -1262,10 +1262,11 @@ with freechat_sdk.ApiClient(configuration) as api_client:
     api_instance = freechat_sdk.CharacterApi(api_client)
     character_id = 56 # int | Character identifier
     include_connectors = False # bool | Include credentialless connector definitions (character owner only) (optional) (default to False)
+    force = False # bool | Omit missing knowledge source documents and their RAG tasks; other validation still applies (optional) (default to False)
 
     try:
         # Export Character Configuration
-        api_instance.export_character(character_id, include_connectors=include_connectors)
+        api_instance.export_character(character_id, include_connectors=include_connectors, force=force)
     except Exception as e:
         print("Exception when calling CharacterApi->export_character: %s\n" % e)
 ```
@@ -1279,6 +1280,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **character_id** | **int**| Character identifier |
  **include_connectors** | **bool**| Include credentialless connector definitions (character owner only) | [optional] [default to False]
+ **force** | **bool**| Omit missing knowledge source documents and their RAG tasks; other validation still applies | [optional] [default to False]
 
 ### Return type
 
@@ -1291,13 +1293,13 @@ void (empty response body)
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: Not defined
+ - **Accept**: application/json
 
 ### HTTP response details
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | OK |  -  |
+**409** | CHARACTER_EXPORT_DOCUMENTS_MISSING: confirm incomplete knowledge export before retrying with force&#x3D;true |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 

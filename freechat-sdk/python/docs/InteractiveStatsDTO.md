@@ -6,7 +6,6 @@ Interactive statistics information
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**request_id** | **str** | Request identifier | [optional]
 **gmt_create** | **datetime** | Creation time | [optional]
 **gmt_modified** | **datetime** | Modification time | [optional]
 **refer_type** | **str** | Resource type | [optional]
@@ -16,6 +15,7 @@ Name | Type | Description | Notes
 **recommend_count** | **int** | Recommendation count | [optional]
 **score_count** | **int** | Score count | [optional]
 **score** | **int** | Average score | [optional]
+**request_id** | **str** | Request identifier | [optional]
 
 ## Example
 

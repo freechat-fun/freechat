@@ -871,7 +871,7 @@ Name | Type | Description  | Notes
 # **streamSendAssistant**
 > SseEmitter streamSendAssistant()
 
-Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
 
 ### Example
 
@@ -927,7 +927,7 @@ Name | Type | Description  | Notes
 # **streamSendMessage**
 > SseEmitter streamSendMessage(chatMessageDTO)
 
-Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
 
 ### Example
 

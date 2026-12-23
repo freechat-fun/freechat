@@ -669,18 +669,20 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param characterId Character identifier
      * @param includeConnectors Include credentialless connector definitions (character owner only)
+     * @param force Omit missing knowledge source documents and their RAG tasks; other validation still applies
      */
-    public async exportCharacter(characterId: number, includeConnectors?: boolean, _options?: Configuration): Promise<RequestContext> {
+    public async exportCharacter(characterId: number, includeConnectors?: boolean, force?: boolean, _options?: Configuration): Promise<RequestContext> {
         let _config = _options || this.configuration;
 
         // verify required parameter 'characterId' is not null or undefined
         if (characterId === null || characterId === undefined) {
             throw new RequiredError("CharacterApi", "exportCharacter", "characterId");
         }
+
 
 
 
@@ -695,6 +697,11 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
         // Query Params
         if (includeConnectors !== undefined) {
             requestContext.setQueryParam("includeConnectors", ObjectSerializer.serialize(includeConnectors, "boolean", ""));
+        }
+
+        // Query Params
+        if (force !== undefined) {
+            requestContext.setQueryParam("force", ObjectSerializer.serialize(force, "boolean", ""));
         }
 
 
@@ -2455,19 +2462,15 @@ export class CharacterApiResponseProcessor {
      * @params response Response returned by the server for a request to exportCharacter
      * @throws ApiException if the response code was not in [200, 299]
      */
-     public async exportCharacterWithHttpInfo(response: ResponseContext): Promise<HttpInfo<void >> {
+     public async exportCharacterWithHttpInfo(response: ResponseContext): Promise<HttpInfo< void>> {
         const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
-        if (isCodeInRange("200", response.httpStatusCode)) {
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, undefined);
+        if (isCodeInRange("409", response.httpStatusCode)) {
+            throw new ApiException<undefined>(response.httpStatusCode, "CHARACTER_EXPORT_DOCUMENTS_MISSING: confirm incomplete knowledge export before retrying with force&#x3D;true", undefined, response.headers);
         }
 
         // Work around for missing responses in specification, e.g. for petstore.yaml
         if (response.httpStatusCode >= 200 && response.httpStatusCode <= 299) {
-            const body: void = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "void", ""
-            ) as void;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
+            return new HttpInfo(response.httpStatusCode, response.headers, response.body, undefined);
         }
 
         throw new ApiException<string | Blob | undefined>(response.httpStatusCode, "Unknown API Status Code!", await response.getBodyAsAny(), response.headers);

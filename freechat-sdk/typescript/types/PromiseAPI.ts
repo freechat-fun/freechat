@@ -1657,26 +1657,28 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param characterId Character identifier
      * @param [includeConnectors] Include credentialless connector definitions (character owner only)
+     * @param [force] Omit missing knowledge source documents and their RAG tasks; other validation still applies
      */
-    public exportCharacterWithHttpInfo(characterId: number, includeConnectors?: boolean, _options?: PromiseConfigurationOptions): Promise<HttpInfo<void>> {
+    public exportCharacterWithHttpInfo(characterId: number, includeConnectors?: boolean, force?: boolean, _options?: PromiseConfigurationOptions): Promise<HttpInfo<void>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.exportCharacterWithHttpInfo(characterId, includeConnectors, observableOptions);
+        const result = this.api.exportCharacterWithHttpInfo(characterId, includeConnectors, force, observableOptions);
         return result.toPromise();
     }
 
     /**
-     * Export character configuration in tar.gz format, including settings, documents and pictures.
+     * Export character configuration in tar.gz format, including settings, documents and pictures. Missing knowledge source documents return HTTP 409 with errorCode CHARACTER_EXPORT_DOCUMENTS_MISSING. Set force=true to omit missing documents and their RAG task definitions.
      * Export Character Configuration
      * @param characterId Character identifier
      * @param [includeConnectors] Include credentialless connector definitions (character owner only)
+     * @param [force] Omit missing knowledge source documents and their RAG tasks; other validation still applies
      */
-    public exportCharacter(characterId: number, includeConnectors?: boolean, _options?: PromiseConfigurationOptions): Promise<void> {
+    public exportCharacter(characterId: number, includeConnectors?: boolean, force?: boolean, _options?: PromiseConfigurationOptions): Promise<void> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.exportCharacter(characterId, includeConnectors, observableOptions);
+        const result = this.api.exportCharacter(characterId, includeConnectors, force, observableOptions);
         return result.toPromise();
     }
 
@@ -2656,7 +2658,7 @@ export class PromiseChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param assistantUid Assistant uid
@@ -2668,7 +2670,7 @@ export class PromiseChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param assistantUid Assistant uid
@@ -2680,7 +2682,7 @@ export class PromiseChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param chatMessageDTO Chat message
@@ -2692,7 +2694,7 @@ export class PromiseChatApi {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param chatMessageDTO Chat message

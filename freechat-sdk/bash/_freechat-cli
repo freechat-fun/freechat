@@ -943,6 +943,8 @@ case $state in
           "characterId=:[PATH] Character identifier"
           "includeConnectors=true:[QUERY] Include credentialless connector definitions (character owner only)"
           "includeConnectors=false:[QUERY] Include credentialless connector definitions (character owner only)"
+"force=true:[QUERY] Omit missing knowledge source documents and their RAG tasks; other validation still applies"
+          "force=false:[QUERY] Omit missing knowledge source documents and their RAG tasks; other validation still applies"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;

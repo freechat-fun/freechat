@@ -677,7 +677,7 @@ export class ChatApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Refer to /api/v2/chat/send/assistant/{chatId}/{assistantUid}, stream back chunks of the response.
+     * Streams assistant suggestions using the versioned Hermes-style FreeChat run event contract. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Assistant for Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param assistantUid Assistant uid
@@ -723,7 +723,7 @@ export class ChatApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Refer to /api/v2/chat/send/{chatId}, stream back chunks of the response.
+     * Streams versioned Hermes-style FreeChat run, message, reasoning and tool events. run.completed, run.failed or run.cancelled terminates the stream. Replaces the previous LlmResultDTO-only SSE contract.
      * Send Chat Message by Streaming Back
      * @param chatId Chat session identifier
      * @param chatMessageDTO Chat message
