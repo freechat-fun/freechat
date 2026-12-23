@@ -12,6 +12,7 @@ import fun.freechat.mapper.ChatMemoryStateMapper;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.ChatHistory;
 import fun.freechat.model.ChatMemoryState;
+import fun.freechat.service.chat.harness.RunScopeRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
@@ -27,6 +28,7 @@ public final class MemoryLifecycleRepository {
     private final ChatContextMapper contexts;
     private final TransactionTemplate transactions;
     private final LongTermMemoryProperties properties;
+    private final RunScopeRepository runScopes;
 
     public MemoryLifecycleRepository(
             ChatMemoryCoordinationMapper coordination,
@@ -35,11 +37,23 @@ public final class MemoryLifecycleRepository {
             ChatContextMapper contexts,
             PlatformTransactionManager transactions,
             LongTermMemoryProperties properties) {
+        this(coordination, states, histories, contexts, transactions, properties, null);
+    }
+
+    public MemoryLifecycleRepository(
+            ChatMemoryCoordinationMapper coordination,
+            ChatMemoryStateMapper states,
+            ChatHistoryMapper histories,
+            ChatContextMapper contexts,
+            PlatformTransactionManager transactions,
+            LongTermMemoryProperties properties,
+            RunScopeRepository runScopes) {
         this.coordination = coordination;
         this.states = states;
         this.histories = histories;
         this.contexts = contexts;
         this.properties = properties;
+        this.runScopes = runScopes;
         this.transactions = new TransactionTemplate(transactions);
         this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -110,14 +124,17 @@ public final class MemoryLifecycleRepository {
             if (previous == null) {
                 return false;
             }
-            if (state != null && !"deleted".equals(state.getStatus()) && memoryInputsChanged(previous, patch)) {
-                LocalDateTime now = coordination.databaseNow();
-                abortTurn(state, now);
-                revokeClaim(state);
-                state.setStatus("disabled");
-                state.setDueAt(null);
-                // Activation needs the previous identity to detect a generation change.
-                save(state, now);
+            if (memoryInputsChanged(previous, patch)) {
+                if (state != null && !"deleted".equals(state.getStatus())) {
+                    LocalDateTime now = coordination.databaseNow();
+                    abortTurn(state, now);
+                    revokeClaim(state);
+                    state.setStatus("disabled");
+                    state.setDueAt(null);
+                    // Activation needs the previous identity to detect a generation change.
+                    save(state, now);
+                }
+                advanceRunScopeGeneration(patch.getChatId(), null);
             }
             return contexts.updateByPrimaryKeySelective(patch) > 0;
         });
@@ -221,6 +238,7 @@ public final class MemoryLifecycleRepository {
                                 : null);
                 save(state, now);
             }
+            advanceRunScopeGeneration(chatId, null);
             return ids;
         });
     }
@@ -240,6 +258,7 @@ public final class MemoryLifecycleRepository {
         LocalDateTime now = coordination.databaseNow();
         MemoryScopeLedger.markLegacy(coordination, chatId, now, properties.getGcGracePeriod());
         disableHistory(chatId);
+        advanceRunScopeGeneration(chatId, deleted ? RunScopeRepository.STATUS_DELETED : null);
         if (state == null) {
             return;
         }
@@ -255,6 +274,12 @@ public final class MemoryLifecycleRepository {
             state.setStatus("deleted");
         }
         save(state, now);
+    }
+
+    private void advanceRunScopeGeneration(String chatId, String newStatus) {
+        if (runScopes != null) {
+            runScopes.advanceGenerationInsideTransaction(chatId, newStatus);
+        }
     }
 
     private void invalidate(ChatMemoryState state) {

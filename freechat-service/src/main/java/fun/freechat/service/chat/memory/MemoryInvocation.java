@@ -50,6 +50,7 @@ public final class MemoryInvocation implements ChatMemory, AutoCloseable {
     private final MemoryPublisher publisher;
     private final MemoryBounds bounds;
     private final LongTermMemoryProperties properties;
+    private final int maxToolRounds;
     private MemoryDocument profile;
     private MemoryDocument summary;
     private boolean headsLoaded;
@@ -77,6 +78,19 @@ public final class MemoryInvocation implements ChatMemory, AutoCloseable {
             MemoryPublisher publisher,
             MemoryBounds bounds,
             LongTermMemoryProperties properties) {
+        this(lease, model, turns, sources, publications, publisher, bounds, properties, properties.getMaxToolRounds());
+    }
+
+    public MemoryInvocation(
+            TurnLease lease,
+            MemoryModelResolver.Resolved model,
+            MemoryTurnRepository turns,
+            MemorySourceReader sources,
+            MemoryPublicationRepository publications,
+            MemoryPublisher publisher,
+            MemoryBounds bounds,
+            LongTermMemoryProperties properties,
+            int foregroundMaxToolRounds) {
         this.lease = lease;
         this.model = model;
         this.turns = turns;
@@ -85,6 +99,7 @@ public final class MemoryInvocation implements ChatMemory, AutoCloseable {
         this.publisher = publisher;
         this.bounds = bounds;
         this.properties = properties;
+        this.maxToolRounds = Math.max(1, foregroundMaxToolRounds);
     }
 
     public TurnLease lease() {
@@ -146,7 +161,7 @@ public final class MemoryInvocation implements ChatMemory, AutoCloseable {
                 return false;
             }
             check();
-            if (response.aiMessage().hasToolExecutionRequests() && ++toolRounds > properties.getMaxToolRounds()) {
+            if (response.aiMessage().hasToolExecutionRequests() && ++toolRounds > maxToolRounds) {
                 throw new IllegalStateException("Chat tool round limit exceeded");
             }
             pendingAnswer = response.aiMessage();

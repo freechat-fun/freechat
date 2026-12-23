@@ -26,6 +26,8 @@ public class ChatHistory implements Serializable {
 
     private Long episode;
 
+    private String runId;
+
     private String message;
 
     private String ext;
@@ -177,6 +179,19 @@ public class ChatHistory implements Serializable {
         this.episode = episode;
     }
 
+    public String getRunId() {
+        return runId;
+    }
+
+    public ChatHistory withRunId(String runId) {
+        this.setRunId(runId);
+        return this;
+    }
+
+    public void setRunId(String runId) {
+        this.runId = runId;
+    }
+
     public String getMessage() {
         return message;
     }
@@ -239,6 +254,7 @@ public class ChatHistory implements Serializable {
             && (this.getMessageOrigin() == null ? other.getMessageOrigin() == null : this.getMessageOrigin().equals(other.getMessageOrigin()))
             && (this.getSystemMessageRef() == null ? other.getSystemMessageRef() == null : this.getSystemMessageRef().equals(other.getSystemMessageRef()))
             && (this.getEpisode() == null ? other.getEpisode() == null : this.getEpisode().equals(other.getEpisode()))
+            && (this.getRunId() == null ? other.getRunId() == null : this.getRunId().equals(other.getRunId()))
             && (this.getMessage() == null ? other.getMessage() == null : this.getMessage().equals(other.getMessage()))
             && (this.getExt() == null ? other.getExt() == null : this.getExt().equals(other.getExt()))
             && (this.getSourceMessage() == null ? other.getSourceMessage() == null : this.getSourceMessage().equals(other.getSourceMessage()));
@@ -259,6 +275,7 @@ public class ChatHistory implements Serializable {
         result = prime * result + ((getMessageOrigin() == null) ? 0 : getMessageOrigin().hashCode());
         result = prime * result + ((getSystemMessageRef() == null) ? 0 : getSystemMessageRef().hashCode());
         result = prime * result + ((getEpisode() == null) ? 0 : getEpisode().hashCode());
+        result = prime * result + ((getRunId() == null) ? 0 : getRunId().hashCode());
         result = prime * result + ((getMessage() == null) ? 0 : getMessage().hashCode());
         result = prime * result + ((getExt() == null) ? 0 : getExt().hashCode());
         result = prime * result + ((getSourceMessage() == null) ? 0 : getSourceMessage().hashCode());
@@ -282,6 +299,7 @@ public class ChatHistory implements Serializable {
         sb.append(", messageOrigin=").append(messageOrigin);
         sb.append(", systemMessageRef=").append(systemMessageRef);
         sb.append(", episode=").append(episode);
+        sb.append(", runId=").append(runId);
         sb.append(", message=").append(message);
         sb.append(", ext=").append(ext);
         sb.append(", sourceMessage=").append(sourceMessage);

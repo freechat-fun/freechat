@@ -150,12 +150,19 @@ public final class ChatExecution {
     }
 
     public TokenStream stream() {
+        return stream(() -> {});
+    }
+
+    public TokenStream stream(Runnable verifyModeration) {
         try {
             var model = session.getStreamingChatModel();
             if (run != null) {
                 model = model instanceof fun.freechat.service.chat.memory.MemoryStreamingModel memoryModel
                         ? memoryModel.observeModel(delegate -> new RunStreamingModel(delegate, run))
                         : new RunStreamingModel(model, run);
+            }
+            if (verifyModeration != null) {
+                model = new ModeratingStreamingChatModel(model, verifyModeration);
             }
             if (skills != null && !(memory instanceof fun.freechat.service.chat.memory.MemoryInvocation)) {
                 model = new fun.freechat.service.skills.SkillStreamingModel(model, skills);
@@ -168,6 +175,160 @@ public final class ChatExecution {
         } catch (RuntimeException | Error failure) {
             invocation.close();
             throw failure;
+        }
+    }
+
+    /**
+     * Verifies concurrent moderation once before forwarding the first visible streaming token or final response,
+     * allowing moderation to overlap with provider prefill while guaranteeing zero visible/persisted output if flagged.
+     */
+    private static final class ModeratingStreamingChatModel implements dev.langchain4j.model.chat.StreamingChatModel {
+        private final dev.langchain4j.model.chat.StreamingChatModel delegate;
+        private final Runnable verifyModeration;
+        private final AtomicBoolean verified = new AtomicBoolean();
+        private final AtomicBoolean blocked = new AtomicBoolean();
+
+        private ModeratingStreamingChatModel(
+                dev.langchain4j.model.chat.StreamingChatModel delegate, Runnable verifyModeration) {
+            this.delegate = delegate;
+            this.verifyModeration = verifyModeration;
+        }
+
+        @Override
+        public void chat(
+                ChatRequest request, dev.langchain4j.model.chat.response.StreamingChatResponseHandler handler) {
+            delegate.chat(request, wrap(handler));
+        }
+
+        @Override
+        public void chat(
+                ChatRequest request,
+                dev.langchain4j.model.chat.ChatRequestOptions options,
+                dev.langchain4j.model.chat.response.StreamingChatResponseHandler handler) {
+            delegate.chat(request, options, wrap(handler));
+        }
+
+        private dev.langchain4j.model.chat.response.StreamingChatResponseHandler wrap(
+                dev.langchain4j.model.chat.response.StreamingChatResponseHandler handler) {
+            return new dev.langchain4j.model.chat.response.StreamingChatResponseHandler() {
+                private synchronized boolean ensureAllowed(dev.langchain4j.model.chat.response.StreamingHandle handle) {
+                    if (blocked.get()) {
+                        if (handle != null) {
+                            handle.cancel();
+                        }
+                        return false;
+                    }
+                    if (verified.compareAndSet(false, true)) {
+                        try {
+                            verifyModeration.run();
+                        } catch (Throwable failure) {
+                            blocked.set(true);
+                            if (handle != null) {
+                                handle.cancel();
+                            }
+                            handler.onError(failure);
+                            return false;
+                        }
+                    }
+                    return !blocked.get();
+                }
+
+                @Override
+                public void onPartialResponse(String partialResponse) {
+                    if (ensureAllowed(null)) {
+                        handler.onPartialResponse(partialResponse);
+                    }
+                }
+
+                @Override
+                public void onPartialResponse(
+                        dev.langchain4j.model.chat.response.PartialResponse partialResponse,
+                        dev.langchain4j.model.chat.response.PartialResponseContext context) {
+                    if (ensureAllowed(context == null ? null : context.streamingHandle())) {
+                        handler.onPartialResponse(partialResponse, context);
+                    }
+                }
+
+                @Override
+                public void onPartialThinking(dev.langchain4j.model.chat.response.PartialThinking partialThinking) {
+                    if (ensureAllowed(null)) {
+                        handler.onPartialThinking(partialThinking);
+                    }
+                }
+
+                @Override
+                public void onPartialThinking(
+                        dev.langchain4j.model.chat.response.PartialThinking partialThinking,
+                        dev.langchain4j.model.chat.response.PartialThinkingContext context) {
+                    if (ensureAllowed(context == null ? null : context.streamingHandle())) {
+                        handler.onPartialThinking(partialThinking, context);
+                    }
+                }
+
+                @Override
+                public void onPartialToolCall(dev.langchain4j.model.chat.response.PartialToolCall partialToolCall) {
+                    if (ensureAllowed(null)) {
+                        handler.onPartialToolCall(partialToolCall);
+                    }
+                }
+
+                @Override
+                public void onPartialToolCall(
+                        dev.langchain4j.model.chat.response.PartialToolCall partialToolCall,
+                        dev.langchain4j.model.chat.response.PartialToolCallContext context) {
+                    if (ensureAllowed(context == null ? null : context.streamingHandle())) {
+                        handler.onPartialToolCall(partialToolCall, context);
+                    }
+                }
+
+                @Override
+                public void onCompleteToolCall(dev.langchain4j.model.chat.response.CompleteToolCall completeToolCall) {
+                    if (ensureAllowed(null)) {
+                        handler.onCompleteToolCall(completeToolCall);
+                    }
+                }
+
+                @Override
+                public void onUnmappedRawEvent(Object event) {
+                    if (ensureAllowed(null)) {
+                        handler.onUnmappedRawEvent(event);
+                    }
+                }
+
+                @Override
+                public void onCompleteResponse(ChatResponse completeResponse) {
+                    if (ensureAllowed(null)) {
+                        handler.onCompleteResponse(completeResponse);
+                    }
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    if (!blocked.get()) {
+                        handler.onError(error);
+                    }
+                }
+            };
+        }
+
+        @Override
+        public ChatRequestParameters defaultRequestParameters() {
+            return delegate.defaultRequestParameters();
+        }
+
+        @Override
+        public Set<Capability> supportedCapabilities() {
+            return delegate.supportedCapabilities();
+        }
+
+        @Override
+        public java.util.List<dev.langchain4j.model.chat.listener.ChatModelListener> listeners() {
+            return delegate.listeners();
+        }
+
+        @Override
+        public ModelProvider provider() {
+            return delegate.provider();
         }
     }
 

@@ -11,6 +11,9 @@ import dev.langchain4j.service.AiServiceContext;
 import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutor;
+import fun.freechat.service.chat.harness.DiagnosticAwareException;
+import fun.freechat.service.chat.harness.DiagnosticRecord;
+import fun.freechat.service.chat.harness.DiagnosticSink;
 import fun.freechat.service.enums.PromptFormat;
 import fun.freechat.service.prompt.ChatPromptContent;
 import fun.freechat.service.tools.ToolBinder;
@@ -101,6 +104,16 @@ public class ChatSession {
             List<Object> recallTools,
             int maxToolRounds,
             Runnable guard) {
+        return forInvocation(memory, streaming, recallTools, maxToolRounds, guard, null);
+    }
+
+    public ChatSession forInvocation(
+            ChatMemory memory,
+            StreamingChatModel streaming,
+            List<Object> recallTools,
+            int maxToolRounds,
+            Runnable guard,
+            DiagnosticSink diagnosticSink) {
         var skills = skillBinder == null ? null : skillBinder.bind();
         if (skills != null && memory instanceof fun.freechat.service.chat.memory.MemoryInvocation preparedMemory) {
             preparedMemory.requestOverlay(skills::messages, skills::validateRequest);
@@ -123,6 +136,11 @@ public class ChatSession {
         if (skills != null) {
             all.putAll(skills.executors());
         }
+        // Record original tool causes at the innermost boundary BEFORE ToolRuntimeBroker or outer wrappers discard
+        // them.
+        if (diagnosticSink != null) {
+            all.replaceAll((specification, executor) -> wrapWithDiagnostic(specification, executor, diagnosticSink));
+        }
         if (toolBinder != null) {
             all = new java.util.LinkedHashMap<>(toolBinder.bind(all));
         }
@@ -135,7 +153,20 @@ public class ChatSession {
                 String result = executor.execute(request, memoryId);
                 guard.run();
                 return result;
-            } catch (RuntimeException ignored) {
+            } catch (DiagnosticAwareException diagnosed) {
+                throw diagnosed;
+            } catch (RuntimeException failure) {
+                if (diagnosticSink != null) {
+                    DiagnosticRecord rec = diagnosticSink.record(
+                            "TOOL_EXECUTION_FAILED",
+                            memoryId == null ? null : String.valueOf(memoryId),
+                            null,
+                            specification.name(),
+                            null,
+                            failure);
+                    throw new DiagnosticAwareException(
+                            "TOOL_EXECUTION_FAILED", rec.diagnosticId(), "Chat tool execution failed");
+                }
                 throw new IllegalStateException("Chat tool execution failed");
             }
         });
@@ -143,8 +174,11 @@ public class ChatSession {
         try {
             if (connectors != null) {
                 for (var entry : connectors.tools().entrySet()) {
-                    var executor = entry.getValue();
-                    putTool(all, entry.getKey(), (request, memoryId) -> {
+                    var specification = entry.getKey();
+                    var executor = diagnosticSink == null
+                            ? entry.getValue()
+                            : wrapWithDiagnostic(specification, entry.getValue(), diagnosticSink);
+                    putTool(all, specification, (request, memoryId) -> {
                         guard.run();
                         String result = executor.execute(request, memoryId);
                         guard.run();
@@ -174,6 +208,30 @@ public class ChatSession {
             if (connectors != null) connectors.close();
             throw failure;
         }
+    }
+
+    private static ToolExecutor wrapWithDiagnostic(
+            ToolSpecification specification, ToolExecutor executor, DiagnosticSink diagnosticSink) {
+        if (executor == null) {
+            return null;
+        }
+        return (request, memoryId) -> {
+            try {
+                return executor.execute(request, memoryId);
+            } catch (DiagnosticAwareException diagnosed) {
+                throw diagnosed;
+            } catch (RuntimeException failure) {
+                DiagnosticRecord rec = diagnosticSink.record(
+                        "TOOL_EXECUTION_FAILED",
+                        memoryId == null ? null : String.valueOf(memoryId),
+                        null,
+                        specification.name(),
+                        null,
+                        failure);
+                throw new DiagnosticAwareException(
+                        "TOOL_EXECUTION_FAILED", rec.diagnosticId(), "Chat tool execution failed");
+            }
+        };
     }
 
     public record InvocationTools(

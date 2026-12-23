@@ -114,8 +114,10 @@ public class LongTermMemoryRuntimeConfig {
             ChatHistoryMapper histories,
             ChatContextMapper contexts,
             PlatformTransactionManager transactions,
-            LongTermMemoryProperties properties) {
-        return new MemoryLifecycleRepository(coordination, states, histories, contexts, transactions, properties);
+            LongTermMemoryProperties properties,
+            ObjectProvider<fun.freechat.service.chat.harness.RunScopeRepository> runScopes) {
+        return new MemoryLifecycleRepository(
+                coordination, states, histories, contexts, transactions, properties, runScopes.getIfAvailable());
     }
 
     @Bean

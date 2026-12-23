@@ -24,13 +24,22 @@ import fun.freechat.model.ChatContext;
 import fun.freechat.model.User;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.*;
+import fun.freechat.service.chat.harness.DiagnosticAwareException;
+import fun.freechat.service.chat.harness.DiagnosticRecord;
+import fun.freechat.service.chat.harness.DiagnosticSink;
 import fun.freechat.service.chat.memory.MemoryInvocation;
 import fun.freechat.service.chat.memory.MemoryTokenStream;
+import fun.freechat.service.chat.prompt.CompiledPrompt;
+import fun.freechat.service.chat.prompt.PromptCacheMode;
+import fun.freechat.service.chat.prompt.PromptChannel;
+import fun.freechat.service.chat.prompt.PromptCompilationRequest;
+import fun.freechat.service.chat.prompt.PromptCompiler;
 import fun.freechat.service.organization.OrgService;
 import fun.freechat.service.prompt.ChatPromptContent;
 import fun.freechat.service.prompt.PromptService;
 import fun.freechat.service.rag.RagTaskService;
 import fun.freechat.util.TraceUtils;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -75,6 +84,15 @@ public class ChatServiceImpl implements ChatService {
 
     @Autowired
     private RagTaskService ragTaskService;
+
+    @Autowired(required = false)
+    private PromptCompiler promptCompiler;
+
+    @Autowired(required = false)
+    private SystemPromptSnapshotStore systemPromptSnapshotStore;
+
+    @Autowired(required = false)
+    private DiagnosticSink diagnosticSink;
 
     @Override
     public String start(
@@ -194,11 +212,19 @@ public class ChatServiceImpl implements ChatService {
                                 .send(binding, () -> chatSessionService.verifyModerationIfNeeded(moderation));
                     } catch (fun.freechat.service.chat.memory.MemoryBounds.CapacityException exhausted) {
                         throw exhausted;
+                    } catch (DiagnosticAwareException diagnosed) {
+                        throw diagnosed;
                     } catch (Error failure) {
                         log.error("Chat invocation failed for chat {}", chatId, failure);
                         throw new Error("Chat invocation failed");
                     } catch (RuntimeException failure) {
                         log.error("Chat invocation failed for chat {}", chatId, failure);
+                        if (diagnosticSink != null) {
+                            DiagnosticRecord rec =
+                                    diagnosticSink.record("CHAT_INVOCATION_FAILED", chatId, null, null, null, failure);
+                            throw new DiagnosticAwareException(
+                                    "CHAT_INVOCATION_FAILED", rec.diagnosticId(), "Chat invocation failed");
+                        }
                         throw new IllegalStateException("Chat invocation failed");
                     }
                 }));
@@ -250,10 +276,9 @@ public class ChatServiceImpl implements ChatService {
             ChatSession session = binding == null ? base : binding.session();
             Object memoryId = asMemoryId(chatId);
             var messages = handleMessages(message, context, memoryId, session);
-            if (session.getModerationModel() != null) {
-                chatSessionService.verifyModerationIfNeeded(
-                        chatSessionService.triggerModerationIfNeeded(session, messages));
-            }
+            Future<Moderation> moderation = session.getModerationModel() == null
+                    ? null
+                    : chatSessionService.triggerModerationIfNeeded(session, messages);
             if (run != null) run.checkActive();
             if (run != null && binding == null) {
                 run.onFinalResponse(response -> {
@@ -262,7 +287,8 @@ public class ChatServiceImpl implements ChatService {
                             chatId, response.aiMessage(), response.tokenUsage());
                 });
             }
-            TokenStream stream = new ChatExecution(session, memoryId, run).stream();
+            TokenStream stream = new ChatExecution(session, memoryId, run)
+                    .stream(() -> chatSessionService.verifyModerationIfNeeded(moderation));
             return binding == null ? stream : new MemoryTokenStream(stream, binding.memory(), binding.lifetime());
         } catch (RuntimeException | Error failure) {
             if (!(failure instanceof fun.freechat.service.chat.memory.MemoryBounds.CapacityException)) {
@@ -277,6 +303,15 @@ public class ChatServiceImpl implements ChatService {
             if (failure instanceof fun.freechat.service.chat.memory.MemoryBounds.CapacityException exhausted) {
                 throw exhausted;
             }
+            if (failure instanceof DiagnosticAwareException diagnosed) {
+                throw diagnosed;
+            }
+            if (diagnosticSink != null) {
+                DiagnosticRecord rec =
+                        diagnosticSink.record("CHAT_STREAM_INIT_FAILED", chatId, null, null, null, failure);
+                throw new DiagnosticAwareException(
+                        "CHAT_STREAM_INIT_FAILED", rec.diagnosticId(), "Chat stream initialization failed");
+            }
             throw new IllegalStateException("Chat stream initialization failed");
         }
     }
@@ -288,6 +323,9 @@ public class ChatServiceImpl implements ChatService {
         lock.lock();
         try {
             chatMemoryService.deleteMessages(chatId);
+            if (systemPromptSnapshotStore != null) {
+                systemPromptSnapshotStore.evictChat(chatId);
+            }
             if (!longTermChatMemoryStore.enabled(chatId)) {
                 currentSession(chatId);
             }
@@ -365,9 +403,13 @@ public class ChatServiceImpl implements ChatService {
 
         String assistantChatId = assistantChatId(chatId);
         Object assistantMemoryId = asMemoryId(assistantChatId);
-        handleMessages(null, null, assistantChatId, assistantSession);
+        var messages = handleMessages(null, null, assistantChatId, assistantSession);
+        Future<Moderation> moderationFuture = assistantSession.getModerationModel() != null
+                ? chatSessionService.triggerModerationIfNeeded(assistantSession, messages)
+                : null;
         if (run != null) run.checkActive();
-        return new ChatExecution(assistantSession, assistantMemoryId, run).stream();
+        return new ChatExecution(assistantSession, assistantMemoryId, run)
+                .stream(() -> chatSessionService.verifyModerationIfNeeded(moderationFuture));
     }
 
     private ChatSession createTemporarySession(ChatSession session, String chatId, String assistantUid) {
@@ -403,72 +445,150 @@ public class ChatServiceImpl implements ChatService {
     private List<ChatMessage> handleMessages(
             ChatMessage message, String context, Object memoryId, ChatSession session) {
         ChatMemory chatMemory = session.getChatMemory(memoryId);
-        Map<String, Object> variables = session.getVariables();
-        variables.put(MESSAGE_CONTEXT.text(), getOrBlank(context));
+        // Copy variables so cached base ChatSession maps are never mutated across invocations.
+        Map<String, Object> variables =
+                session.getVariables() == null ? new HashMap<>() : new HashMap<>(session.getVariables());
+        Instant asOf = Instant.now();
+        String messageContext = getOrBlank(context);
+        variables.put(MESSAGE_CONTEXT.text(), messageContext);
         variables.put(
                 CURRENT_TIME.text(), LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
 
-        ChatPromptContent prompt = session.getPrompt();
-        variables.put(RELEVANT_INFORMATION.text(), "");
-        chatMemory.add(
-                SystemMessage.from(promptService.apply(prompt.getSystem(), variables, session.getPromptFormat())));
-        String relevantConcatenated = null;
-        RetrievalAugmentor knowledgeRetriever = session.getRetriever();
-        if (message != null && message.type() == USER && knowledgeRetriever != null) {
-            List<ChatMessage> messages = chatMemory.messages();
-            UserMessage userMessage = (UserMessage) message;
-
-            String traceId = TraceUtils.getTraceId();
-            String username = TraceUtils.getTraceAttribute("username");
-            String characterUid = chatContextService.getCharacterUid((String) memoryId);
-            String characterName = characterService.getNameByUid(characterUid);
-            if (knowledgeRetriever != null && ragTaskService.hasAnyTask(characterUid)) {
-                long startTime = System.currentTimeMillis();
-                Throwable throwable = null;
-                try {
-                    relevantConcatenated = Optional.of(knowledgeRetriever)
-                            .map(retriever -> retriever.augment(new AugmentationRequest(
-                                    userMessage, Metadata.from(userMessage, memoryId, messages))))
-                            .map(AugmentationResult::contents)
-                            .orElse(Collections.emptyList())
-                            .stream()
-                            .map(Content::textSegment)
-                            .map(TextSegment::text)
-                            .collect(Collectors.joining("\n\n"));
-                } catch (Exception ex) {
-                    log.warn("Failed to retrieve chat knowledge for chat {}", memoryId, ex);
-                    throwable = new IllegalStateException("Chat knowledge retrieval failed");
-                } finally {
-                    long endTime = System.currentTimeMillis();
-                    TraceUtils.TraceStatus status =
-                            throwable == null ? TraceUtils.TraceStatus.SUCCESSFUL : TraceUtils.TraceStatus.FAILED;
-                    String traceInfo = new TraceUtils.TraceInfoBuilder()
-                            .args(new String[] {characterName, characterUid})
-                            .elapseTime(endTime - startTime)
-                            .method("ChatServiceImpl::retrieveKnowledge")
-                            .status(status)
-                            .throwable(throwable)
-                            .traceId(traceId)
-                            .username(username)
-                            .build();
-                    TraceUtils.getPerfLogger().trace(traceInfo);
-                }
-            }
+        String relevantConcatenated =
+                retrieveRelevantKnowledge(message, messageContext, memoryId, session, chatMemory, variables, asOf);
+        String relevantValue = getOrBlank(relevantConcatenated);
+        variables.put(RELEVANT_INFORMATION.text(), relevantValue);
+        if (chatMemory instanceof MemoryInvocation && session.getVariables() != null) {
+            // Invocation-scoped sessions created via ChatSession.forInvocation own a private map.
+            session.getVariables().put(MESSAGE_CONTEXT.text(), messageContext);
+            session.getVariables().put(CURRENT_TIME.text(), variables.get(CURRENT_TIME.text()));
+            session.getVariables().put(RELEVANT_INFORMATION.text(), relevantValue);
         }
 
-        variables.put(RELEVANT_INFORMATION.text(), getOrBlank(relevantConcatenated));
+        SystemMessage systemMessage = preparePrompt(memoryId, session, variables, messageContext, relevantValue, asOf);
+        chatMemory.add(systemMessage);
+        prepareInput(message, session, chatMemory, variables);
+        return chatMemory.messages();
+    }
 
+    private String retrieveRelevantKnowledge(
+            ChatMessage message,
+            String messageContext,
+            Object memoryId,
+            ChatSession session,
+            ChatMemory chatMemory,
+            Map<String, Object> variables,
+            Instant asOf) {
+        RetrievalAugmentor knowledgeRetriever = session.getRetriever();
+        if (message == null
+                || message.type() != USER
+                || knowledgeRetriever == null
+                || !(memoryId instanceof String chatId)) {
+            return null;
+        }
+        String characterUid = chatContextService == null ? null : chatContextService.getCharacterUid(chatId);
+        if (StringUtils.isBlank(characterUid) || ragTaskService == null || !ragTaskService.hasAnyTask(characterUid)) {
+            return null;
+        }
+        // Only render pre-RAG system prompt when RAG is actually active for this character.
+        variables.put(RELEVANT_INFORMATION.text(), "");
+        chatMemory.add(preparePrompt(memoryId, session, variables, messageContext, "", asOf));
+
+        List<ChatMessage> messages = chatMemory.messages();
+        UserMessage userMessage = (UserMessage) message;
+        String traceId = TraceUtils.getTraceId();
+        String username = TraceUtils.getTraceAttribute("username");
+        String characterName = characterService == null ? null : characterService.getNameByUid(characterUid);
+        long startTime = System.currentTimeMillis();
+        Throwable throwable = null;
+        try {
+            return Optional.of(knowledgeRetriever)
+                    .map(retriever -> retriever.augment(
+                            new AugmentationRequest(userMessage, Metadata.from(userMessage, memoryId, messages))))
+                    .map(AugmentationResult::contents)
+                    .orElse(Collections.emptyList())
+                    .stream()
+                    .map(Content::textSegment)
+                    .map(TextSegment::text)
+                    .collect(Collectors.joining("\n\n"));
+        } catch (Exception ex) {
+            log.warn("Failed to retrieve chat knowledge for chat {}", memoryId, ex);
+            throwable = new IllegalStateException("Chat knowledge retrieval failed");
+            return null;
+        } finally {
+            long endTime = System.currentTimeMillis();
+            TraceUtils.TraceStatus status =
+                    throwable == null ? TraceUtils.TraceStatus.SUCCESSFUL : TraceUtils.TraceStatus.FAILED;
+            String traceInfo = new TraceUtils.TraceInfoBuilder()
+                    .args(new String[] {characterName, characterUid})
+                    .elapseTime(endTime - startTime)
+                    .method("ChatServiceImpl::retrieveKnowledge")
+                    .status(status)
+                    .throwable(throwable)
+                    .traceId(traceId)
+                    .username(username)
+                    .build();
+            TraceUtils.getPerfLogger().trace(traceInfo);
+        }
+    }
+
+    private SystemMessage preparePrompt(
+            Object memoryId,
+            ChatSession session,
+            Map<String, Object> variables,
+            String messageContext,
+            String relevantInformation,
+            Instant asOf) {
+        ChatPromptContent prompt = session.getPrompt();
+        if (promptCompiler == null) {
+            return SystemMessage.from(promptService.apply(prompt.getSystem(), variables, session.getPromptFormat()));
+        }
+        String chatId = memoryId instanceof String id ? id : null;
+        String characterLang = resolveCharacterLanguage(chatId, variables);
+        CompiledPrompt compiled = promptCompiler.compile(PromptCompilationRequest.builder()
+                .chatId(chatId)
+                .characterLang(characterLang)
+                .channel(PromptChannel.TEXT)
+                .systemTemplate(prompt.getSystem())
+                .promptFormat(session.getPromptFormat())
+                .baseVariables(variables)
+                .messageContext(messageContext)
+                .relevantInformation(relevantInformation)
+                .asOf(asOf)
+                .configuredMode(PromptCacheMode.AUTO)
+                .persistSnapshot(false)
+                .build());
+        return compiled.systemMessage();
+    }
+
+    private String resolveCharacterLanguage(String chatId, Map<String, Object> variables) {
+        if (chatId != null && chatMemoryService != null) {
+            String lang = chatMemoryService.getLang(chatId);
+            if (StringUtils.isNotBlank(lang)) {
+                return lang;
+            }
+        }
+        Object varLang = variables.get(CHARACTER_LANG.text());
+        if (varLang instanceof String text && StringUtils.isNotBlank(text)) {
+            if (text.contains("繁體") || text.contains("繁体") || text.equalsIgnoreCase("zh-TW")) {
+                return "zh-TW";
+            }
+            if (text.contains("中文") || text.toLowerCase(Locale.ROOT).startsWith("zh")) {
+                return "zh-CN";
+            }
+        }
+        return "en";
+    }
+
+    private void prepareInput(
+            ChatMessage message, ChatSession session, ChatMemory chatMemory, Map<String, Object> variables) {
+        ChatPromptContent prompt = session.getPrompt();
         ChatMessage messageToSend = message;
         if (message != null && message.type() == USER && prompt.getMessageToSend() != null) {
             variables.put(INPUT.text().toLowerCase(), toSingleText(message));
             messageToSend = promptService.apply(
                     UserMessage.from(prompt.getMessageToSend().contents()), variables, session.getPromptFormat());
         }
-
-        SystemMessage systemMessage =
-                SystemMessage.from(promptService.apply(prompt.getSystem(), variables, session.getPromptFormat()));
-
-        chatMemory.add(systemMessage);
         if (messageToSend != null) {
             if (chatMemory instanceof MemoryInvocation invocation) {
                 invocation.addInput(message, messageToSend);
@@ -476,8 +596,6 @@ public class ChatServiceImpl implements ChatService {
                 chatMemory.add(messageToSend);
             }
         }
-
-        return chatMemory.messages();
     }
 
     private ChatSession currentSession(String chatId) {

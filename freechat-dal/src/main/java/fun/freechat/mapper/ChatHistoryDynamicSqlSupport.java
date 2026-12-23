@@ -30,6 +30,8 @@ public final class ChatHistoryDynamicSqlSupport {
 
     public static final SqlColumn<Long> episode = chatHistory.episode;
 
+    public static final SqlColumn<String> runId = chatHistory.runId;
+
     public static final SqlColumn<String> message = chatHistory.message;
 
     public static final SqlColumn<String> ext = chatHistory.ext;
@@ -58,6 +60,8 @@ public final class ChatHistoryDynamicSqlSupport {
         public final SqlColumn<String> systemMessageRef = column("system_message_ref", JDBCType.VARCHAR).withJavaProperty("systemMessageRef");
 
         public final SqlColumn<Long> episode = column("episode", JDBCType.BIGINT).withJavaProperty("episode");
+
+        public final SqlColumn<String> runId = column("run_id", JDBCType.CHAR).withJavaProperty("runId");
 
         public final SqlColumn<String> message = column("message", JDBCType.LONGVARCHAR).withJavaProperty("message");
 

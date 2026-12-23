@@ -9,19 +9,74 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class SystemPromptSnapshotStore {
     private static final String HOME = "private/messages/snapshots/";
     private static final int MAX_BYTES = 1024 * 1024;
+    private static final int DEFAULT_DEDUP_CACHE_CAPACITY = 4096;
     private final FileStore files;
+    private final Map<String, String> dedupCache;
 
+    @Autowired
     public SystemPromptSnapshotStore(FileStore files) {
+        this(files, DEFAULT_DEDUP_CACHE_CAPACITY);
+    }
+
+    public SystemPromptSnapshotStore(FileStore files, int dedupCacheCapacity) {
         this.files = Objects.requireNonNull(files);
+        int capacity = Math.max(1, dedupCacheCapacity);
+        this.dedupCache = Collections.synchronizedMap(new LinkedHashMap<>(Math.min(capacity, 256), 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+                return size() > capacity;
+            }
+        });
+    }
+
+    /**
+     * Persists the snapshot if no verified reference for the same (chatId, SHA-256 content) is cached in-process,
+     * avoiding redundant FileStore writes when static system prompts repeat across turns.
+     */
+    public String saveDeduplicated(String chatId, SystemMessage snapshot) {
+        if (snapshot == null) {
+            return null;
+        }
+        String cacheKey;
+        try {
+            byte[] body = ChatMessageSerializer.messageToJson(snapshot).getBytes(StandardCharsets.UTF_8);
+            if (body.length > MAX_BYTES) {
+                throw new IOException();
+            }
+            cacheKey = scope(chatId) + "/" + contentHash(body);
+        } catch (Exception ignored) {
+            throw new IllegalStateException("System prompt snapshot persistence failed");
+        }
+        String cached = dedupCache.get(cacheKey);
+        if (cached != null) {
+            return cached;
+        }
+        String reference = save(chatId, snapshot);
+        dedupCache.put(cacheKey, reference);
+        return reference;
+    }
+
+    public void evictChat(String chatId) {
+        if (chatId == null || chatId.isBlank() || chatId.length() > 64) {
+            return;
+        }
+        String prefix = scope(chatId) + "/";
+        synchronized (dedupCache) {
+            dedupCache.keySet().removeIf(key -> key.startsWith(prefix));
+        }
     }
 
     public String save(String chatId, SystemMessage snapshot) {
