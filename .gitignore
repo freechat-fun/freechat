@@ -254,3 +254,4 @@ docs/_build/
 
 # SEO
 freechat-start/src/main/resources/static/baidu*.html
+.context/
