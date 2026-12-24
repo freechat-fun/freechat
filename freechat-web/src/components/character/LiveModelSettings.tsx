@@ -71,7 +71,7 @@ export default function LiveModelSettings({
   return (
     <ConfirmModal
       open={open}
-      onClose={(reason) => reason !== 'backdropClick' && onClose()}
+      onClose={(_event, reason) => reason !== 'backdropClick' && onClose()}
       dialog={{
         title: t('Realtime Voice & Video Settings'),
       }}
