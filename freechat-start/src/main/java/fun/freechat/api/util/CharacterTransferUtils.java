@@ -73,6 +73,8 @@ public final class CharacterTransferUtils {
         backend.setImageApiKeyValue(null);
         backend.setModerationApiKeyName(null);
         backend.setImageApiKeyName(null);
+        backend.setLiveApiKeyValue(null);
+        backend.setLiveApiKeyName(null);
         backend.setTgBotId(null);
         backend.setTgBotToken(null);
     }
@@ -151,14 +153,17 @@ public final class CharacterTransferUtils {
             if (backend == null || backend.getBackend() == null) throw invalid();
             sanitize(backend.getBackend());
             choice(backend.getBackend().getQuotaType(), Set.of("messages", "tokens", "none"));
+            choice(backend.getBackend().getLiveQuotaType(), Set.of("seconds", "none"));
             choice(backend.getBackend().getTtsSpeakerType(), Set.of("idx", "wav"));
             CharacterBackendDTO dto = backend.getBackend();
             if (dto.getMessageWindowSize() != null && dto.getMessageWindowSize() <= 0
                     || dto.getLongTermMemoryWindowSize() != null && dto.getLongTermMemoryWindowSize() < 0
                     || dto.getProactiveChatWaitingTime() != null && dto.getProactiveChatWaitingTime() < 0
-                    || dto.getInitQuota() != null && dto.getInitQuota() < 0) throw invalid();
+                    || dto.getInitQuota() != null && dto.getInitQuota() < 0
+                    || dto.getLiveInitQuota() != null && dto.getLiveInitQuota() < 0) throw invalid();
             object(backend.getBackend().getModerationParams());
             object(backend.getBackend().getImageParams());
+            object(backend.getBackend().getLiveParams());
             if (Boolean.TRUE.equals(backend.getBackend().getIsDefault())) defaults++;
             validatePrompt(backend.getChatPrompt(), backend.getChatPromptTask());
             validatePrompt(backend.getGreetingPrompt(), backend.getGreetingPromptTask());

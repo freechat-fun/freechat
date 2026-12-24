@@ -219,6 +219,13 @@ class CharacterTransferUtilsTest {
                 .imageApiKeyName("image-key-name")
                 .imageApiKeyValue("image-key-value")
                 .imageParams("{\"size\":\"1024x1024\"}")
+                .enableLive(true)
+                .liveModelId("[open_ai]gpt-live-1.2|live")
+                .liveApiKeyName("live-key-name")
+                .liveApiKeyValue("live-key-value")
+                .liveParams("{\"voice\":\"alloy\"}")
+                .liveInitQuota(120L)
+                .liveQuotaType("seconds")
                 .tgBotId(123456L)
                 .tgBotToken("123456:foreign-token")
                 .messageWindowSize(20)
@@ -233,9 +240,35 @@ class CharacterTransferUtilsTest {
                         .moderationParams("{\"threshold\":0.5}")
                         .imageModelId("image-model")
                         .imageParams("{\"size\":\"1024x1024\"}")
+                        .enableLive(true)
+                        .liveModelId("[open_ai]gpt-live-1.2|live")
+                        .liveParams("{\"voice\":\"alloy\"}")
+                        .liveInitQuota(120L)
+                        .liveQuotaType("seconds")
                         .messageWindowSize(20)
                         .build(),
                 backend);
+    }
+
+    @Test
+    void validateRejectsInvalidLiveSettingsWithBadRequest() {
+        CharacterConfigurationDTO badQuotaType = validConfiguration();
+        CharacterBackendConfigurationDTO badQuotaBackend = backendConfiguration();
+        badQuotaBackend.getBackend().setLiveQuotaType("minutes");
+        badQuotaType.setBackends(List.of(badQuotaBackend));
+        assertBadRequest(() -> CharacterTransferUtils.validate(badQuotaType, root));
+
+        CharacterConfigurationDTO negativeQuota = validConfiguration();
+        CharacterBackendConfigurationDTO negativeQuotaBackend = backendConfiguration();
+        negativeQuotaBackend.getBackend().setLiveInitQuota(-1L);
+        negativeQuota.setBackends(List.of(negativeQuotaBackend));
+        assertBadRequest(() -> CharacterTransferUtils.validate(negativeQuota, root));
+
+        CharacterConfigurationDTO badParams = validConfiguration();
+        CharacterBackendConfigurationDTO badParamsBackend = backendConfiguration();
+        badParamsBackend.getBackend().setLiveParams("[1,2,3]");
+        badParams.setBackends(List.of(badParamsBackend));
+        assertBadRequest(() -> CharacterTransferUtils.validate(badParams, root));
     }
 
     @Test
