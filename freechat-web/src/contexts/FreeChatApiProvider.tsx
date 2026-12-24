@@ -22,7 +22,6 @@ import {
   PromptTaskApi,
   RagApi,
   SkillApi,
-  TTSServiceApi,
 } from 'freechat-sdk';
 
 type FreeChatApiProps = {
@@ -49,7 +48,6 @@ type FreeChatApiContextValue = {
   promptTaskApi: PromptTaskApi | undefined;
   ragApi: RagApi | undefined;
   skillApi: SkillApi | undefined;
-  ttsServiceApi: TTSServiceApi | undefined;
 };
 
 const undefinedContext: FreeChatApiContextValue = {
@@ -72,7 +70,6 @@ const undefinedContext: FreeChatApiContextValue = {
   promptTaskApi: undefined,
   ragApi: undefined,
   skillApi: undefined,
-  ttsServiceApi: undefined,
 };
 
 const FreeChatApiContext =
@@ -108,7 +105,6 @@ const FreeChatApiProvider: React.FC<
   const promptTaskApi = new PromptTaskApi(configuration);
   const ragApi = new RagApi(configuration);
   const skillApi = new SkillApi(configuration);
-  const ttsServiceApi = new TTSServiceApi(configuration);
 
   return (
     <FreeChatApiContext.Provider
@@ -132,7 +128,6 @@ const FreeChatApiProvider: React.FC<
         promptTaskApi,
         ragApi,
         skillApi,
-        ttsServiceApi,
       }}
     >
       {children}

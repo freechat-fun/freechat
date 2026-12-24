@@ -105,22 +105,6 @@ export class CharacterBackendDetailsDTO {
     */
     'enableAlbumTool'?: boolean;
     /**
-    * Enable character tts feature
-    */
-    'enableTts'?: boolean;
-    /**
-    * Character\'s speaker idx for tts
-    */
-    'ttsSpeakerIdx'?: string;
-    /**
-    * Character\'s speaker sample for tts
-    */
-    'ttsSpeakerWav'?: string;
-    /**
-    * Character\'s speaker type for tts: idx | wav
-    */
-    'ttsSpeakerType'?: string;
-    /**
     * Telegram-assigned bot id
     */
     'tgBotId'?: number;
@@ -300,30 +284,6 @@ export class CharacterBackendDetailsDTO {
             "name": "enableAlbumTool",
             "baseName": "enableAlbumTool",
             "type": "boolean",
-            "format": ""
-        },
-        {
-            "name": "enableTts",
-            "baseName": "enableTts",
-            "type": "boolean",
-            "format": ""
-        },
-        {
-            "name": "ttsSpeakerIdx",
-            "baseName": "ttsSpeakerIdx",
-            "type": "string",
-            "format": ""
-        },
-        {
-            "name": "ttsSpeakerWav",
-            "baseName": "ttsSpeakerWav",
-            "type": "string",
-            "format": ""
-        },
-        {
-            "name": "ttsSpeakerType",
-            "baseName": "ttsSpeakerType",
-            "type": "string",
             "format": ""
         },
         {

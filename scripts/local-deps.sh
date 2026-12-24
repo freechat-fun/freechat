@@ -31,15 +31,6 @@ export MILVUS_HOST_PORT=19530
 export MILVUS_CONTROL_PORT=9091
 export MILVUS_CONTROL_HOST_PORT=9091
 
-export TTS_TAG=cpu-latest
-export TTS_NAME=${PROJECT_NAME}-tts
-export TTS_PORT=5002
-export TTS_HOST_PORT=5002
-
-if [[ " ${ARGS[*]} " =~ " --enable-tts " ]]; then
-  SERVICE_NAMES="tts ${SERVICE_NAMES}"
-fi
-
 if [[ " ${ARGS[*]} " =~ " --start " ]]; then
   # config mysql
   mkdir -p ${MYSQL_VOLUME}/conf.d

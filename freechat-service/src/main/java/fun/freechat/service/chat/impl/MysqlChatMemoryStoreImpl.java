@@ -10,7 +10,6 @@ import dev.langchain4j.model.output.TokenUsage;
 import fun.freechat.mapper.ChatHistoryDynamicSqlSupport;
 import fun.freechat.mapper.ChatHistoryMapper;
 import fun.freechat.mapper.ChatMemoryCoordinationMapper;
-import fun.freechat.model.CharacterBackend;
 import fun.freechat.model.CharacterInfo;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.ChatHistory;
@@ -18,7 +17,6 @@ import fun.freechat.service.cache.MiddlePeriodCache;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.*;
 import fun.freechat.service.chat.memory.MemoryLifecycleRepository;
-import fun.freechat.service.enums.TtsSpeakerType;
 import fun.freechat.service.util.CacheUtils;
 import fun.freechat.service.util.InfoUtils;
 import java.time.LocalDateTime;
@@ -416,10 +414,6 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
         String chatId = history.getMemoryId();
         String chatOwner = chatContextService.getChatOwner(chatId);
         String characterOwner = chatContextService.getCharacterOwner(chatId);
-        String backendId = chatContextService.get(chatId).getBackendId();
-        CharacterBackend backend = characterService.getBackend(backendId);
-        TtsSpeakerType speakerType = TtsSpeakerType.of(backend.getTtsSpeakerType());
-        String speaker = speakerType == TtsSpeakerType.IDX ? backend.getTtsSpeakerIdx() : backend.getTtsSpeakerWav();
 
         return ChatMessageRecord.builder()
                 .id(history.getId())
@@ -428,8 +422,6 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
                 .chatId(chatId)
                 .chatOwnerId(chatOwner)
                 .characterOwnerId(characterOwner)
-                .speaker(speaker)
-                .speakerType(speakerType)
                 .ext(history.getExt())
                 .build();
     }

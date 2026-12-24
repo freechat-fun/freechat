@@ -2,6 +2,7 @@ package fun.freechat.api.dto;
 
 import static fun.freechat.util.ByteUtils.isTrue;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.CharacterBackend;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CharacterBackendDTO {
     @Schema(description = "Whether it is the default backend")
     private Boolean isDefault;
@@ -72,19 +74,6 @@ public class CharacterBackendDTO {
     @Schema(description = "Enable character album image retrieval tool")
     private Boolean enableAlbumTool;
 
-    @Schema(description = "Enable character tts feature")
-    private Boolean enableTts;
-
-    @Schema(description = "Character's speaker idx for tts")
-    private String ttsSpeakerIdx;
-
-    @Schema(description = "Character's speaker sample for tts")
-    private String ttsSpeakerWav;
-
-    @Schema(description = "Character's speaker type for tts: idx | wav")
-    @Pattern(regexp = "idx|wav")
-    private String ttsSpeakerType;
-
     @Schema(description = "Enable realtime voice/video Live feature")
     private Boolean enableLive;
 
@@ -131,12 +120,6 @@ public class CharacterBackendDTO {
             backend.setEnableAlbumTool((byte) 0);
         }
 
-        if (getEnableTts() == Boolean.TRUE) {
-            backend.setEnableTts((byte) 1);
-        } else if (getEnableTts() == Boolean.FALSE) {
-            backend.setEnableTts((byte) 0);
-        }
-
         if (getEnableLive() == Boolean.TRUE) {
             backend.setEnableLive((byte) 1);
         } else if (getEnableLive() == Boolean.FALSE) {
@@ -153,7 +136,6 @@ public class CharacterBackendDTO {
         CharacterBackendDTO dto = CommonUtils.convert(backend, CharacterBackendDTO.class);
         dto.setIsDefault(isTrue(backend.getIsDefault()));
         dto.setEnableAlbumTool(isTrue(backend.getEnableAlbumTool()));
-        dto.setEnableTts(isTrue(backend.getEnableTts()));
         dto.setEnableLive(isTrue(backend.getEnableLive()));
         return dto;
     }

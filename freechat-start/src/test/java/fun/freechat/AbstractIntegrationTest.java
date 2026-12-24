@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,10 +46,7 @@ public class AbstractIntegrationTest {
     static GenericContainer<?> redis;
     static MySQLContainer<?> mysql;
     static MilvusContainer milvus;
-    static GenericContainer<?> tts;
     static TestOllamaContainer ollama;
-
-    static boolean enableTts = "1".equals(System.getenv("ENABLE_TTS"));
 
     static {
         EnvFileLoader.ensureLoaded();
@@ -73,13 +69,6 @@ public class AbstractIntegrationTest {
                 .waitingFor(Wait.forHealthcheck());
 
         milvus = new MilvusContainer(milvusImageName());
-
-        tts = new GenericContainer<>(ttsImageName())
-                .withExposedPorts(5002)
-                .withEnv("DATA_HOME", "/var/lib/tts")
-                .withEnv("PYTHONPATH", "/root")
-                .waitingFor(Wait.forHttp("/ping"))
-                .withStartupTimeout(Duration.ofMinutes(3));
 
         ollama = new TestOllamaContainer(ollamaImageName())
                 .withModels(
@@ -115,11 +104,6 @@ public class AbstractIntegrationTest {
         registry.add("spring.datasource.url", mysql::getJdbcUrl);
         registry.add("embedding.milvus.url", milvus::getEndpoint);
         registry.add("disk.workdir", dataPath::toString);
-
-        if (enableTts) {
-            tts.start();
-            registry.add("tts.baseUrl", () -> "http://" + tts.getHost() + ":" + tts.getFirstMappedPort());
-        }
     }
 
     private static void deleteDirectory(Path path) throws IOException {
@@ -152,10 +136,6 @@ public class AbstractIntegrationTest {
 
     private static DockerImageName milvusImageName() {
         return DockerImageName.parse(MILVUS_IMAGE);
-    }
-
-    private static DockerImageName ttsImageName() {
-        return DockerImageName.parse("freechatfun/freechat-tts:cpu-latest");
     }
 
     private static DockerImageName ollamaImageName() {

@@ -328,14 +328,12 @@ class CharacterTransferUtilsTest {
                 "pictures/./image.png",
                 "pictures\\image.png",
                 "/pictures/image.png",
-                "voices/0/../../image.png",
                 "documents/../image.png"
             })
     void validateRejectsMediaTraversalWithBadRequest(String path) throws IOException {
         writeResource("image.png");
         writeResource("avatar/image.png");
         writeResource("pictures/image.png");
-        Files.createDirectories(root.resolve("voices/0"));
         Files.createDirectories(root.resolve("documents"));
         CharacterConfigurationDTO configuration = configurationWithMedia(path);
 
@@ -344,13 +342,7 @@ class CharacterTransferUtilsTest {
 
     @ParameterizedTest
     @ValueSource(
-            strings = {
-                "avatar/missing.png",
-                "pictures/missing.png",
-                "videos/missing.mp4",
-                "voices/0/missing.wav",
-                "documents/missing.txt"
-            })
+            strings = {"avatar/missing.png", "pictures/missing.png", "videos/missing.mp4", "documents/missing.txt"})
     void validateRejectsMissingMediaFilesWithBadRequest(String path) {
         CharacterConfigurationDTO configuration = configurationWithMedia(path);
 
@@ -387,9 +379,9 @@ class CharacterTransferUtilsTest {
         writeResource("avatar/image.png");
         writeResource("pictures/image.png");
         writeResource("videos/clip.mp4");
-        writeResource("voices/0/sample.wav");
         writeResource("documents/source.txt");
-        CharacterConfigurationDTO configuration = configurationWithMedia("voices/0/sample.wav");
+        CharacterConfigurationDTO configuration = validConfiguration();
+        configuration.setBackends(List.of(backendConfiguration()));
         configuration.setResourceUrls(Map.of(
                 "avatar/image.png", List.of("https://source.example/avatar.png"),
                 "pictures/image.png", List.of(SOURCE_IMAGE),
@@ -555,11 +547,7 @@ class CharacterTransferUtilsTest {
 
     private static CharacterConfigurationDTO configurationWithMedia(String path) {
         CharacterConfigurationDTO configuration = validConfiguration();
-        if (path.startsWith("voices/")) {
-            CharacterBackendConfigurationDTO backend = backendConfiguration();
-            backend.setVoicePath(path);
-            configuration.setBackends(List.of(backend));
-        } else if (path.startsWith("documents/")) {
+        if (path.startsWith("documents/")) {
             configuration.setRagTasks(
                     List.of(RagTaskDTO.builder().sourceType("file").source(path).build()));
         } else {

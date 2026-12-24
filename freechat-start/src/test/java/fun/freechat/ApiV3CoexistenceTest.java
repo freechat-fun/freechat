@@ -43,7 +43,9 @@ class ApiV3CoexistenceTest {
             }
         }
 
-        assertEquals(27, v2Classes.size(), "Expected all 27 legacy v2 API classes registered");
+        assertEquals(26, v2Classes.size(), "Expected all 26 legacy v2 API classes registered");
+        assertFalse(v2Classes.containsKey("TtsApi"), "Legacy v2 TtsApi must be removed");
+        assertFalse(v3Classes.containsKey("TtsApi"), "v3 TtsApi must be removed");
         assertTrue(
                 v3Classes.keySet().containsAll(v2Classes.keySet()),
                 "v3 API classes must cover all legacy v2 API classes plus new v3-only controllers");

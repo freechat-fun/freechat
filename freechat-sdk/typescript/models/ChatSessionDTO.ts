@@ -52,10 +52,6 @@ export class ChatSessionDTO {
     */
     'isCustomizedApiKeyEnabled'?: boolean;
     /**
-    * Enable character tts feature or not
-    */
-    'isTtsEnabled'?: boolean;
-    /**
     * Enable realtime voice/video live session or not
     */
     'isLiveEnabled'?: boolean;
@@ -126,12 +122,6 @@ export class ChatSessionDTO {
         {
             "name": "isCustomizedApiKeyEnabled",
             "baseName": "isCustomizedApiKeyEnabled",
-            "type": "boolean",
-            "format": ""
-        },
-        {
-            "name": "isTtsEnabled",
-            "baseName": "isTtsEnabled",
             "type": "boolean",
             "format": ""
         },

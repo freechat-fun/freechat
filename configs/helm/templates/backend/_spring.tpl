@@ -98,8 +98,4 @@ chat:
       apiKey: {{ .tools.webSearch.apiKey | quote }}
       baseUrl: {{ .tools.webSearch.baseUrl | quote }}
 {{- end }}
-{{- with .Values.tts }}
-tts:
-  baseUrl: {{ default "http://localhost:5002" .baseUrl | quote }}
-{{- end }}
 {{ end }}

@@ -431,9 +431,6 @@ public class ChatApi {
                             senderStatus,
                             isDebugEnabled,
                             isCustomizedApiKeyEnabled,
-                            backend.map(CharacterBackend::getEnableTts)
-                                    .map(b -> b == (byte) 1)
-                                    .orElse(false),
                             isLiveEnabled,
                             liveProvider,
                             isLiveEnabled && liveParams.videoInputAllowed(),

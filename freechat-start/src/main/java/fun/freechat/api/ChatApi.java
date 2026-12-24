@@ -410,10 +410,7 @@ public class ChatApi {
                             proactiveChatWaitingTime,
                             senderStatus,
                             isDebugEnabled,
-                            isCustomizedApiKeyEnabled,
-                            backend.map(CharacterBackend::getEnableTts)
-                                    .map(b -> b == (byte) 1)
-                                    .orElse(false));
+                            isCustomizedApiKeyEnabled);
                 })
                 .filter(Objects::nonNull)
                 .toList();
