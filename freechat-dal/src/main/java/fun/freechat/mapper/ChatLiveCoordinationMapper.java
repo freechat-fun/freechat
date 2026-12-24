@@ -41,6 +41,25 @@ public interface ChatLiveCoordinationMapper {
             @Param("liveQuota") long liveQuota,
             @Param("liveQuotaType") String liveQuotaType);
 
+    /**
+     * Synchronizes a chat row whose live quota was never initialized (either {@code live_quota_type IS NULL} or
+     * initialized to {@code 0 seconds} before the creator enabled Live on the backend) with the backend's updated
+     * trial quota.
+     */
+    @Update("""
+            UPDATE chat_context
+            SET live_quota = #{liveQuota},
+                live_quota_type = #{liveQuotaType},
+                gmt_modified = NOW()
+            WHERE chat_id = #{chatId}
+              AND (live_quota_type IS NULL
+                   OR (live_quota_type = 'seconds' AND (live_quota IS NULL OR live_quota = 0)))
+            """)
+    int syncUninitializedLiveQuota(
+            @Param("chatId") String chatId,
+            @Param("liveQuota") long liveQuota,
+            @Param("liveQuotaType") String liveQuotaType);
+
     // -------------------------------------------------------------------------
     // 2. chat_live_session
     // -------------------------------------------------------------------------

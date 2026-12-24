@@ -112,7 +112,7 @@ export default function LiveModelSettings({
           >
             {voices.map((v) => (
               <MenuItem key={v.id} value={v.id}>
-                {v.name} ({v.languages.join(', ')})
+                {v.description ? `${v.name} — ${v.description}` : v.name}
               </MenuItem>
             ))}
             {voices.length === 0 && (

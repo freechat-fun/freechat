@@ -34,24 +34,36 @@ public class LiveCapabilityCatalog {
             String defaultSpeechEagerness) {}
 
     private static final List<VoiceOption> OPENAI_LIVE_VOICES = List.of(
-            new VoiceOption("alloy", "Alloy", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Balanced neutral voice"),
-            new VoiceOption("ash", "Ash", List.of("en", "zh-CN", "zh-TW"), "Warm conversational voice"),
-            new VoiceOption("ballad", "Ballad", List.of("en", "zh-CN", "zh-TW"), "Expressive melodic voice"),
-            new VoiceOption("coral", "Coral", List.of("en", "zh-CN", "zh-TW", "ja"), "Bright friendly voice"),
-            new VoiceOption("echo", "Echo", List.of("en", "zh-CN"), "Clear calm voice"),
-            new VoiceOption("sage", "Sage", List.of("en", "zh-CN", "zh-TW"), "Gentle composed voice"),
-            new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Soft warm voice"),
-            new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Dynamic natural voice"));
+            new VoiceOption(
+                    "marin",
+                    "Marin",
+                    List.of("en", "zh-CN", "zh-TW", "ja", "es"),
+                    "Female · Clear natural voice (recommended)"),
+            new VoiceOption(
+                    "cedar",
+                    "Cedar",
+                    List.of("en", "zh-CN", "zh-TW", "ja", "es"),
+                    "Male · Clear natural voice (recommended)"),
+            new VoiceOption("coral", "Coral", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright friendly voice"),
+            new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Soft warm voice"),
+            new VoiceOption("sage", "Sage", List.of("en", "zh-CN", "zh-TW"), "Female · Gentle composed voice"),
+            new VoiceOption(
+                    "alloy", "Alloy", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Neutral · Balanced clear voice"),
+            new VoiceOption("ash", "Ash", List.of("en", "zh-CN", "zh-TW"), "Male · Clear calm voice"),
+            new VoiceOption("ballad", "Ballad", List.of("en", "zh-CN", "zh-TW"), "Male · Warm expressive voice"),
+            new VoiceOption("echo", "Echo", List.of("en", "zh-CN"), "Male · Deep steady voice"),
+            new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Male · Dynamic natural voice"));
 
     private static final List<VoiceOption> GOOGLE_AI_LIVE_VOICES = List.of(
-            new VoiceOption("Aoede", "Aoede", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Breezy expressive voice"),
-            new VoiceOption("Puck", "Puck", List.of("en", "zh-CN", "zh-TW", "ja"), "Upbeat energetic voice"),
-            new VoiceOption("Charon", "Charon", List.of("en", "zh-CN", "zh-TW"), "Informative steady voice"),
-            new VoiceOption("Kore", "Kore", List.of("en", "zh-CN", "zh-TW", "ja"), "Firm clear voice"),
-            new VoiceOption("Fenrir", "Fenrir", List.of("en", "zh-CN"), "Excitable lively voice"),
-            new VoiceOption("Leda", "Leda", List.of("en", "zh-CN", "zh-TW"), "Youthful warm voice"),
-            new VoiceOption("Orus", "Orus", List.of("en", "zh-CN"), "Calm composed voice"),
-            new VoiceOption("Zephyr", "Zephyr", List.of("en", "zh-CN", "zh-TW", "ja"), "Bright natural voice"));
+            new VoiceOption(
+                    "Aoede", "Aoede", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Female · Breezy warm voice"),
+            new VoiceOption("Kore", "Kore", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Firm clear voice"),
+            new VoiceOption("Leda", "Leda", List.of("en", "zh-CN", "zh-TW"), "Female · Youthful warm voice"),
+            new VoiceOption("Zephyr", "Zephyr", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright natural voice"),
+            new VoiceOption("Puck", "Puck", List.of("en", "zh-CN", "zh-TW", "ja"), "Male · Upbeat lively voice"),
+            new VoiceOption("Charon", "Charon", List.of("en", "zh-CN", "zh-TW"), "Male · Calm informative voice"),
+            new VoiceOption("Fenrir", "Fenrir", List.of("en", "zh-CN"), "Male · Energetic bold voice"),
+            new VoiceOption("Orus", "Orus", List.of("en", "zh-CN"), "Male · Firm composed voice"));
 
     private static final List<String> SPEECH_EAGERNESS = List.of("low", "medium", "high");
 
