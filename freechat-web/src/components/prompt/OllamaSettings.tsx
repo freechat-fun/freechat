@@ -4,21 +4,24 @@ import { useTranslation } from 'react-i18next';
 import {
   Box,
   Chip,
-  DialogContent,
-  DialogTitle,
   Divider,
   IconButton,
   InputAdornment,
   Slider,
+  Stack,
   Switch,
   Typography,
 } from '@mui/material';
-import { AddCircleRounded, TransitEnterexitRounded } from '@mui/icons-material';
 import {
+  AddCircleRounded,
+  CheckRounded,
+  TransitEnterexitRounded,
+} from '@mui/icons-material';
+import {
+  ConfirmModal,
   DynamicFlexBox,
   OptionCard,
   OptionTooltip,
-  Sidedrawer,
   TinyInput,
 } from '..';
 import { HelpIcon } from '../icon';
@@ -46,7 +49,7 @@ export default function OllamaSettings(props: {
 }) {
   const { open, onClose, defaultParameters } = props;
 
-  const { t } = useTranslation(['prompt']);
+  const { t } = useTranslation(['prompt', 'button']);
 
   const [baseUrl, setBaseUrl] = useState(
     extractModelProvider(defaultParameters?.modelId) === 'ollama'
@@ -155,7 +158,7 @@ export default function OllamaSettings(props: {
 
     setStop(defaultParameters?.stop ?? []);
     setEnableStop(containsKey(defaultParameters, 'stop'));
-  }, [defaultParameters]);
+  }, [open, defaultParameters]);
 
   function handleStopWordSubmit(
     event: React.FormEvent<HTMLFormElement> | undefined
@@ -173,7 +176,11 @@ export default function OllamaSettings(props: {
     setStop(stop.filter((stopWord) => stopWord !== word));
   }
 
-  function handleClose(): void {
+  function handleCancel(): void {
+    onClose(defaultParameters ?? {});
+  }
+
+  function handleConfirm(): void {
     const parameters: { [key: string]: any } = {};
 
     if (baseUrl) {
@@ -222,13 +229,19 @@ export default function OllamaSettings(props: {
   }
 
   return (
-    <Sidedrawer open={open} onClose={() => handleClose()}>
-      <DialogTitle variant="subtitle1" sx={{ m: 0, p: 0, fontWeight: 'bold' }}>
-        {t('Model Parameters')}
-      </DialogTitle>
-      <Divider sx={{ mt: 0 }} />
-
-      <DialogContent sx={{ p: 0 }}>
+    <ConfirmModal
+      open={open}
+      onClose={(_event, reason) => reason !== 'backdropClick' && handleCancel()}
+      dialog={{
+        title: t('Model Parameters'),
+      }}
+      button={{
+        text: t('button:Confirm'),
+        startIcon: <CheckRounded />,
+      }}
+      onConfirm={handleConfirm}
+    >
+      <Stack spacing={0} sx={{ width: { xs: '100%', sm: '30rem' } }}>
         <OptionCard>
           <DynamicFlexBox>
             <Typography>baseUrl</Typography>
@@ -628,7 +641,7 @@ export default function OllamaSettings(props: {
             )}
           </Box>
         </OptionCard>
-      </DialogContent>
-    </Sidedrawer>
+      </Stack>
+    </ConfirmModal>
   );
 }
