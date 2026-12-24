@@ -1,19 +1,31 @@
 package fun.freechat.service.chat.live;
 
+import static fun.freechat.service.enums.ChatVar.*;
+import static fun.freechat.util.ByteUtils.isTrue;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.UserMessage;
 import fun.freechat.mapper.ChatLiveCoordinationMapper;
 import fun.freechat.mapper.ChatRunCoordinationMapper;
 import fun.freechat.mapper.ChatTaskCoordinationMapper;
 import fun.freechat.model.CharacterBackend;
+import fun.freechat.model.CharacterInfo;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.ChatLiveSession;
 import fun.freechat.model.ChatRunDelivery;
 import fun.freechat.model.ChatRunQuota;
 import fun.freechat.model.ChatRunRecord;
 import fun.freechat.model.ChatRunScope;
+import fun.freechat.model.PromptInfo;
 import fun.freechat.model.PromptTask;
+import fun.freechat.model.User;
+import fun.freechat.service.account.SysUserService;
 import fun.freechat.service.ai.AiModelInfo;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.ChatContextService;
+import fun.freechat.service.chat.ChatMemoryService;
 import fun.freechat.service.chat.harness.DriverKind;
 import fun.freechat.service.chat.harness.QuotaExhaustedException;
 import fun.freechat.service.chat.harness.QuotaSubject;
@@ -27,8 +39,17 @@ import fun.freechat.service.chat.harness.RunRepository;
 import fun.freechat.service.chat.harness.RunScopeRepository;
 import fun.freechat.service.chat.harness.RunState;
 import fun.freechat.service.chat.harness.TaskWakeupBus;
+import fun.freechat.service.chat.prompt.PlatformPromptCatalog;
+import fun.freechat.service.chat.prompt.PromptChannel;
+import fun.freechat.service.chat.prompt.PromptCompilationRequest;
+import fun.freechat.service.chat.prompt.PromptCompiler;
+import fun.freechat.service.enums.PromptFormat;
+import fun.freechat.service.prompt.ChatPromptContent;
+import fun.freechat.service.prompt.PromptService;
 import fun.freechat.service.prompt.PromptTaskService;
 import fun.freechat.service.util.InfoUtils;
+import fun.freechat.service.util.PromptUtils;
+import fun.freechat.util.LangUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +60,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +73,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -175,6 +198,18 @@ public class LiveCoordinator {
     private final LiveProperties properties;
     private final TransactionTemplate transactions;
     private final Clock clock;
+
+    @Autowired(required = false)
+    private PromptService promptService;
+
+    @Autowired(required = false)
+    private PromptCompiler promptCompiler;
+
+    @Autowired(required = false)
+    private SysUserService sysUserService;
+
+    @Autowired(required = false)
+    private ChatMemoryService chatMemoryService;
 
     private final ConcurrentHashMap<String, ActiveRuntime> activeRuntimes = new ConcurrentHashMap<>();
 
@@ -497,7 +532,7 @@ public class LiveCoordinator {
                     credential.secretToken(),
                     resolvedVoice,
                     liveParams.speechEagerness(),
-                    buildLiveInstructions(chatContext, backend, session.getChatId()),
+                    buildLiveInstructions(chatContext, backend, chatPromptTask, characterOwner, session.getChatId()),
                     request.offerSdp(),
                     request.audioInput(),
                     request.videoInput(),
@@ -1158,51 +1193,239 @@ public class LiveCoordinator {
         eventBus.publishDelta(envelope);
     }
 
-    private String buildLiveInstructions(ChatContext chatContext, CharacterBackend backend, String chatId) {
+    private String buildLiveInstructions(
+            ChatContext chatContext,
+            CharacterBackend backend,
+            PromptTask chatPromptTask,
+            String characterOwnerId,
+            String chatId) {
         StringBuilder sb = new StringBuilder();
         try {
-            var info = backend == null ? null : characterService.summaryByUid(backend.getCharacterUid());
-            if (info != null) {
-                String charName = StringUtils.firstNonBlank(
-                        chatContext == null ? null : chatContext.getCharacterNickname(),
-                        info.getNickname(),
-                        info.getName());
+            CharacterInfo info = backend == null ? null : characterService.summaryByUid(backend.getCharacterUid());
+            User chatter =
+                    (sysUserService == null || chatContext == null || StringUtils.isBlank(chatContext.getUserId()))
+                            ? null
+                            : sysUserService.loadByUserId(chatContext.getUserId());
+            User owner = (sysUserService == null || StringUtils.isBlank(characterOwnerId))
+                    ? null
+                    : sysUserService.loadByUserId(characterOwnerId);
+
+            String charName = StringUtils.firstNonBlank(
+                    chatContext == null ? null : chatContext.getCharacterNickname(),
+                    info == null ? null : info.getNickname(),
+                    info == null ? null : info.getName());
+            String userNickname = StringUtils.firstNonBlank(
+                    chatContext == null ? null : chatContext.getUserNickname(),
+                    chatter == null ? null : chatter.getNickname(),
+                    chatter == null ? null : chatter.getPreferredUsername(),
+                    chatter == null ? null : chatter.getUsername());
+            String userProfile = StringUtils.firstNonBlank(
+                    chatContext == null ? null : chatContext.getUserProfile(),
+                    chatter == null ? null : chatter.getProfile());
+            String lang = info == null ? null : info.getLang();
+
+            String compiledSystemPrompt = compileCharacterPromptForLive(
+                    chatContext, info, chatPromptTask, owner, charName, userNickname, userProfile, lang);
+
+            if (StringUtils.isNotBlank(compiledSystemPrompt)) {
+                sb.append(compiledSystemPrompt);
+            } else {
+                sb.append(PlatformPromptCatalog.channelPrompt(PromptChannel.VOICE_LIVE, lang))
+                        .append("\n\n");
                 if (StringUtils.isNotBlank(charName)) {
                     sb.append("You are ").append(charName).append(".\n");
                 }
-                if (StringUtils.isNotBlank(info.getProfile())) {
-                    sb.append("Profile: ").append(info.getProfile()).append('\n');
+                if (info != null) {
+                    if (StringUtils.isNotBlank(info.getProfile())) {
+                        sb.append("Profile: ").append(info.getProfile()).append('\n');
+                    }
+                    if (StringUtils.isNotBlank(info.getDescription())) {
+                        sb.append("Description: ").append(info.getDescription()).append('\n');
+                    }
+                    if (StringUtils.isNotBlank(info.getChatStyle())) {
+                        sb.append("Speaking style: ")
+                                .append(info.getChatStyle())
+                                .append('\n');
+                    }
+                    if (StringUtils.isNotBlank(info.getChatExample())) {
+                        sb.append("Style examples: ")
+                                .append(info.getChatExample())
+                                .append('\n');
+                    }
+                    if (StringUtils.isNotBlank(lang)) {
+                        sb.append("Primary language: ")
+                                .append(LangUtils.codeToLabel(lang))
+                                .append('\n');
+                    }
                 }
-                if (StringUtils.isNotBlank(info.getChatStyle())) {
-                    sb.append("Speaking style: ").append(info.getChatStyle()).append('\n');
+                if (StringUtils.isNotBlank(userNickname)) {
+                    sb.append("The user's name is ").append(userNickname).append(".\n");
                 }
-                if (StringUtils.isNotBlank(info.getLang())) {
-                    sb.append("Primary language: ").append(info.getLang()).append('\n');
+                if (StringUtils.isNotBlank(userProfile)) {
+                    sb.append("User profile: ").append(userProfile).append('\n');
                 }
-            }
-            if (chatContext != null) {
-                if (StringUtils.isNotBlank(chatContext.getUserNickname())) {
-                    sb.append("The user's name is ")
-                            .append(chatContext.getUserNickname())
-                            .append(".\n");
-                }
-                if (StringUtils.isNotBlank(chatContext.getAbout())) {
+                if (chatContext != null && StringUtils.isNotBlank(chatContext.getAbout())) {
                     sb.append("Scene / context: ")
                             .append(chatContext.getAbout())
                             .append('\n');
                 }
             }
+
+            String recentHistory = buildRecentTextChatContext(chatId, charName, userNickname);
+            if (StringUtils.isNotBlank(recentHistory)) {
+                if (!sb.isEmpty()) {
+                    sb.append("\n\nRecent chat history:\n");
+                }
+                sb.append(recentHistory);
+            }
         } catch (RuntimeException ignored) {
-            // Fall back to reconnect seed only if character lookup is unavailable.
+            // Fall back to reconnect seed only if character/prompt lookup is unavailable.
         }
         String seed = buildReconnectSeed(chatId);
         if (StringUtils.isNotBlank(seed)) {
             if (!sb.isEmpty()) {
-                sb.append("\nRecent conversation transcript:\n");
+                sb.append("\n\nRecent live call transcript:\n");
             }
             sb.append(seed);
         }
         return sb.toString().trim();
+    }
+
+    private String compileCharacterPromptForLive(
+            ChatContext chatContext,
+            CharacterInfo characterInfo,
+            PromptTask promptTask,
+            User owner,
+            String characterNickname,
+            String userNickname,
+            String userProfile,
+            String lang) {
+        if (characterInfo == null
+                || promptTask == null
+                || promptService == null
+                || StringUtils.isBlank(promptTask.getPromptUid())) {
+            return null;
+        }
+        try {
+            Long promptId = promptService.getLatestIdByUid(promptTask.getPromptUid(), owner);
+            if (promptId == null) {
+                return null;
+            }
+            Triple<PromptInfo, List<String>, List<String>> promptDetails = promptService.details(promptId, owner);
+            PromptInfo promptInfo = promptDetails == null ? null : promptDetails.getLeft();
+            if (promptInfo == null) {
+                return null;
+            }
+            String promptTemplate = isTrue(promptTask.getDraft()) && StringUtils.isNotBlank(promptInfo.getDraft())
+                    ? PromptUtils.getDraftTemplate(promptInfo.getDraft())
+                    : promptInfo.getTemplate();
+            if (StringUtils.isBlank(promptTemplate)) {
+                return null;
+            }
+            ChatPromptContent prompt = InfoUtils.defaultMapper().readValue(promptTemplate, ChatPromptContent.class);
+            if (prompt == null || StringUtils.isBlank(prompt.getSystem())) {
+                return null;
+            }
+
+            Map<String, Object> variables = new HashMap<>();
+            if (StringUtils.isNotBlank(promptInfo.getInputs())) {
+                Map<String, Object> inputs =
+                        InfoUtils.defaultMapper().readValue(promptInfo.getInputs(), new TypeReference<>() {});
+                for (Map.Entry<String, Object> input : inputs.entrySet()) {
+                    Object value = input.getValue();
+                    if (value == null || (value instanceof String strValue && StringUtils.isBlank(strValue))) {
+                        continue;
+                    }
+                    variables.put(input.getKey(), value);
+                }
+            }
+            if (StringUtils.isNotBlank(promptTask.getVariables())) {
+                Map<String, Object> predefinedVariables =
+                        InfoUtils.defaultMapper().readValue(promptTask.getVariables(), new TypeReference<>() {});
+                variables.putAll(predefinedVariables);
+            }
+
+            variables.put(CHARACTER_LANG.text(), LangUtils.codeToLabel(lang));
+            variables.put(CHARACTER_NICKNAME.text(), StringUtils.defaultString(characterNickname));
+            variables.put(CHARACTER_DESCRIPTION.text(), StringUtils.defaultString(characterInfo.getDescription()));
+            variables.put(CHARACTER_GENDER.text(), StringUtils.defaultString(characterInfo.getGender()));
+            variables.put(CHARACTER_CHAT_STYLE.text(), StringUtils.defaultString(characterInfo.getChatStyle()));
+            variables.put(CHARACTER_CHAT_EXAMPLE.text(), StringUtils.defaultString(characterInfo.getChatExample()));
+            variables.put(CHARACTER_GREETING.text(), StringUtils.defaultString(characterInfo.getGreeting()));
+            variables.put(CHARACTER_PROFILE.text(), StringUtils.defaultString(characterInfo.getProfile()));
+            variables.put(USER_PROFILE.text(), StringUtils.defaultString(userProfile));
+            variables.put(USER_NICKNAME.text(), StringUtils.defaultString(userNickname));
+            variables.put(
+                    CHAT_CONTEXT.text(), chatContext == null ? "" : StringUtils.defaultString(chatContext.getAbout()));
+
+            PromptFormat format = PromptFormat.of(promptInfo.getFormat());
+            if (promptCompiler != null) {
+                return promptCompiler
+                        .compile(PromptCompilationRequest.builder()
+                                .chatId(chatContext == null ? null : chatContext.getChatId())
+                                .characterLang(lang)
+                                .channel(PromptChannel.VOICE_LIVE)
+                                .systemTemplate(prompt.getSystem())
+                                .promptFormat(format)
+                                .baseVariables(variables)
+                                .asOf(clock.instant())
+                                .persistSnapshot(false)
+                                .build())
+                        .systemMessage()
+                        .text();
+            }
+            String rendered = promptService.apply(prompt.getSystem(), variables, format);
+            return PlatformPromptCatalog.channelPrompt(PromptChannel.VOICE_LIVE, lang) + "\n\n" + rendered;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private String buildRecentTextChatContext(String chatId, String characterNickname, String userNickname) {
+        if (chatMemoryService == null || StringUtils.isBlank(chatId)) {
+            return "";
+        }
+        try {
+            List<ChatMessage> messages = chatMemoryService.getMessages(chatId);
+            if (messages == null || messages.isEmpty()) {
+                return "";
+            }
+            List<ChatMessage> dialog = messages.stream()
+                    .filter(m -> m instanceof UserMessage || m instanceof AiMessage)
+                    .toList();
+            if (dialog.isEmpty()) {
+                return "";
+            }
+            int from = Math.max(0, dialog.size() - 8);
+            StringBuilder sb = new StringBuilder();
+            String userLabel = StringUtils.defaultIfBlank(userNickname, "User");
+            String charLabel = StringUtils.defaultIfBlank(characterNickname, "Character");
+            for (int i = from; i < dialog.size(); i++) {
+                ChatMessage msg = dialog.get(i);
+                String text;
+                String speaker;
+                if (msg instanceof UserMessage um) {
+                    speaker = userLabel;
+                    text = um.hasSingleText() ? um.singleText() : "";
+                } else if (msg instanceof AiMessage am) {
+                    speaker = charLabel;
+                    text = am.text();
+                } else {
+                    continue;
+                }
+                if (StringUtils.isBlank(text)) {
+                    continue;
+                }
+                String trimmed = text.trim();
+                if (trimmed.length() > 300) {
+                    trimmed = trimmed.substring(0, 300) + "...";
+                }
+                sb.append(speaker).append(": ").append(trimmed).append('\n');
+            }
+            return sb.toString().trim();
+        } catch (RuntimeException ignored) {
+            return "";
+        }
     }
 
     private String buildReconnectSeed(String chatId) {

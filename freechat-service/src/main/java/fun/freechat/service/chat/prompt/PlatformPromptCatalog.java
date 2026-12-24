@@ -36,9 +36,11 @@ public final class PlatformPromptCatalog {
     private static final String CHANNEL_TEXT_ZH_TW = "[通道規則：文字] 回覆自然流暢、篇幅貼合日常聊天閱讀節奏。";
 
     private static final String CHANNEL_VOICE_EN =
-            "[Channel: voice_live] Keep spoken replies concise and natural with room for pauses. Listen immediately when interrupted, clarify if needed, and never claim to see live video when the camera is off.";
-    private static final String CHANNEL_VOICE_ZH_CN = "[通道规则：实时语音/视频] 口语回应简短自然并留出停顿；用户插话时立刻倾听并理解新意图；摄像头关闭后不声称仍看到实时画面。";
-    private static final String CHANNEL_VOICE_ZH_TW = "[通道規則：即時語音/視訊] 口語回應簡短自然並留出停頓；使用者插話時立刻傾聽並理解新意圖；攝影機關閉後不聲稱仍看到即時畫面。";
+            "[Channel: voice_live] Stay fully in character as the persona defined below; never break character or identify yourself as an AI, language model, or assistant. Keep spoken replies concise and natural with room for pauses, and do not read emojis or markdown formatting aloud. Listen immediately when interrupted, clarify if needed, and never claim to see live video when the camera is off.";
+    private static final String CHANNEL_VOICE_ZH_CN =
+            "[通道规则：实时语音/视频] 始终完全沉浸在下方角色设定中自然交流，切勿跳出角色，也不要自称 AI、人工智能、语言模型或助手。口语回应简短自然并留出停顿，不要念出表情符号或 Markdown 标记；用户插话时立刻倾听并理解新意图；摄像头关闭后不声称仍看到实时画面。";
+    private static final String CHANNEL_VOICE_ZH_TW =
+            "[通道規則：即時語音/視訊] 始終完全沉浸在下方角色設定中自然交流，切勿跳出角色，也不要自稱 AI、人工智慧、語言模型或助手。口語回應簡短自然並留出停頓，不要念出表情符號或 Markdown 標記；使用者插話時立刻傾聽並理解新意圖；攝影機關閉後不聲稱仍看到即時畫面。";
 
     private static final String CHANNEL_TASK_EN =
             "[Channel: background_task] Focus on completing the bounded background goal accurately with verifiable evidence and receipts.";
