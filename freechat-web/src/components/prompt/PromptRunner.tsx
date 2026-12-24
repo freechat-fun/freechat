@@ -39,8 +39,8 @@ import {
 } from '..';
 import {
   AiApiKeySettings,
-  AzureOpenAiSettings,
   DashScopeSettings,
+  GoogleAiSettings,
   OllamaSettings,
   OpenAiSettings,
 } from '.';
@@ -469,8 +469,8 @@ export default function PromptRunner(props: PromptRunnerProps) {
         onClose={handleModelSettings}
         defaultParameters={parameters}
       />
-      <AzureOpenAiSettings
-        open={modelSetting && provider === 'azure_open_ai'}
+      <GoogleAiSettings
+        open={modelSetting && provider === 'google_ai'}
         onClose={handleModelSettings}
         defaultParameters={parameters}
       />

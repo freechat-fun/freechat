@@ -8,16 +8,13 @@ import dev.langchain4j.community.model.dashscope.QwenEmbeddingModel;
 import dev.langchain4j.community.model.dashscope.QwenLanguageModel;
 import dev.langchain4j.community.model.dashscope.QwenStreamingChatModel;
 import dev.langchain4j.community.model.dashscope.QwenStreamingLanguageModel;
-import dev.langchain4j.model.azure.AzureOpenAiChatModel;
-import dev.langchain4j.model.azure.AzureOpenAiEmbeddingModel;
-import dev.langchain4j.model.azure.AzureOpenAiLanguageModel;
-import dev.langchain4j.model.azure.AzureOpenAiStreamingChatModel;
-import dev.langchain4j.model.azure.AzureOpenAiStreamingLanguageModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
-import dev.langchain4j.model.chat.request.ChatRequestParameters;
-import dev.langchain4j.model.chat.request.DefaultChatRequestParameters;
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.googleai.GeminiThinkingConfig;
+import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiStreamingChatModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.ollama.OllamaChatRequestParameters;
 import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
@@ -146,111 +143,127 @@ public class AiModelFactory {
                 .build();
     }
 
-    public static AzureOpenAiLanguageModel createAzureOpenAiLanguageModel(
+    public static GoogleAiGeminiChatModel createGoogleAiChatModel(
             String apiKey, String modelName, Map<String, Object> parameters) {
-        return AzureOpenAiLanguageModel.builder()
-                .apiKey(apiKey)
-                .endpoint(getString(parameters, "baseUrl"))
-                .deploymentName(modelName)
-                .maxTokens(getInteger(parameters, "maxTokens"))
-                .temperature(getDouble(parameters, "temperature"))
-                .topP(getDouble(parameters, "topP"))
-                .user(getString(parameters, "user"))
-                .bestOf(getInteger(parameters, "bestOf"))
-                .echo(false)
-                .stop((List<String>) parameters.get("stop"))
-                .presencePenalty(getDouble(parameters, "presencePenalty"))
-                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
-                .timeout(DEFAULT_TIMEOUT)
-                .build();
+        return createGoogleAiChatModel(apiKey, modelName, parameters, DEFAULT_TIMEOUT);
     }
 
-    public static AzureOpenAiStreamingLanguageModel createAzureOpenAiStreamingLanguageModel(
-            String apiKey, String modelName, Map<String, Object> parameters) {
-        return AzureOpenAiStreamingLanguageModel.builder()
-                .apiKey(apiKey)
-                .endpoint(getString(parameters, "baseUrl"))
-                .deploymentName(modelName)
-                .maxTokens(getInteger(parameters, "maxTokens"))
-                .temperature(getDouble(parameters, "temperature"))
-                .topP(getDouble(parameters, "topP"))
-                .user(getString(parameters, "user"))
-                .echo(false)
-                .stop((List<String>) parameters.get("stop"))
-                .presencePenalty(getDouble(parameters, "presencePenalty"))
-                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
-                .timeout(DEFAULT_TIMEOUT)
-                .build();
-    }
-
-    public static AzureOpenAiChatModel createAzureOpenAiChatModel(
-            String apiKey, String modelName, Map<String, Object> parameters) {
-        return createAzureOpenAiChatModel(apiKey, modelName, parameters, DEFAULT_TIMEOUT);
-    }
-
-    public static AzureOpenAiChatModel createAzureOpenAiChatModel(
+    public static GoogleAiGeminiChatModel createGoogleAiChatModel(
             String apiKey, String modelName, Map<String, Object> parameters, Duration timeout) {
-        ChatRequestParameters modelParameters = DefaultChatRequestParameters.builder()
+        var builder = GoogleAiGeminiChatModel.builder()
+                .apiKey(apiKey)
                 .modelName(modelName)
-                .maxOutputTokens(getInteger(parameters, "maxTokens"))
                 .temperature(getDouble(parameters, "temperature"))
                 .topP(getDouble(parameters, "topP"))
+                .topK(getInteger(parameters, "topK"))
+                .maxOutputTokens(getInteger(parameters, "maxTokens"))
+                .seed(getInteger(parameters, "seed"))
+                .presencePenalty(getDouble(parameters, "presencePenalty"))
+                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
                 .stopSequences((List<String>) parameters.get("stop"))
                 .responseFormat(
                         "json_object".equals(parameters.get("responseFormat"))
                                 ? ResponseFormat.JSON
                                 : ResponseFormat.TEXT)
-                .presencePenalty(getDouble(parameters, "presencePenalty"))
-                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
-                .build();
-
-        return AzureOpenAiChatModel.builder()
-                .apiKey(apiKey)
-                .endpoint(getString(parameters, "baseUrl"))
-                .deploymentName(modelName)
-                .user(getString(parameters, "user"))
-                .seed(getLong(parameters, "seed"))
-                .defaultRequestParameters(modelParameters)
                 .timeout(requireTimeout(timeout))
-                .logRequestsAndResponses(false)
-                .build();
+                .logRequests(false)
+                .logResponses(false);
+
+        String baseUrl = getString(parameters, "baseUrl");
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            builder.baseUrl(baseUrl.trim());
+        }
+
+        Boolean allowGoogleSearch = getBoolean(parameters, "allowGoogleSearch");
+        if (allowGoogleSearch == null) {
+            allowGoogleSearch = getBoolean(parameters, "enableSearch");
+        }
+        if (allowGoogleSearch != null) {
+            builder.allowGoogleSearch(allowGoogleSearch);
+        }
+
+        GeminiThinkingConfig thinkingConfig = buildGeminiThinkingConfig(parameters);
+        if (thinkingConfig != null) {
+            builder.thinkingConfig(thinkingConfig).returnThinking(true);
+        }
+
+        return builder.build();
     }
 
-    public static AzureOpenAiStreamingChatModel createAzureOpenAiStreamingChatModel(
+    public static GoogleAiGeminiStreamingChatModel createGoogleAiStreamingChatModel(
             String apiKey, String modelName, Map<String, Object> parameters) {
-        ChatRequestParameters modelParameters = DefaultChatRequestParameters.builder()
+        var builder = GoogleAiGeminiStreamingChatModel.builder()
+                .apiKey(apiKey)
                 .modelName(modelName)
-                .maxOutputTokens(getInteger(parameters, "maxTokens"))
                 .temperature(getDouble(parameters, "temperature"))
                 .topP(getDouble(parameters, "topP"))
+                .topK(getInteger(parameters, "topK"))
+                .maxOutputTokens(getInteger(parameters, "maxTokens"))
+                .seed(getInteger(parameters, "seed"))
+                .presencePenalty(getDouble(parameters, "presencePenalty"))
+                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
                 .stopSequences((List<String>) parameters.get("stop"))
                 .responseFormat(
                         "json_object".equals(parameters.get("responseFormat"))
                                 ? ResponseFormat.JSON
                                 : ResponseFormat.TEXT)
-                .presencePenalty(getDouble(parameters, "presencePenalty"))
-                .frequencyPenalty(getDouble(parameters, "frequencyPenalty"))
-                .build();
-
-        return AzureOpenAiStreamingChatModel.builder()
-                .apiKey(apiKey)
-                .endpoint(getString(parameters, "baseUrl"))
-                .deploymentName(modelName)
-                .user(getString(parameters, "user"))
-                .seed(getLong(parameters, "seed"))
-                .defaultRequestParameters(modelParameters)
                 .timeout(DEFAULT_TIMEOUT)
-                .logRequestsAndResponses(false)
-                .build();
+                .logRequests(false)
+                .logResponses(false);
+
+        String baseUrl = getString(parameters, "baseUrl");
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            builder.baseUrl(baseUrl.trim());
+        }
+
+        Boolean allowGoogleSearch = getBoolean(parameters, "allowGoogleSearch");
+        if (allowGoogleSearch == null) {
+            allowGoogleSearch = getBoolean(parameters, "enableSearch");
+        }
+        if (allowGoogleSearch != null) {
+            builder.allowGoogleSearch(allowGoogleSearch);
+        }
+
+        GeminiThinkingConfig thinkingConfig = buildGeminiThinkingConfig(parameters);
+        if (thinkingConfig != null) {
+            builder.thinkingConfig(thinkingConfig).returnThinking(true);
+        }
+
+        return builder.build();
     }
 
-    public static AzureOpenAiEmbeddingModel createAzureOpenAiEmbeddingModel(
+    public static GoogleAiEmbeddingModel createGoogleAiEmbeddingModel(
             String apiKey, String modelName, Map<String, Object> parameters) {
-        return AzureOpenAiEmbeddingModel.builder()
+        var builder = GoogleAiEmbeddingModel.builder()
                 .apiKey(apiKey)
-                .endpoint(getString(parameters, "baseUrl"))
-                .deploymentName(modelName)
-                .build();
+                .modelName(modelName)
+                .timeout(DEFAULT_TIMEOUT);
+        String baseUrl = getString(parameters, "baseUrl");
+        if (baseUrl != null && !baseUrl.isBlank()) {
+            builder.baseUrl(baseUrl.trim());
+        }
+        return builder.build();
+    }
+
+    private static GeminiThinkingConfig buildGeminiThinkingConfig(Map<String, Object> parameters) {
+        Boolean enableThinking = getBoolean(parameters, "enableThinking");
+        String thinkingLevel = getString(parameters, "thinkingLevel");
+        if (Boolean.FALSE.equals(enableThinking)) {
+            return null;
+        }
+        if (thinkingLevel != null && !thinkingLevel.isBlank()) {
+            return GeminiThinkingConfig.builder()
+                    .includeThoughts(true)
+                    .thinkingLevel(thinkingLevel.trim().toUpperCase())
+                    .build();
+        }
+        if (Boolean.TRUE.equals(enableThinking)) {
+            return GeminiThinkingConfig.builder()
+                    .includeThoughts(true)
+                    .thinkingLevel(GeminiThinkingConfig.GeminiThinkingLevel.MEDIUM)
+                    .build();
+        }
+        return null;
     }
 
     public static OllamaLanguageModel createOllamaLanguageModel(String modelName, Map<String, Object> parameters) {

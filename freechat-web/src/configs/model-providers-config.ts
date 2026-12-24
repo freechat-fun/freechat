@@ -5,8 +5,8 @@ const providers = [
     enableApiKey: true,
   },
   {
-    label: 'Azure OpenAI',
-    provider: 'azure_open_ai',
+    label: 'Google AI',
+    provider: 'google_ai',
     enableApiKey: true,
   },
   {
@@ -23,14 +23,14 @@ const providers = [
 
 const defaultModels = {
   open_ai: '[open_ai]gpt-4o-mini',
-  azure_open_ai: '[azure_open_ai]gpt-4o-mini',
+  google_ai: '[google_ai]gemini-2.5-flash',
   dash_scope: '[dash_scope]qwen-max',
   ollama: '[ollama]deepseek-r1:8b|text2chat',
 };
 
 const defaultBaseURLs = {
   open_ai: 'https://api.openai.com/v1',
-  azure_open_ai: 'https://{resource}.openai.azure.com/',
+  google_ai: 'https://generativelanguage.googleapis.com/v1beta',
   dash_scope: 'https://dashscope.aliyuncs.com/api/v1',
   ollama: 'https://localhost:11434',
 };

@@ -13,8 +13,6 @@ import ch.qos.logback.classic.spi.IThrowableProxy;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.read.ListAppender;
 import com.alibaba.dashscope.protocol.okhttp.OkHttpWebSocketClient;
-import com.azure.core.implementation.serializer.DefaultJsonSerializer;
-import com.azure.core.util.serializer.TypeReference;
 import dev.langchain4j.http.client.sse.ServerSentEventListenerUtils;
 import dev.langchain4j.internal.RetryUtils;
 import fun.freechat.channels.spi.*;
@@ -352,7 +350,6 @@ class MemoryPrivacyLoggingTest {
         CONNECTION_RELEASE,
         RETRY,
         SSE_DECODER,
-        AZURE_DECODER,
         DASHSCOPE_WEBSOCKET
     }
 
@@ -384,7 +381,6 @@ class MemoryPrivacyLoggingTest {
                 "dev.langchain4j.http.client.sse.ServerSentEventListenerUtils",
                 "com.alibaba.dashscope.protocol.okhttp.OkHttpHttpClient",
                 "com.alibaba.dashscope.protocol.okhttp.OkHttpWebSocketClient",
-                "com.azure.core.implementation.serializer.DefaultJsonSerializer",
                 "io.grpc.netty.shaded.io.grpc.netty.NettyClientHandler",
                 "fun.freechat.mapper.ChatHistoryMapper",
                 "fun.freechat.mapper.ChatMemoryCoordinationMapper",
@@ -1506,17 +1502,6 @@ class MemoryPrivacyLoggingTest {
                         sneaky(failure);
                     }
                 });
-            case AZURE_DECODER -> {
-                InputStream brokenBody = new InputStream() {
-                    @Override
-                    public int read() throws IOException {
-                        throw new IOException(PAYLOAD);
-                    }
-                };
-                Throwable failure = caught(() ->
-                        new DefaultJsonSerializer().deserialize(brokenBody, TypeReference.createInstance(Map.class)));
-                assertTrue(failure instanceof java.io.UncheckedIOException, "Decoder must still report failure");
-            }
             case DASHSCOPE_WEBSOCKET -> {
                 var client = new OkHttpWebSocketClient(new OkHttpClient(), false);
                 client.onMessage(

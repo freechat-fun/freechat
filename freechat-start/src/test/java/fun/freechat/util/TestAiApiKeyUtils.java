@@ -47,7 +47,7 @@ public class TestAiApiKeyUtils implements ApplicationContextAware {
     public static String apiKeyFor(ModelProvider provider) {
         return switch (provider) {
             case OPEN_AI -> System.getenv("OPENAI_API_KEY");
-            case AZURE_OPEN_AI -> System.getenv("AZURE_OPENAI_KEY");
+            case GOOGLE_AI -> System.getenv("GOOGLE_AI_API_KEY");
             case DASH_SCOPE -> System.getenv("DASHSCOPE_API_KEY");
             case OLLAMA -> "placeholder";
             case null, default -> null;
@@ -62,7 +62,7 @@ public class TestAiApiKeyUtils implements ApplicationContextAware {
     public static String baseUrlFor(ModelProvider provider) {
         return switch (provider) {
             case OPEN_AI -> System.getenv("OPENAI_BASE_URL");
-            case AZURE_OPEN_AI -> System.getenv("AZURE_OPENAI_ENDPOINT");
+            case GOOGLE_AI -> System.getenv("GOOGLE_AI_BASE_URL");
             case DASH_SCOPE -> System.getenv("DASHSCOPE_BASE_URL");
             case OLLAMA -> ollama().getEndpoint();
             case null, default -> null;

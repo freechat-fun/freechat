@@ -151,10 +151,12 @@ class HarnessC6LiveUnitTest {
         assertFalse(caps.isEmpty());
         assertTrue(caps.stream().allMatch(c -> ModelType.LIVE.text().equals(c.type())));
         assertTrue(caps.stream().anyMatch(c -> "[open_ai]gpt-live-1.2|live".equals(c.modelId())));
+        assertTrue(caps.stream().anyMatch(c -> "[google_ai]gemini-4-live|live".equals(c.modelId())));
 
         LiveEndpointValidator validator = new LiveEndpointValidator(props);
         assertDoesNotThrow(() -> validator.validateBaseUrlOrNull(null));
         assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://api.openai.com/v1"));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://generativelanguage.googleapis.com/v1beta"));
 
         // SSRF & private IP & HTTP & unlisted host checks
         for (String forbidden : List.of(

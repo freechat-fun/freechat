@@ -28,8 +28,8 @@ public class ChatSessionDTO {
     @Schema(description = "Character summary info")
     private CharacterSummaryDTO character;
 
-    @Schema(description = "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope | ollama | unknown")
-    @Pattern(regexp = "hugging_face|open_ai|azure_open_ai|dash_scope|ollama|unknown")
+    @Schema(description = "Model provider: hugging_face | open_ai | google_ai | dash_scope | ollama | unknown")
+    @Pattern(regexp = "hugging_face|open_ai|google_ai|dash_scope|ollama|unknown")
     private String provider;
 
     @Schema(description = "Latest message record")

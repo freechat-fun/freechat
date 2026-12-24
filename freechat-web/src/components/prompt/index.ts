@@ -8,5 +8,5 @@ export { default as PromptViewer } from './PromptViewer';
 export { default as AiApiKeySettings } from './AiApiKeySettings';
 export { default as DashScopeSettings } from './DashScopeSettings';
 export { default as OpenAiSettings } from './OpenAiSettings';
-export { default as AzureOpenAiSettings } from './AzureOpenAiSettings';
+export { default as GoogleAiSettings } from './GoogleAiSettings';
 export { default as OllamaSettings } from './OllamaSettings';

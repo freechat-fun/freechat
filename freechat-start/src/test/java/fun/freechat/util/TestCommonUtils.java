@@ -22,7 +22,8 @@ public class TestCommonUtils {
 
     public static String defaultModelFor(ModelProvider provider) {
         return switch (provider) {
-            case OPEN_AI, AZURE_OPEN_AI -> "gpt-5.4-mini";
+            case OPEN_AI -> "gpt-5.4-mini";
+            case GOOGLE_AI -> "gemini-2.5-flash";
             case DASH_SCOPE -> "qwen3.7-max";
             case OLLAMA -> "llama3.2:1b|text2chat";
             default -> null;
@@ -38,7 +39,8 @@ public class TestCommonUtils {
 
     public static String defaultEmbeddingModelFor(ModelProvider provider) {
         return switch (provider) {
-            case OPEN_AI, AZURE_OPEN_AI -> "text-embedding-3-small";
+            case OPEN_AI -> "text-embedding-3-small";
+            case GOOGLE_AI -> "gemini-embedding-001";
             case DASH_SCOPE -> "text-embedding-v3";
             case OLLAMA -> "all-minilm|embedding";
             default -> null;

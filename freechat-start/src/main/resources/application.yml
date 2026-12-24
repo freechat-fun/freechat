@@ -117,8 +117,10 @@ chat:
   live:
     allowedProviders:
       - open_ai
+      - google_ai
     allowedHosts:
       - api.openai.com
+      - generativelanguage.googleapis.com
     maxDuration: PT15M
     creatorTrialMaxDuration: PT5M
     closeTimeout: PT30S
