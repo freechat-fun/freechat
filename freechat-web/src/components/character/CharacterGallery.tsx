@@ -46,10 +46,12 @@ import {
   IconButton,
 } from '@mui/material';
 import {
+  CallRounded,
   Face3Outlined,
   FaceOutlined,
   ShareRounded,
   Telegram,
+  VideocamRounded,
   VisibilityRounded,
 } from '@mui/icons-material';
 import { getDateLabel } from '../../libs/date_utils';
@@ -60,10 +62,12 @@ type RecordCardProps = {
   keyWord?: string;
   sx?: SxProps<Theme>;
   onClick?: () => void;
+  onCall?: () => void;
+  onVideoCall?: () => void;
 };
 
 const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
-  const { record, keyWord, sx, onClick } = props;
+  const { record, keyWord, sx, onClick, onCall, onVideoCall } = props;
   const { i18n } = useTranslation();
   const { mode } = useColorScheme();
 
@@ -231,6 +235,34 @@ const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
               icon={<ShareRounded />}
               label={record.referCount}
             />
+            {record.isLiveEnabled && (
+              <IconButton
+                size="small"
+                color="primary"
+                aria-label="Voice call"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onCall?.();
+                }}
+              >
+                <CallRounded />
+              </IconButton>
+            )}
+            {record.isLiveEnabled && record.liveVideoEnabled && (
+              <IconButton
+                size="small"
+                color="primary"
+                aria-label="Video call"
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onVideoCall?.();
+                }}
+              >
+                <VideocamRounded />
+              </IconButton>
+            )}
             {record.telegramUrl && (
               <IconButton
                 onClick={(event) => {
@@ -448,20 +480,24 @@ export default function CharacterGallery({
     setQuery(newQuery);
   }
 
-  function handleView(record: CharacterSummaryStatsDTO): void {
+  function handleView(
+    record: CharacterSummaryStatsDTO,
+    liveMode?: 'audio' | 'video'
+  ): void {
     if (!isAuthorized()) {
       navigate('/w/login');
       return;
     } else if (!record.characterUid || !record.characterId) {
       return;
     }
+    const querySuffix = liveMode ? `?live=${liveMode}` : '';
     interactiveStatisticsApi
       ?.increaseStatistic('character', record.characterUid, 'view_count')
       .finally(() => {
         chatApi
           ?.getDefaultChatId(record.characterUid as string)
           .then((resp) => {
-            navigate(`/w/chat/${resp}`);
+            navigate(`/w/chat/${resp}${querySuffix}`);
           })
           .catch(() => {
             accountApi
@@ -478,7 +514,7 @@ export default function CharacterGallery({
                 chatApi
                   .startChat(request)
                   .then((chatId) => {
-                    navigate(`/w/chat/${chatId}`);
+                    navigate(`/w/chat/${chatId}${querySuffix}`);
                   })
                   .catch(handleError);
               })
@@ -538,6 +574,8 @@ export default function CharacterGallery({
                 keyWord={keyWord.current}
                 record={record}
                 onClick={() => handleView(record)}
+                onCall={() => handleView(record, 'audio')}
+                onVideoCall={() => handleView(record, 'video')}
               />
             ))}
 

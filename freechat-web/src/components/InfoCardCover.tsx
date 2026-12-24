@@ -2,10 +2,12 @@
 import { ElementType } from 'react';
 import { Box, IconButton, styled } from '@mui/material';
 import {
+  CallRounded,
   VisibilityRounded,
   EditRounded,
   DeleteRounded,
   FileDownloadRounded,
+  VideocamRounded,
 } from '@mui/icons-material';
 import { SxProps, Theme } from '@mui/material/styles';
 
@@ -27,16 +29,20 @@ const CardCoverOverlay = styled(Box)(() => ({
 
 function CardIconButton({
   Icon,
+  label,
   onClick,
   sx,
 }: {
   Icon: React.ElementType;
+  label?: string;
   onClick: () => void;
   sx?: SxProps<Theme>;
 }) {
   return (
     <IconButton
       size="small"
+      aria-label={label}
+      title={label}
       sx={{
         bgcolor: 'transparent',
         transition: 'transform 0.4s, box-shadow 0.4s',
@@ -58,19 +64,26 @@ function CardIconButton({
 
 export default function InfoCardCover(props: {
   icons?: {
+    call?: ElementType<any>;
+    videoCall?: ElementType<any>;
     view?: ElementType<any>;
     edit?: ElementType<any>;
     download?: ElementType<any>;
     delete?: ElementType<any>;
   };
+  onCall?: () => void;
+  onVideoCall?: () => void;
   onView?: () => void;
   onEdit?: () => void;
   onDownload?: () => void;
   onDelete?: () => void;
 }) {
-  const { icons, onView, onEdit, onDownload, onDelete } = props;
+  const { icons, onCall, onVideoCall, onView, onEdit, onDownload, onDelete } =
+    props;
 
   const iconSet = {
+    call: CallRounded,
+    videoCall: VideocamRounded,
     view: VisibilityRounded,
     edit: EditRounded,
     download: FileDownloadRounded,
@@ -92,6 +105,20 @@ export default function InfoCardCover(props: {
           p: 1,
         }}
       >
+        {onCall && (
+          <CardIconButton
+            Icon={iconSet.call}
+            label="Voice call"
+            onClick={onCall}
+          />
+        )}
+        {onVideoCall && (
+          <CardIconButton
+            Icon={iconSet.videoCall}
+            label="Video call"
+            onClick={onVideoCall}
+          />
+        )}
         {onView && <CardIconButton Icon={iconSet.view} onClick={onView} />}
         {onEdit && <CardIconButton Icon={iconSet.edit} onClick={onEdit} />}
         {onDownload && (

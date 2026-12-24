@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Box, DialogContentText, Typography } from '@mui/material';
 import {
   useErrorMessageBusContext,
@@ -19,9 +19,28 @@ import { DeleteForeverRounded } from '@mui/icons-material';
 
 export default function Chats() {
   const { id, mode } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const defaultChatId = id;
   const defaultDebugMode = mode === 'debug';
+  const liveQueryParam = searchParams.get('live');
+  const initialLiveMode: 'audio' | 'video' | undefined =
+    liveQueryParam === 'video'
+      ? 'video'
+      : liveQueryParam === 'audio'
+        ? 'audio'
+        : undefined;
+
+  const handleInitialLiveModeConsumed = useCallback(() => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('live');
+        return next;
+      },
+      { replace: true }
+    );
+  }, [setSearchParams]);
 
   const { t } = useTranslation(['chat']);
   const { chatApi } = useFreeChatApiContext();
@@ -274,6 +293,8 @@ export default function Chats() {
         key={selectedSession?.context?.chatId}
         session={selectedSession}
         defaultDebugMode={defaultDebugMode}
+        initialLiveMode={initialLiveMode}
+        onInitialLiveModeConsumed={handleInitialLiveModeConsumed}
         fullscreenMode={fullscreenMode}
         setFullscreenMode={setFullscreenMode}
         onOpen={handleMessagesPaneOpen}

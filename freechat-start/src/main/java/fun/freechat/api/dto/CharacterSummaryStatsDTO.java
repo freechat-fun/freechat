@@ -1,6 +1,7 @@
 package fun.freechat.api.dto;
 
 import fun.freechat.api.util.AccountUtils;
+import fun.freechat.api.util.CharacterUtils;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.CharacterInfo;
 import fun.freechat.model.InteractiveStats;
@@ -34,9 +35,14 @@ public class CharacterSummaryStatsDTO extends CharacterSummaryDTO {
         if (characterInfoPair == null || stats == null) {
             return null;
         }
-        CharacterSummaryStatsDTO dto = CommonUtils.convert(characterInfoPair.getLeft(), CharacterSummaryStatsDTO.class);
-        dto.setUsername(AccountUtils.userIdToName(characterInfoPair.getLeft().getUserId()));
+        CharacterInfo info = characterInfoPair.getLeft();
+        CharacterSummaryStatsDTO dto = CommonUtils.convert(info, CharacterSummaryStatsDTO.class);
+        dto.setUsername(AccountUtils.userIdToName(info.getUserId()));
         dto.setTags(characterInfoPair.getRight());
+        dto.setTelegramUrl(CharacterUtils.telegramUrl(info.getCharacterUid()));
+        CharacterUtils.LiveCapabilities liveCaps = CharacterUtils.liveCapabilities(info.getCharacterUid());
+        dto.setIsLiveEnabled(liveCaps.liveEnabled());
+        dto.setLiveVideoEnabled(liveCaps.videoEnabled());
         dto.setViewCount(stats.getViewCount());
         dto.setReferCount(stats.getReferCount());
         dto.setRecommendCount(stats.getRecommendCount());

@@ -105,6 +105,14 @@ export class CharacterSummaryStatsDTO {
     */
     'telegramUrl'?: string;
     /**
+    * Whether the character\'s default backend enables realtime Live voice calls
+    */
+    'isLiveEnabled'?: boolean;
+    /**
+    * Whether the character\'s default backend enables realtime Live video calls
+    */
+    'liveVideoEnabled'?: boolean;
+    /**
     * View count
     */
     'viewCount'?: number;
@@ -260,6 +268,18 @@ export class CharacterSummaryStatsDTO {
             "name": "telegramUrl",
             "baseName": "telegramUrl",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "isLiveEnabled",
+            "baseName": "isLiveEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "liveVideoEnabled",
+            "baseName": "liveVideoEnabled",
+            "type": "boolean",
             "format": ""
         },
         {

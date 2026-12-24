@@ -74,6 +74,7 @@ export interface LiveAdmissionResponse {
   deadline?: string;
   answerSdp?: string;
   ephemeralToken?: string;
+  wsUrl?: string;
   tokenExpiresAt?: string;
   sidebandActive: boolean;
   reused: boolean;

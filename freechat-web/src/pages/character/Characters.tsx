@@ -42,6 +42,7 @@ import {
 import { SxProps, Theme } from '@mui/material/styles';
 import {
   AddCircleRounded,
+  CallRounded,
   DeleteForeverRounded,
   ImportExportRounded,
   InfoOutlined,
@@ -49,6 +50,7 @@ import {
   KeyboardArrowRightRounded,
   SaveAltRounded,
   SmsRounded,
+  VideocamRounded,
 } from '@mui/icons-material';
 import { Transition } from 'react-transition-group';
 import { getDateLabel } from '../../libs/date_utils';
@@ -66,6 +68,8 @@ let idCounter = 0;
 
 type RecordCardProps = {
   record: CharacterSummaryDTO;
+  onCall?: () => void;
+  onVideoCall?: () => void;
   onView: () => void;
   onEdit: () => void;
   onDownload: () => void;
@@ -74,7 +78,8 @@ type RecordCardProps = {
 };
 
 const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
-  const { record, onView, onEdit, onDownload, onDelete, sx } = props;
+  const { record, onCall, onVideoCall, onView, onEdit, onDownload, onDelete, sx } =
+    props;
   const { t, i18n } = useTranslation();
 
   const characterName = record.nickname ?? record.name;
@@ -148,11 +153,35 @@ const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
           variant="outlined"
           size="small"
         />
+        {record.isLiveEnabled && (
+          <Chip
+            icon={<CallRounded fontSize="small" />}
+            label="Voice"
+            color="primary"
+            variant="outlined"
+            size="small"
+          />
+        )}
+        {record.isLiveEnabled && record.liveVideoEnabled && (
+          <Chip
+            icon={<VideocamRounded fontSize="small" />}
+            label="Video"
+            color="primary"
+            variant="outlined"
+            size="small"
+          />
+        )}
       </Box>
       <SummaryTypography>{record.description}</SummaryTypography>
       <LinePlaceholder spacing={2} />
       <InfoCardCover
         icons={{ view: SmsRounded }}
+        onCall={record.isLiveEnabled ? onCall : undefined}
+        onVideoCall={
+          record.isLiveEnabled && record.liveVideoEnabled
+            ? onVideoCall
+            : undefined
+        }
         onView={() => onView()}
         onEdit={() => onEdit()}
         onDownload={() => onDownload()}
@@ -271,12 +300,16 @@ export default function Characters() {
     setRecordDeleted(record);
   }
 
-  function handleView(record: CharacterSummaryDTO): void {
+  function handleView(
+    record: CharacterSummaryDTO,
+    liveMode?: 'audio' | 'video'
+  ): void {
     if (record.characterUid) {
+      const targetSuffix = liveMode ? `?live=${liveMode}` : '/debug';
       chatApi
         ?.getDefaultChatId(record.characterUid)
         .then((resp) => {
-          navigate(`/w/chat/${resp}/debug`);
+          navigate(`/w/chat/${resp}${targetSuffix}`);
         })
         .catch(() => {
           accountApi
@@ -293,7 +326,7 @@ export default function Characters() {
               chatApi
                 .startChat(request)
                 .then((chatId) => {
-                  navigate(`/w/chat/${chatId}/debug`);
+                  navigate(`/w/chat/${chatId}${targetSuffix}`);
                 })
                 .catch(handleError);
             })
@@ -488,6 +521,8 @@ export default function Characters() {
                 key={record.characterId}
                 ref={cardRefs.current[index]}
                 record={record}
+                onCall={() => handleView(record, 'audio')}
+                onVideoCall={() => handleView(record, 'video')}
                 onView={() => handleView(record)}
                 onEdit={() => handleEdit(record)}
                 onDownload={() => handleDownload(record)}

@@ -24,7 +24,7 @@ import {
   useFreeChatApiContext,
   useMetaInfoContext,
 } from '../../contexts';
-import { Telegram } from '@mui/icons-material';
+import { CallRounded, Telegram, VideocamRounded } from '@mui/icons-material';
 
 type CharacterRecommendationPosterProps = BoxProps & {
   record?: CharacterSummaryDTO;
@@ -87,13 +87,17 @@ const CharacterRecommendationPoster = forwardRef<
 
   const nickname = getSenderName(record);
 
-  function handleView(record?: CharacterSummaryDTO): void {
+  function handleView(
+    record?: CharacterSummaryDTO,
+    liveMode?: 'audio' | 'video'
+  ): void {
     if (!isAuthorized()) {
       navigate('/w/login');
       return;
     } else if (!record || !record.characterUid || !record.characterId) {
       return;
     }
+    const querySuffix = liveMode ? `?live=${liveMode}` : '';
 
     interactiveStatisticsApi
       ?.increaseStatistic('character', record.characterUid, 'view_count')
@@ -101,7 +105,7 @@ const CharacterRecommendationPoster = forwardRef<
         chatApi
           ?.getDefaultChatId(record.characterUid as string)
           .then((resp) => {
-            navigate(`/w/chat/${resp}`);
+            navigate(`/w/chat/${resp}${querySuffix}`);
           })
           .catch(() => {
             accountApi
@@ -118,7 +122,7 @@ const CharacterRecommendationPoster = forwardRef<
                 chatApi
                   .startChat(request)
                   .then((chatId) => {
-                    navigate(`/w/chat/${chatId}`);
+                    navigate(`/w/chat/${chatId}${querySuffix}`);
                   })
                   .catch(handleError);
               })
@@ -182,6 +186,42 @@ const CharacterRecommendationPoster = forwardRef<
                 {nickname}
               </Typography>
             </Box>
+
+            {record?.isLiveEnabled && (
+              <IconButton
+                size="large"
+                aria-label="Voice call"
+                sx={{
+                  bgcolor: 'rgba(0 0 0 / 0.35)',
+                  backdropFilter: 'blur(4px)',
+                  '&:hover': { bgcolor: 'rgba(0 0 0 / 0.55)' },
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleView(record, 'audio');
+                }}
+              >
+                <CallRounded sx={{ fontSize: '2.2rem', color: 'white' }} />
+              </IconButton>
+            )}
+
+            {record?.isLiveEnabled && record?.liveVideoEnabled && (
+              <IconButton
+                size="large"
+                aria-label="Video call"
+                sx={{
+                  bgcolor: 'rgba(0 0 0 / 0.35)',
+                  backdropFilter: 'blur(4px)',
+                  '&:hover': { bgcolor: 'rgba(0 0 0 / 0.55)' },
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleView(record, 'video');
+                }}
+              >
+                <VideocamRounded sx={{ fontSize: '2.2rem', color: 'white' }} />
+              </IconButton>
+            )}
 
             {record?.telegramUrl && (
               <IconButton
