@@ -48,9 +48,6 @@ public class ChatSessionDTO {
     @Schema(description = "Is it possible to customize api-key")
     private Boolean isCustomizedApiKeyEnabled;
 
-    @Schema(description = "Enable character tts feature or not")
-    private Boolean isTtsEnabled;
-
     @Schema(description = "Enable realtime Live voice/video feature or not")
     private Boolean isLiveEnabled;
 
@@ -72,8 +69,7 @@ public class ChatSessionDTO {
             Integer proactiveChatWaitingTime,
             String senderStatus,
             Boolean isDebugEnabled,
-            Boolean isCustomizedApiKeyEnabled,
-            Boolean isTtsEnabled) {
+            Boolean isCustomizedApiKeyEnabled) {
         return from(
                 chatItem,
                 provider,
@@ -81,7 +77,6 @@ public class ChatSessionDTO {
                 senderStatus,
                 isDebugEnabled,
                 isCustomizedApiKeyEnabled,
-                isTtsEnabled,
                 false,
                 null,
                 false,
@@ -96,7 +91,6 @@ public class ChatSessionDTO {
             String senderStatus,
             Boolean isDebugEnabled,
             Boolean isCustomizedApiKeyEnabled,
-            Boolean isTtsEnabled,
             Boolean isLiveEnabled,
             String liveProvider,
             Boolean liveVideoEnabled,
@@ -120,7 +114,6 @@ public class ChatSessionDTO {
                 .senderStatus(senderStatus)
                 .isDebugEnabled(isDebugEnabled)
                 .isCustomizedApiKeyEnabled(isCustomizedApiKeyEnabled)
-                .isTtsEnabled(isTtsEnabled)
                 .isLiveEnabled(isLiveEnabled)
                 .liveProvider(liveProvider)
                 .liveVideoEnabled(liveVideoEnabled)

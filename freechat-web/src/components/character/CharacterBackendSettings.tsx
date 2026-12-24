@@ -3,38 +3,27 @@ import {
   Fragment,
   forwardRef,
   useEffect,
-  useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Box,
   Button,
   ButtonGroup,
-  Chip,
-  CircularProgress,
   FormControl,
   FormHelperText,
-  FormLabel,
   IconButton,
-  InputLabel,
   MenuItem,
-  Radio,
-  RadioGroup,
   Select,
   SelectChangeEvent,
   Slider,
   StackProps,
   Switch,
-  TextField,
   Typography,
 } from '@mui/material';
 import {
   ArrowOutwardRounded,
-  AudioFileRounded,
   DoneRounded,
   KeyRounded,
-  PlayCircleFilledRounded,
   TuneRounded,
   UndoRounded,
 } from '@mui/icons-material';
@@ -87,9 +76,6 @@ type CharacterBackendSettingsProps = StackProps & {
   onCancel?: () => void;
 };
 
-const MAX_FILE_SIZE = 1 * 1024 * 1024;
-let idCounter = 0;
-
 const CharacterBackendSettings = forwardRef<
   HTMLDivElement,
   CharacterBackendSettingsProps
@@ -97,9 +83,7 @@ const CharacterBackendSettings = forwardRef<
   const { t } = useTranslation('character');
   const {
     aiServiceApi,
-    characterApi,
     promptTaskApi,
-    ttsServiceApi,
     serverUrl,
   } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
@@ -125,29 +109,9 @@ const CharacterBackendSettings = forwardRef<
   const [enableAlbumTool, setEnableAlbumTool] = useState(
     backend?.enableAlbumTool ?? false
   );
-  const [enableTts, setEnableTts] = useState(backend?.enableTts ?? false);
-  const [ttsBuiltinSpeaders, setTtsBuiltinSpeakers] = useState<Array<string>>(
-    []
-  );
-  const [ttsSpeakerIdx, setTtsSpeakerIdx] = useState(backend?.ttsSpeakerIdx);
-  const [ttsSpeakerWav, setTtsSpeakerWav] = useState(backend?.ttsSpeakerWav);
-  const [ttsSpeakerType, setTtsSpeakerType] = useState(
-    backend?.ttsSpeakerType ?? 'idx'
-  );
   const [tgBotToken, setTgBotToken] = useState(backend?.tgBotToken ?? '');
   const [enableTelegramBot, setEnableTelegramBot] = useState(
     !!backend?.tgBotToken
-  );
-  const [fileUploading, setFileUploading] = useState(false);
-  const [fileInvalid, setFileInvalid] = useState(false);
-
-  const fileInputId = useRef(`voice-file-upload-input-${idCounter}`).current;
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const audioRefs = useRef(
-    Array.from({ length: 2 }, () => ({
-      current: null as HTMLAudioElement | null,
-    }))
   );
 
   const [promptTask, setPromptTask] = useState<PromptTaskDetailsDTO>();
@@ -199,19 +163,6 @@ const CharacterBackendSettings = forwardRef<
   ];
 
   useEffect(() => {
-    idCounter++;
-  }, []);
-
-  useEffect(() => {
-    ttsServiceApi
-      ?.listTtsBuiltinSpeakers()
-      .then((resp) => {
-        setTtsBuiltinSpeakers(resp);
-      })
-      .catch(handleError);
-  }, [ttsServiceApi, handleError]);
-
-  useEffect(() => {
     fetchLiveCapabilities(serverUrl ?? '')
       .then((caps) => {
         setLiveCapabilities(caps);
@@ -247,10 +198,6 @@ const CharacterBackendSettings = forwardRef<
       backend?.quotaType === 'messages' || backend?.quotaType === 'tokens'
     );
     setEnableAlbumTool(backend?.enableAlbumTool ?? false);
-    setEnableTts(backend?.enableTts ?? false);
-    setTtsSpeakerIdx(backend?.ttsSpeakerIdx);
-    setTtsSpeakerWav(backend?.ttsSpeakerWav);
-    setTtsSpeakerType(backend?.ttsSpeakerType ?? 'idx');
     setTgBotToken(backend?.tgBotToken ?? '');
     setEnableTelegramBot(!!backend?.tgBotToken);
     setImageModelId(backend?.imageModelId ?? '');
@@ -307,71 +254,6 @@ const CharacterBackendSettings = forwardRef<
     setModelSetting(false);
   }
 
-  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    if (!backend?.backendId || !characterApi) {
-      return;
-    }
-
-    const file = event.target.files && event.target.files[0];
-    if (file) {
-      if (file.size > MAX_FILE_SIZE) {
-        setFileInvalid(true);
-      } else {
-        setFileInvalid(false);
-        setFileUploading(true);
-        characterApi
-          .uploadCharacterVoice(backend?.backendId, file)
-          .then(setTtsSpeakerWav)
-          .catch(handleError)
-          .finally(() => setFileUploading(false));
-      }
-    } else {
-      setFileInvalid(false);
-    }
-  }
-
-  function handleFileDelete() {
-    setTtsSpeakerWav((exists) => {
-      if (exists && backend?.backendId && characterApi) {
-        setFileUploading(true);
-        characterApi
-          .deleteCharacterVoice(backend.backendId, exists)
-          .finally(() => setFileUploading(false));
-      }
-      return undefined;
-    });
-  }
-
-  function handleFileModify(): void {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  }
-
-  function getServiceUrl(apiPath: string): string {
-    return apiPath ? serverUrl + apiPath : apiPath;
-  }
-
-  function handlePlay() {
-    if (enableTts) {
-      const speaker = ttsSpeakerType === 'idx' ? ttsSpeakerIdx : ttsSpeakerWav;
-      const player = ttsSpeakerType === 'idx' ? 0 : 1;
-      const audioUrl = `/api/v2/public/tts/play/sample/${ttsSpeakerType}/${encodeURIComponent(speaker ?? '')}`;
-
-      if (audioRefs.current[player].current) {
-        setPlaying(true);
-        audioRefs.current[player].current.src = getServiceUrl(audioUrl);
-        audioRefs.current[player].current.onerror = () => setPlaying(false);
-        audioRefs.current[player].current.onended = () => setPlaying(false);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        audioRefs.current[player].current.play().catch((error: any) => {
-          setPlaying(false);
-          handleError(error);
-        });
-      }
-    }
-  }
-
   function handleSave(
     redirectToChatPrompt: boolean = false,
     redirectHash?: string
@@ -385,10 +267,6 @@ const CharacterBackendSettings = forwardRef<
         longTermMemoryWindowSize,
         proactiveChatWaitingTime,
         enableAlbumTool,
-        enableTts,
-        ttsSpeakerIdx,
-        ttsSpeakerWav,
-        ttsSpeakerType,
         tgBotToken: resolvedTgBotToken,
       };
     } else {
@@ -397,10 +275,6 @@ const CharacterBackendSettings = forwardRef<
       editBackend.longTermMemoryWindowSize = longTermMemoryWindowSize;
       editBackend.proactiveChatWaitingTime = proactiveChatWaitingTime;
       editBackend.enableAlbumTool = enableAlbumTool;
-      editBackend.enableTts = enableTts;
-      editBackend.ttsSpeakerIdx = ttsSpeakerIdx;
-      editBackend.ttsSpeakerWav = ttsSpeakerWav;
-      editBackend.ttsSpeakerType = ttsSpeakerType;
       editBackend.tgBotToken = resolvedTgBotToken;
     }
 
@@ -821,170 +695,6 @@ const CharacterBackendSettings = forwardRef<
               }
             />
           </DynamicFlexBox>
-        </OptionCard>
-
-        <OptionCard>
-          <DynamicFlexBox>
-            <Typography variant="body2">
-              {t('Enable TTS')}
-            </Typography>
-            <OptionTooltip title={t('Enable characters to read replies.')}>
-              <HelpIcon />
-            </OptionTooltip>
-            <Switch
-              checked={enableTts}
-              sx={{ ml: 'auto' }}
-              onChange={() => setEnableTts(!enableTts)}
-            />
-          </DynamicFlexBox>
-          <RadioGroup
-            name="ttsSpeakerType"
-            value={ttsSpeakerType}
-            onChange={(event) => setTtsSpeakerType(event.target.value)}
-            sx={{ mt: 2 }}
-          >
-            <GridBox sx={{ gridTemplateColumns: '1fr 5fr auto' }}>
-              <Radio value="idx" disabled={!enableTts} />
-              <FormControl size="small">
-                <InputLabel id="builtin-voice-label">
-                  {t('Builtin Voice')}
-                </InputLabel>
-                <Select
-                  label={t('Builtin Voice')}
-                  value={ttsSpeakerIdx ?? ''}
-                  onChange={(event) => setTtsSpeakerIdx(event.target.value)}
-                  disabled={!enableTts || ttsSpeakerType !== 'idx'}
-                  sx={{ flex: 1, maxWidth: '12rem' }}
-                >
-                  {ttsBuiltinSpeaders.map((speaker) => (
-                    <MenuItem value={speaker} key={`tts-speaker-${speaker}`}>
-                      <Typography variant="body2">{speaker}</Typography>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              {
-                playing && ttsSpeakerType === 'idx' ? (
-                  <FlexBox>
-                    <Box sx={{ ml: 'auto' }}>
-                      <CircularProgress size="small" />
-                    </Box>
-                  </FlexBox>
-                ) : (
-                  <IconButton
-                    disabled={
-                      fileUploading || !enableTts || ttsSpeakerType !== 'idx'
-                    }
-                    size="small"
-                    onClick={handlePlay}
-                    sx={{  ml: 'auto' }}
-                  >
-                    <PlayCircleFilledRounded />
-                  </IconButton>
-                )
-              }
-              <audio ref={audioRefs.current[1]} />
-
-              <Radio value="wav" disabled={!enableTts} />
-              <FlexBox>
-                <FormLabel sx={{ alignSelf: 'center' }}>
-                  {t('Custom Voice')}
-                </FormLabel>
-                <OptionTooltip
-                  title={t('MP3 format, about 5 seconds, size less than 1M.')}
-                >
-                  <HelpIcon />
-                </OptionTooltip>
-              </FlexBox>
-              <FlexBox>
-                <TextField
-                  disabled={
-                    fileUploading || !enableTts || ttsSpeakerType !== 'wav'
-                  }
-                  type="file"
-                  id={fileInputId}
-                  onChange={handleFileChange}
-                  sx={{ display: 'none' }}
-                  slotProps={{
-                    htmlInput: {
-                      ref: fileInputRef,
-                      accept: 'audio/mp3, .mp3',
-                    },
-                  }}
-                />
-                <label htmlFor={fileInputId}>
-                  <IconButton
-                    onClick={handleFileModify}
-                    disabled={
-                      fileUploading || !enableTts || ttsSpeakerType !== 'wav'
-                    }
-                  >
-                    <AudioFileRounded />
-                  </IconButton>
-                </label>
-                <FormHelperText
-                  sx={{ display: fileInvalid ? 'unset' : 'none' }}
-                >
-                  {t('File too large!')}
-                </FormHelperText>
-              </FlexBox>
-            </GridBox>
-            <GridBox sx={{ gridTemplateColumns: '1fr 5fr auto' }}>
-              <FlexBox sx={{ flex: 1, flexWrap: 'nowrap' }} />
-                {ttsSpeakerWav && (
-                  <Fragment>
-                    <Chip
-                      disabled={!enableTts || ttsSpeakerType !== 'wav'}
-                      variant="outlined"
-                      color="success"
-                      onDelete={handleFileDelete}
-                      label={
-                        <Typography
-                          sx={{
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            maxWidth: '10rem',
-                          }}
-                        >
-                          {ttsSpeakerWav}
-                        </Typography>
-                      }
-                    />
-                    <IconButton
-                      disabled={
-                        fileUploading ||
-                        !enableTts ||
-                        ttsSpeakerType !== 'wav'
-                      }
-                      size="small"
-                      onClick={handlePlay}
-                      sx={{
-                        display:
-                          playing && ttsSpeakerType === 'wav'
-                            ? 'none'
-                            : 'flex',
-                        ml: 'auto',
-                      }}
-                    >
-                      <PlayCircleFilledRounded />
-                    </IconButton>
-                    <Box
-                      sx={{
-                        display:
-                          playing && ttsSpeakerType === 'wav'
-                            ? 'flex'
-                            : 'none',
-                        ml: 'auto',
-                      }}
-                    >
-                      <CircularProgress size="small" />
-                    </Box>
-                  </Fragment>
-                )}
-                <audio ref={audioRefs.current[0]} />
-            </GridBox>
-          </RadioGroup>
         </OptionCard>
 
         <OptionCard>

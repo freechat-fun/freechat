@@ -54,25 +54,7 @@ services:
       start_period: 90s
       retries: 6
 
-  tts:
-    image: freechatfun/freechat-tts:${TTS_TAG}
-    platform: linux/amd64
-    ports:
-      - ${TTS_HOST_PORT}:${TTS_PORT}
-    container_name: ${TTS_NAME}
-    volumes:
-      - tts_data:/var/lib/tts
-    environment:
-      - DATA_HOME=/var/lib/tts
-      - PYTHONPATH=/root
-    healthcheck:
-      test: ["CMD", "curl", "--silent", "--fail", "http://localhost:${TTS_PORT}/ping"]
-      interval: 10s
-      timeout: 20s
-      retries: 12
-
 volumes:
   mysql_data:
   redis_data:
   milvus_data:
-  tts_data:

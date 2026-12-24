@@ -11,7 +11,6 @@ APP_CONFIG=local-app.yml
 COMMAND=start
 HOST_PORT=80
 TAG=latest
-TTS_TAG=cpu-latest
 APP_NAME=${PROJECT_NAME}
 APP_ARGS=()
 OTHER_ARGS=()
@@ -54,14 +53,6 @@ do
       shift
       shift
       ;;
-    --enable-tts)
-      SERVICE_NAMES="tts ${SERVICE_NAMES}"
-      shift
-      ;;
-    --use-cuda)
-      TTS_TAG=cuda-latest
-      shift
-      ;;
     -D*)
       APP_ARGS+=("$1")
       shift
@@ -78,8 +69,6 @@ Options：
   -n, --name            Service name, default is 'freechat'.
   -p, --port            Port number the service runs on, default is 80.
   -t, --tag             Tag of the image used by freechat.fun, default is latest.
-      --enable-tts      Enable TTS service.
-      --use-cuda        Available when --enable-tts is set and specifies whether to use the TTS CUDA image. Local machine should support Nvidia CUDA.
       -D*               Override any application property.
                         E.g. '-Dapp.logging.level=debug' sets the logging level to debug.
                         Refer to the properties in freechat-start/src/main/resources/application.yml
@@ -127,11 +116,6 @@ export MILVUS_PORT=19530
 export MILVUS_HOST_PORT=19530
 export MILVUS_CONTROL_PORT=9091
 export MILVUS_CONTROL_HOST_PORT=9091
-
-export TTS_TAG=cpu-latest
-export TTS_NAME=${PROJECT_NAME}-tts
-export TTS_PORT=5002
-export TTS_HOST_PORT=5002
 
 export REPOSITORY=freechatfun/freechat
 export APP_VOLUME=${PROJECT_PATH}/local-data/${PROJECT_NAME}

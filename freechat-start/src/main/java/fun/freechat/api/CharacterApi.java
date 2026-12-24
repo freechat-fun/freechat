@@ -14,7 +14,6 @@ import fun.freechat.api.util.*;
 import fun.freechat.channels.telegram.TelegramChannelManager;
 import fun.freechat.model.*;
 import fun.freechat.service.character.CharacterService;
-import fun.freechat.service.chat.TtsService;
 import fun.freechat.service.common.FileStore;
 import fun.freechat.service.config.RuntimeConfig;
 import fun.freechat.service.connectors.CharacterConnectorConfiguration;
@@ -33,7 +32,6 @@ import fun.freechat.service.stats.InteractiveStatsService;
 import fun.freechat.service.tools.ToolRegistry;
 import fun.freechat.service.util.StoreUtils;
 import fun.freechat.util.AppMetaUtils;
-import fun.freechat.util.IdUtils;
 import fun.freechat.util.TarUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -153,9 +151,6 @@ public class CharacterApi {
 
     @Autowired
     private RagTaskService ragTaskService;
-
-    @Autowired
-    private TtsService ttsService;
 
     @Autowired
     private ToolRegistry toolRegistry;
@@ -1079,111 +1074,6 @@ public class CharacterApi {
     }
 
     @Operation(
-            operationId = "uploadCharacterVoice",
-            summary = "Upload Character Voice",
-            description = "Upload a voice of the character.")
-    @PostMapping(
-            value = "/voice/{characterBackendId}",
-            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-            produces = MediaType.TEXT_PLAIN_VALUE)
-    @PreAuthorize("hasPermission(#p1, 'characterBackendDefaultOp')")
-    public String uploadVoice(
-            @Parameter(description = "Character voice") @RequestParam("file") @NotNull MultipartFile file,
-            @Parameter(description = "The characterBackendId") @PathVariable("characterBackendId") @NotBlank
-                    String characterBackendId) {
-        long maxSize = runtimeConfig.getLong(VOICE_MAX_SIZE_KEY);
-        int maxCount = runtimeConfig.getInt(VOICE_MAX_COUNT_KEY);
-
-        if (file.getSize() > maxSize) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File size should be less than " + maxSize);
-        }
-
-        if (StringUtils.isBlank(characterBackendId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to find character backend");
-        }
-
-        if (!ttsService.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "TTS service is unavailable");
-        }
-
-        FileStore fileStore = StoreUtils.defaultFileStore();
-        String userId = AccountUtils.currentUser().getUserId();
-        String characterUid = characterService.getBackendCharacterUid(characterBackendId);
-        try {
-            String dstDir = PRIVATE_DIR + userId + "/character/voices/" + characterUid + "/" + characterBackendId;
-            String dstPath = FileUtils.transfer(file, fileStore, dstDir, maxCount);
-            String speaker = ttsService.uploadVoice(dstPath);
-            if (StringUtils.isBlank(speaker)) throw new IllegalStateException("TTS returned an empty voice identifier");
-            CharacterVoiceFiles.remember(
-                    fileStore, dstDir, speaker, Path.of(dstPath).getFileName().toString());
-            return speaker;
-        } catch (IOException | IllegalStateException e) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
-        }
-    }
-
-    @Operation(
-            operationId = "deleteCharacterVoice",
-            summary = "Delete Character Voice",
-            description = "Delete a voice of the character by key.")
-    @DeleteMapping("/voice/{characterBackendId}/{key}")
-    @PreAuthorize("hasPermission(#p0, 'characterBackendDefaultOp')")
-    public Boolean deleteVoice(
-            @Parameter(description = "The characterBackendId") @PathVariable("characterBackendId") @NotBlank
-                    String characterBackendId,
-            @Parameter(description = "Voice key") @PathVariable("key") @NotBlank String key) {
-        if (!ttsService.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "TTS service is unavailable");
-        }
-
-        FileStore fileStore = StoreUtils.defaultFileStore();
-        String userId = AccountUtils.currentUser().getUserId();
-        try {
-            String characterUid = characterService.getBackendCharacterUid(characterBackendId);
-            String ownerId = characterService.getOwnerByUid(characterUid);
-            if (!userId.equals(ownerId)) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Document doesn't belong to you");
-            }
-            String directory = PRIVATE_DIR + userId + "/character/voices/" + characterUid + "/" + characterBackendId;
-            String source = CharacterVoiceFiles.resolve(fileStore, directory, key);
-            ttsService.deleteVoice(key);
-            fileStore.delete(source);
-            fileStore.tryDelete(CharacterVoiceFiles.mappingPath(directory, key));
-            return true;
-        } catch (AccessDeniedException e) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
-        } catch (IllegalStateException e) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    @Operation(
-            operationId = "listCharacterVoices",
-            summary = "List Character Voices",
-            description = "List voices of the character.")
-    @GetMapping("/voices/{characterBackendId}")
-    @PreAuthorize("hasPermission(#p0, 'characterBackendDefaultOp')")
-    public List<String> listVoices(
-            @Parameter(description = "The characterBackendId") @PathVariable("characterBackendId") @NotBlank
-                    String characterBackendId) {
-        FileStore fileStore = StoreUtils.defaultFileStore();
-        String userId = AccountUtils.currentUser().getUserId();
-        String characterUid = characterService.getBackendCharacterUid(characterBackendId);
-        try {
-            String dstDir = PRIVATE_DIR + userId + "/character/voices/" + characterUid + "/" + characterBackendId;
-            return fileStore.list(dstDir, null, false).stream()
-                    .map(FileUtils::getKeyFromUrl)
-                    .toList();
-        } catch (IOException e) {
-            return Collections.emptyList();
-        }
-    }
-
-    @Operation(
             operationId = "existsCharacterName",
             summary = "Check If Character Name Exists",
             description = "Check if the character name already exists.")
@@ -1264,17 +1154,6 @@ public class CharacterApi {
                         .greetingPrompt(exportPrompt(greeting, currentUser))
                         .greetingPromptTask(CharacterTransferUtils.exportTask(greeting))
                         .build();
-                if ("wav".equals(dto.getTtsSpeakerType())) {
-                    String directory = PRIVATE_DIR + character.getUserId() + "/character/voices/" + uid + "/"
-                            + backend.getBackendId();
-                    String path = CharacterVoiceFiles.resolve(store, directory, dto.getTtsSpeakerWav());
-                    if (path != null) {
-                        String archivePath = "voices/" + configurations.size() + "/"
-                                + Path.of(path).getFileName();
-                        addFile(entries, archivePath, path, store);
-                        conf.setVoicePath(archivePath);
-                    }
-                }
                 configurations.add(conf);
             }
             CharacterConfigurationDTO conf = CharacterConfigurationDTO.builder()
@@ -1478,7 +1357,6 @@ public class CharacterApi {
         String userId = AccountUtils.currentUser().getUserId();
         Map<String, String> createdConnectors = new LinkedHashMap<>();
         List<String> createdFiles = new ArrayList<>();
-        List<ImportedVoice> voices = new ArrayList<>();
         Path tempDir = null;
         try {
             tempDir = Files.createTempDirectory("freechat-character-");
@@ -1496,16 +1374,14 @@ public class CharacterApi {
             CharacterTransferUtils.validate(configuration, tempDir);
             validateCharacterTools(configuration.getCharacter().getExt());
             Path root = tempDir;
-            Long id = new TransactionTemplate(transactionManager).execute(status -> {
+            return new TransactionTemplate(transactionManager).execute(status -> {
                 try {
-                    return handleCharacterJson(configuration, request, root, createdConnectors, createdFiles, voices);
+                    return handleCharacterJson(configuration, request, root, createdConnectors, createdFiles);
                 } catch (IOException e) {
                     throw new ResponseStatusException(
                             HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store character resources", e);
                 }
             });
-            voices.forEach(this::registerImportedVoice);
-            return id;
         } catch (IOException e) {
             cleanupImportedFiles(createdFiles);
             cleanupImportedConnectors(userId, createdConnectors);
@@ -1542,8 +1418,7 @@ public class CharacterApi {
             HttpServletRequest request,
             Path root,
             Map<String, String> createdConnectors,
-            List<String> createdFiles,
-            List<ImportedVoice> voices)
+            List<String> createdFiles)
             throws IOException {
         CharacterCreateDTO character = conf.getCharacter();
         List<ConnectorConfigurationDTO> descriptors = conf.getConnectors() == null ? List.of() : conf.getConnectors();
@@ -1591,24 +1466,8 @@ public class CharacterApi {
             dto.setChatPromptTaskId(createPromptTask(backendConf.getChatPrompt(), backendConf.getChatPromptTask()));
             dto.setGreetingPromptTaskId(
                     createPromptTask(backendConf.getGreetingPrompt(), backendConf.getGreetingPromptTask()));
-            boolean enableTts = Boolean.TRUE.equals(dto.getEnableTts());
-            if ("wav".equals(dto.getTtsSpeakerType()) || backendConf.getVoicePath() != null) {
-                dto.setTtsSpeakerWav(null);
-                dto.setEnableTts(false);
-            }
             CharacterBackend backend = dto.toCharacterBackend(uid);
             if (StringUtils.isBlank(characterService.addBackend(backend))) throw importFailed();
-            if (backendConf.getVoicePath() != null) {
-                String directory = PRIVATE_DIR + owner + "/character/voices/" + uid + "/" + backend.getBackendId();
-                String sourceName =
-                        Path.of(backendConf.getVoicePath()).getFileName().toString();
-                String name = IdUtils.newId() + CharacterVoiceFiles.extension(sourceName);
-                String path = copyImportedFile(root, backendConf.getVoicePath(), directory, name, createdFiles);
-                createdFiles.add(directory + ".sources");
-                createdFiles.add(CharacterVoiceFiles.mappingPath(directory, null));
-                CharacterVoiceFiles.remember(StoreUtils.defaultFileStore(), directory, null, name);
-                voices.add(new ImportedVoice(backend.getBackendId(), uid, path, enableTts));
-            }
         }
         Path documents = root.resolve("documents");
         if (Files.isDirectory(documents)) {
@@ -1632,34 +1491,6 @@ public class CharacterApi {
             if (!ragTaskService.create(rag)) throw importFailed();
         }
         return info.getCharacterId();
-    }
-
-    private record ImportedVoice(String backendId, String characterUid, String source, boolean enableTts) {}
-
-    private void registerImportedVoice(ImportedVoice voice) {
-        if (!ttsService.isEnabled()) {
-            log.warn("TTS registration deferred for imported backend {}: service unavailable", voice.backendId());
-            return;
-        }
-        try {
-            String speaker = ttsService.uploadVoice(voice.source());
-            if (StringUtils.isBlank(speaker)) throw new IllegalStateException("TTS returned an empty voice identifier");
-            FileStore store = StoreUtils.defaultFileStore();
-            Path path = Path.of(voice.source());
-            String directory = path.getParent().toString();
-            CharacterVoiceFiles.remember(
-                    store, directory, speaker, path.getFileName().toString());
-            if (!characterService.updateBackend(new CharacterBackend()
-                    .withBackendId(voice.backendId())
-                    .withCharacterUid(voice.characterUid())
-                    .withTtsSpeakerWav(speaker)
-                    .withEnableTts(voice.enableTts() ? (byte) 1 : (byte) 0))) {
-                throw new IllegalStateException("Failed to save imported voice identifier");
-            }
-            store.delete(CharacterVoiceFiles.mappingPath(directory, null));
-        } catch (IOException | RuntimeException e) {
-            log.warn("Failed to finish voice registration for imported backend {}", voice.backendId(), e);
-        }
     }
 
     private static ResponseStatusException importFailed() {
@@ -1816,22 +1647,6 @@ public class CharacterApi {
             }
         }
         conf.setRagTasks(tasks);
-        if (conf.getBackends() != null) {
-            for (var backend : conf.getBackends()) {
-                if (backend == null || backend.getBackend() == null) continue;
-                String speaker = backend.getBackend().getTtsSpeakerWav();
-                if (StringUtils.isNotBlank(speaker) && Files.isDirectory(root.resolve("voices"))) {
-                    try (Stream<Path> sources = Files.list(root.resolve("voices"))) {
-                        String source = CharacterVoiceFiles.match(
-                                speaker,
-                                sources.filter(Files::isRegularFile)
-                                        .map(Path::toString)
-                                        .toList());
-                        backend.setVoicePath("voices/" + Path.of(source).getFileName());
-                    }
-                }
-            }
-        }
     }
 
     private String createPromptTask(PromptCreateDTO promptCreateDTO, PromptTaskDTO promptTaskDTO) {

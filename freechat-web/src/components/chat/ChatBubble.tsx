@@ -2,14 +2,12 @@ import {
   Fragment,
   MouseEventHandler,
   forwardRef,
-  useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
   Chip,
-  CircularProgress,
   Divider,
   IconButton,
   Stack,
@@ -28,16 +26,11 @@ import { ChatMessageRecordDTO, ChatSessionDTO } from 'freechat-sdk';
 import { getDateLabel } from '../../libs/date_utils';
 import { getChatRunContents } from '../../libs/chat_run';
 import { getSenderName, getSenderReply } from '../../libs/chat_utils';
-import {
-  useErrorMessageBusContext,
-  useFreeChatApiContext,
-} from '../../contexts';
+import { useErrorMessageBusContext } from '../../contexts';
 import {
   ArticleRounded,
   ContentCopyRounded,
   ReplayRounded,
-  VolumeOffRounded,
-  VolumeUpRounded,
 } from '@mui/icons-material';
 
 type BubbleContainerProps = StackProps & {
@@ -92,7 +85,6 @@ type ChatBubbleProps = {
 };
 
 export default function ChatBubble(props: ChatBubbleProps) {
-  const { serverUrl } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
   const { i18n, t } = useTranslation('chat');
 
@@ -107,10 +99,6 @@ export default function ChatBubble(props: ChatBubbleProps) {
 
   const [copied, setCopied] = useState(false);
   const [showSystemPrompt, setShowSystemPrompt] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const context = session?.context;
   const sender = session?.character;
@@ -139,56 +127,6 @@ export default function ChatBubble(props: ChatBubbleProps) {
         tokenUsage = JSON.parse(ext);
       } catch {
         // ignore
-      }
-    }
-  }
-
-  function getServiceUrl(path: string): string {
-    return path ? serverUrl + path : path;
-  }
-
-  function handlePlay() {
-    if (session?.isTtsEnabled) {
-      const audioUrl = `/api/v2/tts/speak/${record.message?.messageId}`;
-
-      if (audioRef.current) {
-        // avoid icon flickering
-        const handler = setTimeout(() => setLoading(true), 200);
-
-        audioRef.current.src = getServiceUrl(audioUrl);
-        audioRef.current.oncanplay = () => {
-          clearTimeout(handler);
-          setLoading(false);
-          setSpeaking(true);
-        };
-        audioRef.current.onerror = () => {
-          clearTimeout(handler);
-          setLoading(false);
-          setSpeaking(false);
-        };
-        audioRef.current.onended = () => {
-          setLoading(false);
-          setSpeaking(false);
-        };
-        audioRef.current.onpause = () => {
-          setLoading(false);
-          setSpeaking(false);
-        };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        audioRef.current.play().catch((error: any) => {
-          clearTimeout(handler);
-          setLoading(false);
-          setSpeaking(false);
-          handleError(error);
-        });
-      }
-    }
-  }
-
-  function handleStop() {
-    if (session?.isTtsEnabled) {
-      if (audioRef.current) {
-        audioRef.current.pause();
       }
     }
   }
@@ -281,30 +219,8 @@ export default function ChatBubble(props: ChatBubbleProps) {
                         <ContentCopyRounded fontSize="small" />
                       </IconButton>
                     )}
-                    {session?.isTtsEnabled && (
-                      <Fragment>
-                        {loading ? (
-                          <CircularProgress size={20} />
-                        ) : (
-                          <IconButton
-                            size="small"
-                            onClick={() =>
-                              speaking ? handleStop() : handlePlay()
-                            }
-                          >
-                            {speaking ? (
-                              <VolumeOffRounded fontSize="small" />
-                            ) : (
-                              <VolumeUpRounded fontSize="small" />
-                            )}
-                          </IconButton>
-                        )}
-                        <audio ref={audioRef} />
-                      </Fragment>
-                    )}
                     <IconButton
                       size="small"
-                      disabled={loading}
                       onClick={() => onReplay?.()}
                     >
                       <ReplayRounded fontSize="small" />

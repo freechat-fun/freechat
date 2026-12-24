@@ -1,5 +1,6 @@
 package fun.freechat.api.dto.conf;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import fun.freechat.api.dto.CharacterBackendDTO;
 import fun.freechat.api.dto.PromptCreateDTO;
 import fun.freechat.api.dto.PromptTaskDTO;
@@ -14,11 +15,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CharacterBackendConfigurationDTO {
     private CharacterBackendDTO backend;
     private PromptCreateDTO chatPrompt;
     private PromptTaskDTO chatPromptTask;
     private PromptCreateDTO greetingPrompt;
     private PromptTaskDTO greetingPromptTask;
-    private String voicePath;
 }

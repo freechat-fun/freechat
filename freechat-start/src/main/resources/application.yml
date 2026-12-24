@@ -16,9 +16,6 @@ app:
   video:
     maxSize: 10485760  # 10M
     maxCount: 5
-  voice:
-    maxSize: 1048576  # 1M
-    maxCount: 1
   web:
     version: ''
 auth:
@@ -136,10 +133,6 @@ embedding:
   milvus:
     retrieveEmbeddingsOnSearch: false
     url: http://localhost:19530
-tts:
-  baseUrl: http://localhost:5002
-  format: mp3
-  timeout: 180000
 configmap:
   workdir: ${APP_HOME}/config.run
 disk:

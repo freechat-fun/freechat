@@ -10,9 +10,7 @@ import static fun.freechat.util.TestCommonUtils.defaultImageModelFor;
 import static fun.freechat.util.TestCommonUtils.defaultModelFor;
 import static fun.freechat.util.TestCommonUtils.parametersFor;
 import static fun.freechat.util.TestCommonUtils.waitAWhile;
-import static fun.freechat.util.TestResourceUtils.bodyFrom;
 import static java.util.concurrent.TimeUnit.MINUTES;
-import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,33 +22,23 @@ import fun.freechat.api.dto.*;
 import fun.freechat.service.common.ShortLinkService;
 import fun.freechat.service.enums.*;
 import fun.freechat.util.*;
-import io.micrometer.common.util.StringUtils;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.apache.tika.Tika;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
 @EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
 class OpenAiChatIT extends AbstractIntegrationTest {
-    static {
-        AbstractIntegrationTest.enableTts = true;
-    }
-
     private static final String CHARACTER_NICKNAME = "Jack";
     private static final String CHARACTER_GENDER = GenderType.MALE.text();
     private static final String CHARACTER_PROFILE = """
@@ -146,7 +134,6 @@ class OpenAiChatIT extends AbstractIntegrationTest {
     private String backendId;
     private String chatId;
     private Long aiMessageId;
-    private final Tika tika = new Tika();
 
     protected ModelProvider modelProvider() {
         return OPEN_AI;
@@ -324,8 +311,6 @@ class OpenAiChatIT extends AbstractIntegrationTest {
                 .initQuota(2L)
                 .quotaType(QuotaType.MESSAGES.text())
                 .enableAlbumTool(true)
-                .ttsSpeakerIdx("Claribel Dervla")
-                .ttsSpeakerType(TtsSpeakerType.IDX.text())
                 .imageModelId(modelIdForImage())
                 .imageApiKeyName(apiKeyNameForImage())
                 .imageApiKeyValue(apiKeyForImage())
@@ -778,215 +763,6 @@ class OpenAiChatIT extends AbstractIntegrationTest {
                 .forEach(System.out::println);
     }
 
-    private void should_not_allow_to_speak_message() {
-        testClient
-                .get()
-                .uri("/api/v3/tts/speak/" + aiMessageId)
-                .accept(MediaType.valueOf("audio/*"))
-                .header(AUTHORIZATION, "Bearer " + developerApiKey)
-                .exchange()
-                .expectStatus()
-                .is4xxClientError();
-    }
-
-    private void should_not_found_message_to_speak() {
-        testClient
-                .get()
-                .uri("/api/v3/tts/speak/" + (aiMessageId - 1))
-                .accept(MediaType.valueOf("audio/*"))
-                .header(AUTHORIZATION, "Bearer " + userApiKey)
-                .exchange()
-                .expectStatus()
-                .isNotFound();
-    }
-
-    private void should_speak_message() throws IOException, ExecutionException, InterruptedException, TimeoutException {
-        CompletableFuture<byte[]> futureAnswer = new CompletableFuture<>();
-
-        try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
-            testClient
-                    .get()
-                    .uri("/api/v3/tts/speak/" + aiMessageId)
-                    .accept(MediaType.valueOf("audio/*"))
-                    .header(AUTHORIZATION, "Bearer " + userApiKey)
-                    .exchange()
-                    .expectStatus()
-                    .isOk()
-                    .expectHeader()
-                    .contentTypeCompatibleWith(MediaType.valueOf("audio/*"))
-                    .returnResult(byte[].class)
-                    .getResponseBody()
-                    .doOnComplete(() -> futureAnswer.complete(audioDataStream.toByteArray()))
-                    .subscribe(event -> {
-                        try {
-                            audioDataStream.write(event);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
-        }
-
-        byte[] audioData = futureAnswer.get(3, MINUTES);
-        assertThat(audioData).isNotNull();
-        assertThat(tika.detect(audioData)).isEqualTo("audio/mpeg");
-    }
-
-    private void should_speak_message_by_cached_voice()
-            throws IOException, ExecutionException, InterruptedException, TimeoutException {
-        CompletableFuture<byte[]> futureAnswer = new CompletableFuture<>();
-
-        try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
-            testClient
-                    .get()
-                    .uri("/api/v3/tts/speak/" + aiMessageId)
-                    .accept(MediaType.valueOf("audio/*"))
-                    .header(AUTHORIZATION, "Bearer " + userApiKey)
-                    .exchange()
-                    .expectStatus()
-                    .isOk()
-                    .expectHeader()
-                    .contentTypeCompatibleWith(MediaType.valueOf("audio/*"))
-                    .returnResult(byte[].class)
-                    .getResponseBody()
-                    .doOnComplete(() -> futureAnswer.complete(audioDataStream.toByteArray()))
-                    .subscribe(event -> {
-                        try {
-                            audioDataStream.write(event);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
-        }
-
-        byte[] audioData = futureAnswer.get(3, SECONDS);
-        assertThat(audioData).isNotNull();
-        assertThat(tika.detect(audioData)).isEqualTo("audio/mpeg");
-    }
-
-    private void should_speak_message_by_custom_voice()
-            throws IOException, ExecutionException, InterruptedException, TimeoutException {
-        // create voice
-        String wav = testClient
-                .post()
-                .uri("/api/v3/character/voice/" + backendId)
-                .header(AUTHORIZATION, "Bearer " + developerApiKey)
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .accept(MediaType.TEXT_PLAIN)
-                .bodyValue(bodyFrom("/voice.mp3"))
-                .exchange()
-                .expectStatus()
-                .isOk()
-                .expectBody(String.class)
-                .returnResult()
-                .getResponseBody();
-
-        assertTrue(StringUtils.isNotBlank(wav));
-
-        testClient
-                .post()
-                .uri("/api/v3/character/voice/" + backendId)
-                .header(AUTHORIZATION, "Bearer " + userApiKey)
-                .contentType(MediaType.MULTIPART_FORM_DATA)
-                .accept(MediaType.TEXT_PLAIN)
-                .bodyValue(bodyFrom("/voice.mp3"))
-                .exchange()
-                .expectStatus()
-                .isForbidden();
-
-        List<String> wavs = testClient
-                .get()
-                .uri("/api/v3/character/voices/" + backendId)
-                .header(AUTHORIZATION, "Bearer " + developerApiKey)
-                .accept(MediaType.APPLICATION_JSON)
-                .exchange()
-                .expectStatus()
-                .isOk()
-                .expectBody(new ParameterizedTypeReference<List<String>>() {})
-                .returnResult()
-                .getResponseBody();
-
-        assertThat(wavs).hasSize(1);
-
-        testClient
-                .get()
-                .uri("/api/v3/character/voices/" + backendId)
-                .header(AUTHORIZATION, "Bearer " + userApiKey)
-                .accept(MediaType.APPLICATION_JSON)
-                .exchange()
-                .expectStatus()
-                .isForbidden();
-
-        // test voice
-        CharacterBackendDTO dto = CharacterBackendDTO.builder()
-                .ttsSpeakerType(TtsSpeakerType.WAV.text())
-                .ttsSpeakerWav(wav)
-                .build();
-
-        testClient
-                .put()
-                .uri("/api/v3/character/backend/" + backendId)
-                .header(AUTHORIZATION, "Bearer " + developerApiKey)
-                .bodyValue(dto)
-                .exchange()
-                .expectStatus()
-                .isOk()
-                .expectBody(Boolean.class)
-                .isEqualTo(true);
-
-        CompletableFuture<byte[]> futureAnswer = new CompletableFuture<>();
-
-        try (ByteArrayOutputStream audioDataStream = new ByteArrayOutputStream()) {
-            testClient
-                    .get()
-                    .uri("/api/v3/tts/speak/" + aiMessageId)
-                    .accept(MediaType.valueOf("audio/*"))
-                    .header(AUTHORIZATION, "Bearer " + userApiKey)
-                    .exchange()
-                    .expectStatus()
-                    .isOk()
-                    .expectHeader()
-                    .contentTypeCompatibleWith(MediaType.valueOf("audio/*"))
-                    .returnResult(byte[].class)
-                    .getResponseBody()
-                    .doOnComplete(() -> futureAnswer.complete(audioDataStream.toByteArray()))
-                    .subscribe(event -> {
-                        try {
-                            audioDataStream.write(event);
-                        } catch (IOException e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
-        }
-
-        byte[] audioData = futureAnswer.get(3, MINUTES);
-        assertThat(audioData).isNotNull();
-        assertThat(tika.detect(audioData)).isEqualTo("audio/mpeg");
-
-        // delete voice
-        testClient
-                .delete()
-                .uri("/api/v3/character/voice/" + backendId + "/" + wav)
-                .header(AUTHORIZATION, "Bearer " + userApiKey)
-                .accept(MediaType.APPLICATION_JSON)
-                .exchange()
-                .expectStatus()
-                .isForbidden();
-
-        Boolean success = testClient
-                .delete()
-                .uri("/api/v3/character/voice/" + backendId + "/" + wav)
-                .header(AUTHORIZATION, "Bearer " + developerApiKey)
-                .accept(MediaType.APPLICATION_JSON)
-                .exchange()
-                .expectStatus()
-                .isOk()
-                .expectBody(Boolean.class)
-                .returnResult()
-                .getResponseBody();
-
-        assertTrue(BooleanUtils.isTrue(success));
-    }
-
     private void should_rollback_messages() {
         testClient
                 .post()
@@ -1233,21 +1009,6 @@ class OpenAiChatIT extends AbstractIntegrationTest {
         waitAWhile();
 
         should_list_messages();
-        waitAWhile();
-
-        should_not_allow_to_speak_message();
-        waitAWhile();
-
-        should_not_found_message_to_speak();
-        waitAWhile();
-
-        should_speak_message();
-        waitAWhile();
-
-        should_speak_message_by_cached_voice();
-        waitAWhile();
-
-        should_speak_message_by_custom_voice();
         waitAWhile();
 
         should_failed_to_send_assistant();

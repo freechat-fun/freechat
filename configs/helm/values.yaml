@@ -251,8 +251,6 @@ chat:
       modelId: ""
       apiKey: ""
       baseUrl: ""
-tts:
-  baseUrl: https://tts.freechat.fun
 prometheus:
   enabled: false
   server:

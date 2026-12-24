@@ -127,7 +127,7 @@ public final class CharacterTransferUtils {
                 || name.indexOf('\0') >= 0
                 || name.contains("\\")
                 || name.startsWith("/")
-                || !name.matches("(?:avatar|pictures|videos|documents)/[^/]+|voices/(?:[0-9]+/)?[^/]+")) {
+                || !name.matches("(?:avatar|pictures|videos|documents)/[^/]+")) {
             throw invalid();
         }
         Path path = root.resolve(name).normalize();
@@ -154,7 +154,6 @@ public final class CharacterTransferUtils {
             sanitize(backend.getBackend());
             choice(backend.getBackend().getQuotaType(), Set.of("messages", "tokens", "none"));
             choice(backend.getBackend().getLiveQuotaType(), Set.of("seconds", "none"));
-            choice(backend.getBackend().getTtsSpeakerType(), Set.of("idx", "wav"));
             CharacterBackendDTO dto = backend.getBackend();
             if (dto.getMessageWindowSize() != null && dto.getMessageWindowSize() <= 0
                     || dto.getLongTermMemoryWindowSize() != null && dto.getLongTermMemoryWindowSize() < 0
@@ -167,10 +166,6 @@ public final class CharacterTransferUtils {
             if (Boolean.TRUE.equals(backend.getBackend().getIsDefault())) defaults++;
             validatePrompt(backend.getChatPrompt(), backend.getChatPromptTask());
             validatePrompt(backend.getGreetingPrompt(), backend.getGreetingPromptTask());
-            if (backend.getVoicePath() != null) {
-                if (!backend.getVoicePath().startsWith("voices/")) throw invalid();
-                resource(root, backend.getVoicePath());
-            }
         }
         if (defaults > 1) throw invalid();
         if (conf.getResourceUrls() != null) {
