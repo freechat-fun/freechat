@@ -116,6 +116,9 @@ public class ChatApi {
     @Autowired
     private PromptTaskService promptTaskService;
 
+    @Autowired(required = false)
+    private fun.freechat.service.chat.live.LiveCoordinator liveCoordinator;
+
     @ExceptionHandler(PreparationDeferredException.class)
     public ResponseEntity<Map<String, Object>> memoryPreparationDeferred() {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
@@ -404,13 +407,37 @@ public class ChatApi {
                         }
                         chatInfo = Triple.of(chatInfo.getLeft(), chatInfo.getMiddle(), replacedMessage);
                     }
+                    boolean isLiveEnabled = backend.map(CharacterBackend::getEnableLive)
+                            .map(b -> b == (byte) 1)
+                            .orElse(false);
+                    String liveProvider = isLiveEnabled
+                            ? backend.map(CharacterBackend::getLiveModelId)
+                                    .map(InfoUtils::toAiModelInfo)
+                                    .map(AiModelInfo::getProvider)
+                                    .filter(p -> !"unknown".equalsIgnoreCase(p))
+                                    .orElse(null)
+                            : null;
+                    fun.freechat.service.chat.live.LiveParams liveParams = isLiveEnabled
+                            ? parseLiveParamsSafe(
+                                    backend.map(CharacterBackend::getLiveParams).orElse(null))
+                            : fun.freechat.service.chat.live.LiveParams.empty();
+                    boolean isCustomizedLiveApiKeyEnabled = isLiveEnabled
+                            && Optional.ofNullable(liveProvider)
+                                    .map(ModelProvider::of)
+                                    .map(ModelProvider::hasPublicEndpoint)
+                                    .orElse(Boolean.FALSE);
                     return ChatSessionDTO.from(
                             chatInfo,
                             provider,
                             proactiveChatWaitingTime,
                             senderStatus,
                             isDebugEnabled,
-                            isCustomizedApiKeyEnabled);
+                            isCustomizedApiKeyEnabled,
+                            isLiveEnabled,
+                            liveProvider,
+                            isLiveEnabled && liveParams.videoInputAllowed(),
+                            isLiveEnabled && liveParams.screenShareAllowed(),
+                            isCustomizedLiveApiKeyEnabled);
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -630,7 +657,16 @@ public class ChatApi {
     @PreAuthorize("hasPermission(#p0, 'chatDefaultOp')")
     public MemoryUsageDTO getMemoryUsage(
             @Parameter(description = "Chat session identifier") @PathVariable("chatId") @NotBlank String chatId) {
-        return MemoryUsageDTO.from(chatMemoryService.usage(chatId));
+        var liveUsage = liveCoordinator == null ? null : liveCoordinator.getChatLiveUsageSeconds(chatId);
+        return MemoryUsageDTO.from(chatMemoryService.usage(chatId), liveUsage);
+    }
+
+    private static fun.freechat.service.chat.live.LiveParams parseLiveParamsSafe(String raw) {
+        try {
+            return fun.freechat.service.chat.live.LiveParams.parse(raw);
+        } catch (RuntimeException ignored) {
+            return fun.freechat.service.chat.live.LiveParams.empty();
+        }
     }
 
     @Operation(

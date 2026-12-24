@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import {
   ArrowBackIosNewRounded,
+  CallRounded,
   CheckRounded,
   DeleteForeverRounded,
   FiberManualRecordRounded,
@@ -20,6 +21,7 @@ import {
   FullscreenRounded,
   InfoRounded,
   MoreVertRounded,
+  VideocamRounded,
 } from '@mui/icons-material';
 import { ChatSessionDTO } from 'freechat-sdk';
 import {
@@ -45,6 +47,7 @@ type MessagesPaneHeaderProps = {
   setEnableBackground?: (enabled: boolean) => void;
   setDebugMode?: (debugMode: boolean) => void;
   setFullscreenMode?: (fullscreenMode: boolean) => void;
+  onStartLiveCall?: (mode: 'audio' | 'video') => void;
   onClearHistory?: (chatId: string) => void;
 };
 
@@ -60,6 +63,7 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
     setEnableBackground,
     setDebugMode,
     setFullscreenMode,
+    onStartLiveCall,
     onClearHistory,
   } = props;
   const { t } = useTranslation('chat');
@@ -165,6 +169,26 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
         direction="row"
         sx={{ alignItems: 'center', flexShrink: 0 }}
       >
+        {session?.isLiveEnabled && (
+          <IconButton
+            disabled={disabled}
+            color="primary"
+            aria-label="Voice call"
+            onClick={() => onStartLiveCall?.('audio')}
+          >
+            <CallRounded />
+          </IconButton>
+        )}
+        {session?.isLiveEnabled && session?.liveVideoEnabled && (
+          <IconButton
+            disabled={disabled}
+            color="primary"
+            aria-label="Video call"
+            onClick={() => onStartLiveCall?.('video')}
+          >
+            <VideocamRounded />
+          </IconButton>
+        )}
         {session?.isDebugEnabled && (
           <FlexBox sx={{ gap: 0 }}>
             <Typography variant="body2">{t('Debug')}</Typography>

@@ -12,6 +12,7 @@ import {
 import {
   AvatarWithStatus,
   ChatBubble,
+  LiveCallOverlay,
   MessageInput,
   MessagesPaneHeader,
 } from '.';
@@ -43,6 +44,8 @@ const ENABLE_BACKGROUND_KEY = 'MessagesPane.enableBackground';
 type MessagesPaneProps = {
   session?: ChatSessionDTO;
   defaultDebugMode?: boolean;
+  initialLiveMode?: 'audio' | 'video';
+  onInitialLiveModeConsumed?: () => void;
   fullscreenMode?: boolean;
   setFullscreenMode?: (fullscreenMode: boolean) => void;
   onOpen?: () => void;
@@ -60,6 +63,8 @@ function MessagesPaneSession(props: MessagesPaneProps) {
   const {
     session,
     defaultDebugMode = false,
+    initialLiveMode,
+    onInitialLiveModeConsumed,
     fullscreenMode = false,
     setFullscreenMode,
     onOpen,
@@ -84,7 +89,17 @@ function MessagesPaneSession(props: MessagesPaneProps) {
   const historyCallbacks = useRef({ onOpen, handleError });
   historyCallbacks.current = { onOpen, handleError };
   const [debugMode, setDebugMode] = useState(defaultDebugMode);
+  const [liveCallOpen, setLiveCallOpen] = useState(false);
+  const [liveCallMode, setLiveCallMode] = useState<'audio' | 'video'>('audio');
   const [background, setBackground] = useState('');
+
+  useEffect(() => {
+    if (initialLiveMode && session?.context?.chatId) {
+      setLiveCallMode(initialLiveMode);
+      setLiveCallOpen(true);
+      onInitialLiveModeConsumed?.();
+    }
+  }, [initialLiveMode, session?.context?.chatId, onInitialLiveModeConsumed]);
   const [enableBackground, setEnableBackground] = useState(
     localStorage.getItem(
       ENABLE_BACKGROUND_KEY + '-' + (session?.context?.chatId ?? '')
@@ -388,6 +403,10 @@ function MessagesPaneSession(props: MessagesPaneProps) {
         setEnableBackground={setEnableBackground}
         setDebugMode={setDebugMode}
         setFullscreenMode={setFullscreenMode}
+        onStartLiveCall={(callMode) => {
+          setLiveCallMode(callMode);
+          setLiveCallOpen(true);
+        }}
       />
       <Box
         sx={{
@@ -472,6 +491,15 @@ function MessagesPaneSession(props: MessagesPaneProps) {
           )
         }
       />
+      {liveCallOpen && (
+        <LiveCallOverlay
+          open={liveCallOpen}
+          mode={liveCallMode}
+          serverUrl={serverUrl ?? ''}
+          session={session}
+          onClose={() => setLiveCallOpen(false)}
+        />
+      )}
     </Stack>
   );
 }

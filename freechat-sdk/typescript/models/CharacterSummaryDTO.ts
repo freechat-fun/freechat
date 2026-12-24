@@ -104,6 +104,14 @@ export class CharacterSummaryDTO {
     * Telegram URL
     */
     'telegramUrl'?: string;
+    /**
+    * Whether the character\'s default backend enables realtime Live voice calls
+    */
+    'isLiveEnabled'?: boolean;
+    /**
+    * Whether the character\'s default backend enables realtime Live video calls
+    */
+    'liveVideoEnabled'?: boolean;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -240,6 +248,18 @@ export class CharacterSummaryDTO {
             "name": "telegramUrl",
             "baseName": "telegramUrl",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "isLiveEnabled",
+            "baseName": "isLiveEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "liveVideoEnabled",
+            "baseName": "liveVideoEnabled",
+            "type": "boolean",
             "format": ""
         }    ];
 

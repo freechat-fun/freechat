@@ -82,6 +82,12 @@ public class CharacterSummaryDTO extends TraceableDTO {
     @Schema(description = "Telegram URL")
     private String telegramUrl;
 
+    @Schema(description = "Whether the character's default backend enables realtime Live voice calls")
+    private Boolean isLiveEnabled;
+
+    @Schema(description = "Whether the character's default backend enables realtime Live video calls")
+    private Boolean liveVideoEnabled;
+
     public static CharacterSummaryDTO from(Pair<CharacterInfo, List<String>> characterInfoPair) {
         if (characterInfoPair == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Failed to find character!");
@@ -91,6 +97,9 @@ public class CharacterSummaryDTO extends TraceableDTO {
         dto.setUsername(AccountUtils.userIdToName(info.getUserId()));
         dto.setTags(characterInfoPair.getRight());
         dto.setTelegramUrl(CharacterUtils.telegramUrl(info.getCharacterUid()));
+        CharacterUtils.LiveCapabilities liveCaps = CharacterUtils.liveCapabilities(info.getCharacterUid());
+        dto.setIsLiveEnabled(liveCaps.liveEnabled());
+        dto.setLiveVideoEnabled(liveCaps.videoEnabled());
         return dto;
     }
 }

@@ -30,6 +30,7 @@ public class LiveAdmissionDTO {
     private Instant deadline;
     private String answerSdp;
     private String ephemeralToken;
+    private String wsUrl;
     private Instant tokenExpiresAt;
     private boolean sidebandActive;
     private boolean reused;
@@ -50,6 +51,7 @@ public class LiveAdmissionDTO {
                 .deadline(result.deadline())
                 .answerSdp(material == null ? null : material.answerSdp())
                 .ephemeralToken(material == null ? null : material.ephemeralToken())
+                .wsUrl(material == null ? null : material.wsUrl())
                 .tokenExpiresAt(material == null ? null : material.expiresAt())
                 .sidebandActive(material != null && material.sidebandActive())
                 .reused(result.reused())

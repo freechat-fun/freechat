@@ -497,7 +497,7 @@ public class LiveCoordinator {
                     credential.secretToken(),
                     resolvedVoice,
                     liveParams.speechEagerness(),
-                    buildReconnectSeed(session.getChatId()),
+                    buildLiveInstructions(chatContext, backend, session.getChatId()),
                     request.offerSdp(),
                     request.audioInput(),
                     request.videoInput(),
@@ -555,7 +555,7 @@ public class LiveCoordinator {
                     new AtomicBoolean(false));
             activeRuntimes.put(session.getLiveId(), runtime);
 
-            if (conn.isSidebandActive()) {
+            if (conn.isSidebandActive() || (material != null && StringUtils.isNotBlank(material.ephemeralToken()))) {
                 activateSession(session.getLiveId(), session.getClaimToken(), conn.providerSessionId(), startedAt);
                 session.setState(LiveSessionState.ACTIVE.name());
                 session.setProviderSessionId(conn.providerSessionId());
@@ -1156,6 +1156,53 @@ public class LiveCoordinator {
                 RunEventVisibility.PUBLIC.name(),
                 InfoUtils.defaultMapper().valueToTree(new LinkedHashMap<>(payload)));
         eventBus.publishDelta(envelope);
+    }
+
+    private String buildLiveInstructions(ChatContext chatContext, CharacterBackend backend, String chatId) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            var info = backend == null ? null : characterService.summaryByUid(backend.getCharacterUid());
+            if (info != null) {
+                String charName = StringUtils.firstNonBlank(
+                        chatContext == null ? null : chatContext.getCharacterNickname(),
+                        info.getNickname(),
+                        info.getName());
+                if (StringUtils.isNotBlank(charName)) {
+                    sb.append("You are ").append(charName).append(".\n");
+                }
+                if (StringUtils.isNotBlank(info.getProfile())) {
+                    sb.append("Profile: ").append(info.getProfile()).append('\n');
+                }
+                if (StringUtils.isNotBlank(info.getChatStyle())) {
+                    sb.append("Speaking style: ").append(info.getChatStyle()).append('\n');
+                }
+                if (StringUtils.isNotBlank(info.getLang())) {
+                    sb.append("Primary language: ").append(info.getLang()).append('\n');
+                }
+            }
+            if (chatContext != null) {
+                if (StringUtils.isNotBlank(chatContext.getUserNickname())) {
+                    sb.append("The user's name is ")
+                            .append(chatContext.getUserNickname())
+                            .append(".\n");
+                }
+                if (StringUtils.isNotBlank(chatContext.getAbout())) {
+                    sb.append("Scene / context: ")
+                            .append(chatContext.getAbout())
+                            .append('\n');
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // Fall back to reconnect seed only if character lookup is unavailable.
+        }
+        String seed = buildReconnectSeed(chatId);
+        if (StringUtils.isNotBlank(seed)) {
+            if (!sb.isEmpty()) {
+                sb.append("\nRecent conversation transcript:\n");
+            }
+            sb.append(seed);
+        }
+        return sb.toString().trim();
     }
 
     private String buildReconnectSeed(String chatId) {

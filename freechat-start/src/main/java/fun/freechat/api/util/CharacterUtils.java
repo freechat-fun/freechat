@@ -4,6 +4,8 @@ import fun.freechat.channels.telegram.TelegramChannelManager;
 import fun.freechat.model.CharacterBackend;
 import fun.freechat.model.CharacterInfo;
 import fun.freechat.service.character.CharacterService;
+import fun.freechat.service.chat.live.LiveCapabilityCatalog;
+import fun.freechat.service.chat.live.LiveParams;
 import fun.freechat.service.enums.Visibility;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;
@@ -15,13 +17,20 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CharacterUtils implements ApplicationContextAware {
+    public record LiveCapabilities(boolean liveEnabled, boolean videoEnabled) {
+        public static final LiveCapabilities NONE = new LiveCapabilities(false, false);
+    }
+
     private static CharacterService characterService;
     private static TelegramChannelManager telegramChannelManager;
+    private static LiveCapabilityCatalog liveCapabilityCatalog;
 
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         characterService = applicationContext.getBean(CharacterService.class);
         telegramChannelManager = applicationContext.getBean(TelegramChannelManager.class);
+        liveCapabilityCatalog =
+                applicationContext.getBeanProvider(LiveCapabilityCatalog.class).getIfAvailable();
     }
 
     /**
@@ -31,7 +40,7 @@ public class CharacterUtils implements ApplicationContextAware {
      * {@link TelegramChannelManager} reconcile loop will catch up shortly).
      */
     public static String telegramUrl(String characterUid) {
-        if (StringUtils.isBlank(characterUid)) {
+        if (StringUtils.isBlank(characterUid) || characterService == null || telegramChannelManager == null) {
             return null;
         }
         CharacterBackend backend = characterService.getDefaultBackend(characterUid);
@@ -39,6 +48,36 @@ public class CharacterUtils implements ApplicationContextAware {
             return null;
         }
         return telegramChannelManager.getInviteLink(backend.getBackendId());
+    }
+
+    /**
+     * Resolves whether the character's default backend enables realtime Live audio and optional video.
+     */
+    public static LiveCapabilities liveCapabilities(String characterUid) {
+        if (StringUtils.isBlank(characterUid) || characterService == null) {
+            return LiveCapabilities.NONE;
+        }
+        CharacterBackend backend = characterService.getDefaultBackend(characterUid);
+        if (backend == null
+                || backend.getEnableLive() == null
+                || backend.getEnableLive() != (byte) 1
+                || StringUtils.isBlank(backend.getLiveModelId())) {
+            return LiveCapabilities.NONE;
+        }
+        boolean modelSupportsVideo = liveCapabilityCatalog == null
+                || liveCapabilityCatalog
+                        .findByModelId(backend.getLiveModelId())
+                        .map(LiveCapabilityCatalog.LiveModelCapability::supportsVideoInput)
+                        .orElse(true);
+        boolean videoEnabled = false;
+        if (modelSupportsVideo) {
+            try {
+                videoEnabled = LiveParams.parse(backend.getLiveParams()).videoInputAllowed();
+            } catch (RuntimeException ignored) {
+                videoEnabled = false;
+            }
+        }
+        return new LiveCapabilities(true, videoEnabled);
     }
 
     private static void resetCharacterInfo(CharacterInfo info, String parentUid) {

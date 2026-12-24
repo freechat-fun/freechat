@@ -53,7 +53,12 @@ public interface LiveProviderAdapter {
 
     /** Short-lived connection material returned to the browser; MUST NEVER contain long-lived API keys (L01). */
     record ClientConnectionMaterial(
-            String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive) {}
+            String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive, String wsUrl) {
+        public ClientConnectionMaterial(
+                String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive) {
+            this(answerSdp, ephemeralToken, expiresAt, sidebandActive, null);
+        }
+    }
 
     record AppendResult(boolean acknowledged, String providerEventId, String errorCode) {}
 
