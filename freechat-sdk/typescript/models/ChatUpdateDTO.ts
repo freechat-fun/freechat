@@ -56,6 +56,14 @@ export class ChatUpdateDTO {
     * Read time
     */
     'gmtRead'?: Date;
+    /**
+    * Chatter BYOK live API key name
+    */
+    'liveApiKeyName'?: string;
+    /**
+    * Chatter BYOK live API key value
+    */
+    'liveApiKeyValue'?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -121,6 +129,18 @@ export class ChatUpdateDTO {
             "baseName": "gmtRead",
             "type": "Date",
             "format": "date-time"
+        },
+        {
+            "name": "liveApiKeyName",
+            "baseName": "liveApiKeyName",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyValue",
+            "baseName": "liveApiKeyValue",
+            "type": "string",
+            "format": ""
         }    ];
 
     static getAttributeTypeMap() {

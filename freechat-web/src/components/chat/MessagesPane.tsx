@@ -165,14 +165,23 @@ function MessagesPaneSession(props: MessagesPaneProps) {
     void request
       .then(async (resp) => {
         if (!active) return;
-        const bg = sender?.picture
-          ? await processBackground(sender.picture, theme.palette.mode, 0.6)
-          : '';
-        if (!active) return;
-        setBackground(bg);
         if (resp && revision === messagesRevision.current)
           setChatMessages(resp);
         historyCallbacks.current.onOpen?.();
+        let bg = '';
+        if (sender?.picture) {
+          try {
+            bg = await processBackground(
+              sender.picture,
+              theme.palette.mode,
+              0.6
+            );
+          } catch {
+            bg = '';
+          }
+        }
+        if (!active) return;
+        setBackground(bg);
       })
       .catch((error) => {
         if (active) historyCallbacks.current.handleError(error);

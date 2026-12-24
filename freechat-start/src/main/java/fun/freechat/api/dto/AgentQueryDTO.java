@@ -73,6 +73,9 @@ public class AgentQueryDTO {
         if (getPageNum() == null || getPageNum() < 0L) {
             setPageNum(0L);
         }
+        if (getWhere() == null) {
+            setWhere(new Where());
+        }
         return AgentService.queryBuilder()
                 .where(AgentService.Query.whereBuilder()
                         .visibility(getWhere().getVisibility())

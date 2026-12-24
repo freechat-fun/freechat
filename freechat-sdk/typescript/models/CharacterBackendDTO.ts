@@ -108,6 +108,34 @@ export class CharacterBackendDTO {
     * Telegram bot token issued by BotFather (format: \'<bot_id>:<secret>\')
     */
     'tgBotToken'?: string;
+    /**
+    * Enable realtime voice/video live session
+    */
+    'enableLive'?: boolean;
+    /**
+    * Realtime live model identifier
+    */
+    'liveModelId'?: string;
+    /**
+    * Creator live API key name
+    */
+    'liveApiKeyName'?: string;
+    /**
+    * Creator live API key value
+    */
+    'liveApiKeyValue'?: string;
+    /**
+    * Controlled live parameters JSON
+    */
+    'liveParams'?: string;
+    /**
+    * Creator live trial quota in seconds
+    */
+    'liveInitQuota'?: number;
+    /**
+    * Creator live quota type: seconds | none
+    */
+    'liveQuotaType'?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -249,6 +277,48 @@ export class CharacterBackendDTO {
         {
             "name": "tgBotToken",
             "baseName": "tgBotToken",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "enableLive",
+            "baseName": "enableLive",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "liveModelId",
+            "baseName": "liveModelId",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyName",
+            "baseName": "liveApiKeyName",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyValue",
+            "baseName": "liveApiKeyValue",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveParams",
+            "baseName": "liveParams",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveInitQuota",
+            "baseName": "liveInitQuota",
+            "type": "number",
+            "format": "int64"
+        },
+        {
+            "name": "liveQuotaType",
+            "baseName": "liveQuotaType",
             "type": "string",
             "format": ""
         }    ];

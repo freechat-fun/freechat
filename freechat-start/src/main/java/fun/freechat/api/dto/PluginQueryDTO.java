@@ -78,6 +78,9 @@ public class PluginQueryDTO {
         if (getPageNum() == null || getPageNum() < 0L) {
             setPageNum(0L);
         }
+        if (getWhere() == null) {
+            setWhere(new Where());
+        }
         return PluginService.queryBuilder()
                 .where(PluginService.Query.whereBuilder()
                         .visibility(getWhere().getVisibility())

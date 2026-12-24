@@ -52,6 +52,14 @@ export class ChatCreateDTO {
     * Extra info for this session
     */
     'ext'?: string;
+    /**
+    * Chatter BYOK live API key name
+    */
+    'liveApiKeyName'?: string;
+    /**
+    * Chatter BYOK live API key value
+    */
+    'liveApiKeyValue'?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -109,6 +117,18 @@ export class ChatCreateDTO {
         {
             "name": "ext",
             "baseName": "ext",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyName",
+            "baseName": "liveApiKeyName",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyValue",
+            "baseName": "liveApiKeyValue",
             "type": "string",
             "format": ""
         }    ];

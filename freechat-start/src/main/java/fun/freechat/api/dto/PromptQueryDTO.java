@@ -78,6 +78,9 @@ public class PromptQueryDTO {
         if (getPageNum() == null || getPageNum() < 0L) {
             setPageNum(0L);
         }
+        if (getWhere() == null) {
+            setWhere(new Where());
+        }
         return PromptService.queryBuilder()
                 .where(PromptService.Query.whereBuilder()
                         .visibility(getWhere().getVisibility())

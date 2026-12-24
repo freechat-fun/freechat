@@ -491,6 +491,13 @@ export default function CharacterEditor({ id }: CharacterEditorProps) {
     request.ttsSpeakerWav = backend.ttsSpeakerWav;
     request.ttsSpeakerType = backend.ttsSpeakerType;
     request.tgBotToken = backend.tgBotToken;
+    request.enableLive = backend.enableLive;
+    request.liveModelId = backend.liveModelId;
+    request.liveApiKeyName = backend.liveApiKeyName;
+    request.liveApiKeyValue = backend.liveApiKeyValue;
+    request.liveParams = backend.liveParams;
+    request.liveInitQuota = backend.liveInitQuota;
+    request.liveQuotaType = backend.liveQuotaType;
 
     const updateBackend = (
       backendId: string | undefined,

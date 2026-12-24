@@ -29,6 +29,10 @@ export class MemoryUsageDTO {
     * Request identifier
     */
     'requestId'?: string;
+    /**
+    * Realtime live session usage in seconds
+    */
+    'liveUsageSeconds'?: number;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -51,6 +55,12 @@ export class MemoryUsageDTO {
             "name": "requestId",
             "baseName": "requestId",
             "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveUsageSeconds",
+            "baseName": "liveUsageSeconds",
+            "type": "number",
             "format": ""
         }    ];
 
