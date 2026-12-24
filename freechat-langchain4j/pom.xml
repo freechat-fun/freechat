@@ -54,7 +54,7 @@
 
         <dependency>
             <groupId>dev.langchain4j</groupId>
-            <artifactId>langchain4j-azure-open-ai</artifactId>
+            <artifactId>langchain4j-google-ai-gemini</artifactId>
         </dependency>
 
         <dependency>

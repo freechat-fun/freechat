@@ -52,7 +52,15 @@ export default function LiveModelSettings({
 
   useEffect(() => {
     if (open) {
-      setVoice(defaultParams.voice ?? capability?.defaultVoice ?? 'coral');
+      const capVoices = capability?.voices ?? [];
+      const fallbackVoice =
+        capability?.defaultVoice ?? capVoices[0]?.id ?? 'coral';
+      const initialVoice = defaultParams.voice ?? fallbackVoice;
+      const validVoice =
+        capVoices.length > 0 && !capVoices.some((v) => v.id === initialVoice)
+          ? fallbackVoice
+          : initialVoice;
+      setVoice(validVoice);
       setSpeechEagerness(defaultParams.speechEagerness ?? 'medium');
       setEnableVideoInput(Boolean(defaultParams.enableVideoInput));
       setEnableScreenShare(Boolean(defaultParams.enableScreenShare));

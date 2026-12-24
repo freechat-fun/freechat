@@ -2,8 +2,8 @@ package fun.freechat.service.chat.impl;
 
 import static dev.langchain4j.internal.Utils.getOrDefault;
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
-import static fun.freechat.service.ai.AiModelFactory.createAzureOpenAiChatModel;
-import static fun.freechat.service.ai.AiModelFactory.createAzureOpenAiStreamingChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createGoogleAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createGoogleAiStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiChatModel;
@@ -277,10 +277,10 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                         streamingChatModel =
                                 createOpenAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                     }
-                    case AZURE_OPEN_AI -> {
-                        chatModel = createAzureOpenAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                        streamingChatModel = createAzureOpenAiStreamingChatModel(
-                                apiKeyClient.token(), modelInfo.getName(), parameters);
+                    case GOOGLE_AI -> {
+                        chatModel = createGoogleAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
+                        streamingChatModel =
+                                createGoogleAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                     }
                     case DASH_SCOPE -> {
                         chatModel = createQwenChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
@@ -563,10 +563,10 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                         streamingChatModel =
                                 createOpenAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                     }
-                    case AZURE_OPEN_AI -> {
-                        chatModel = createAzureOpenAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                        streamingChatModel = createAzureOpenAiStreamingChatModel(
-                                apiKeyClient.token(), modelInfo.getName(), parameters);
+                    case GOOGLE_AI -> {
+                        chatModel = createGoogleAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
+                        streamingChatModel =
+                                createGoogleAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                     }
                     case DASH_SCOPE -> {
                         chatModel = createQwenChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);

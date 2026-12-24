@@ -61,8 +61,6 @@ public class PromptAiServiceImpl implements PromptAiService {
                         switch (provider) {
                             case OPEN_AI ->
                                 createOpenAiLanguageModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                            case AZURE_OPEN_AI ->
-                                createAzureOpenAiLanguageModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case DASH_SCOPE ->
                                 createQwenLanguageModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case OLLAMA -> createOllamaLanguageModel(modelInfo.getName(), parameters);
@@ -85,8 +83,8 @@ public class PromptAiServiceImpl implements PromptAiService {
                         switch (provider) {
                             case OPEN_AI ->
                                 createOpenAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                            case AZURE_OPEN_AI ->
-                                createAzureOpenAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
+                            case GOOGLE_AI ->
+                                createGoogleAiChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case DASH_SCOPE ->
                                 createQwenChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case OLLAMA -> createOllamaChatModel(modelInfo.getName(), parameters);
@@ -104,8 +102,8 @@ public class PromptAiServiceImpl implements PromptAiService {
                         switch (provider) {
                             case OPEN_AI ->
                                 createOpenAiEmbeddingModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                            case AZURE_OPEN_AI ->
-                                createAzureOpenAiEmbeddingModel(apiKeyClient.token(), modelInfo.getName(), parameters);
+                            case GOOGLE_AI ->
+                                createGoogleAiEmbeddingModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case DASH_SCOPE ->
                                 createQwenEmbeddingModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case OLLAMA -> createOllamaEmbeddingModel(modelInfo.getName(), parameters);
@@ -146,9 +144,6 @@ public class PromptAiServiceImpl implements PromptAiService {
                             case OPEN_AI ->
                                 createOpenAiStreamingLanguageModel(
                                         apiKeyClient.token(), modelInfo.getName(), parameters);
-                            case AZURE_OPEN_AI ->
-                                createAzureOpenAiStreamingLanguageModel(
-                                        apiKeyClient.token(), modelInfo.getName(), parameters);
                             case DASH_SCOPE ->
                                 createQwenStreamingLanguageModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case OLLAMA -> createOllamaStreamingLanguageModel(modelInfo.getName(), parameters);
@@ -165,9 +160,8 @@ public class PromptAiServiceImpl implements PromptAiService {
                         switch (provider) {
                             case OPEN_AI ->
                                 createOpenAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
-                            case AZURE_OPEN_AI ->
-                                createAzureOpenAiStreamingChatModel(
-                                        apiKeyClient.token(), modelInfo.getName(), parameters);
+                            case GOOGLE_AI ->
+                                createGoogleAiStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case DASH_SCOPE ->
                                 createQwenStreamingChatModel(apiKeyClient.token(), modelInfo.getName(), parameters);
                             case OLLAMA -> createOllamaStreamingChatModel(modelInfo.getName(), parameters);

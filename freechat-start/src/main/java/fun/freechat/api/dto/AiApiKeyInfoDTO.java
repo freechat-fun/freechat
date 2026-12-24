@@ -27,7 +27,7 @@ public class AiApiKeyInfoDTO extends TraceableDTO {
     @Schema(description = "Credential name")
     private String name;
 
-    @Schema(description = "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope | ollama | unknown")
+    @Schema(description = "Model provider: hugging_face | open_ai | google_ai | dash_scope | ollama | unknown")
     private String provider;
 
     @Schema(description = "Credential content")

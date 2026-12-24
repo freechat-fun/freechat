@@ -6,7 +6,7 @@ import org.apache.commons.lang3.StringUtils;
 public enum ModelProvider {
     HUGGING_FACE,
     OPEN_AI,
-    AZURE_OPEN_AI,
+    GOOGLE_AI,
     DASH_SCOPE,
     OLLAMA,
     UNKNOWN;
@@ -33,7 +33,7 @@ public enum ModelProvider {
     }
 
     public static Boolean hasPrivateEndpoint(ModelProvider provider) {
-        return provider == AZURE_OPEN_AI || provider == OLLAMA;
+        return provider == OLLAMA;
     }
 
     public static Boolean hasPublicEndpoint(ModelProvider provider) {

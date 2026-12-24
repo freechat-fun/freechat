@@ -51,8 +51,8 @@ import { enabledApiKey, extractModelProvider } from '../../libs/template_utils';
 import { providers as modelProviders } from '../../configs/model-providers-config';
 import {
   AiApiKeySettings,
-  AzureOpenAiSettings,
   DashScopeSettings,
+  GoogleAiSettings,
   OllamaSettings,
   OpenAiSettings,
 } from '../prompt';
@@ -598,9 +598,24 @@ const CharacterBackendSettings = forwardRef<
               <Select
                 value={liveModelId}
                 displayEmpty
-                onChange={(event: SelectChangeEvent) =>
-                  setLiveModelId(event.target.value)
-                }
+                onChange={(event: SelectChangeEvent) => {
+                  const nextModelId = event.target.value;
+                  const prevProvider = extractModelProvider(liveModelId);
+                  const nextProvider = extractModelProvider(nextModelId);
+                  const nextCap = liveCapabilities.find(
+                    (cap) => cap.modelId === nextModelId
+                  );
+                  setLiveModelId(nextModelId);
+                  if (prevProvider !== nextProvider) {
+                    setLiveApiKeyName('');
+                    setLiveApiKeyValue('');
+                    setLiveParams((prev) => ({
+                      ...prev,
+                      baseUrl: undefined,
+                      voice: nextCap?.defaultVoice ?? undefined,
+                    }));
+                  }
+                }}
               >
                 {liveCapabilities.map((cap) => (
                   <MenuItem key={cap.modelId} value={cap.modelId}>
@@ -610,6 +625,11 @@ const CharacterBackendSettings = forwardRef<
                 {liveCapabilities.length === 0 && (
                   <MenuItem value="[open_ai]gpt-live-1.2|live">
                     gpt-live-1.2 (open_ai)
+                  </MenuItem>
+                )}
+                {liveCapabilities.length === 0 && (
+                  <MenuItem value="[google_ai]gemini-4-live|live">
+                    gemini-4-live (google_ai)
                   </MenuItem>
                 )}
               </Select>
@@ -814,8 +834,8 @@ const CharacterBackendSettings = forwardRef<
         onClose={handleModelSettings}
         defaultParameters={parameters}
       />
-      <AzureOpenAiSettings
-        open={modelSetting && provider === 'azure_open_ai'}
+      <GoogleAiSettings
+        open={modelSetting && provider === 'google_ai'}
         onClose={handleModelSettings}
         defaultParameters={parameters}
       />

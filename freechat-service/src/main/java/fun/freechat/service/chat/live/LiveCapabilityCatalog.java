@@ -43,6 +43,16 @@ public class LiveCapabilityCatalog {
             new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Soft warm voice"),
             new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Dynamic natural voice"));
 
+    private static final List<VoiceOption> GOOGLE_AI_LIVE_VOICES = List.of(
+            new VoiceOption("Aoede", "Aoede", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Breezy expressive voice"),
+            new VoiceOption("Puck", "Puck", List.of("en", "zh-CN", "zh-TW", "ja"), "Upbeat energetic voice"),
+            new VoiceOption("Charon", "Charon", List.of("en", "zh-CN", "zh-TW"), "Informative steady voice"),
+            new VoiceOption("Kore", "Kore", List.of("en", "zh-CN", "zh-TW", "ja"), "Firm clear voice"),
+            new VoiceOption("Fenrir", "Fenrir", List.of("en", "zh-CN"), "Excitable lively voice"),
+            new VoiceOption("Leda", "Leda", List.of("en", "zh-CN", "zh-TW"), "Youthful warm voice"),
+            new VoiceOption("Orus", "Orus", List.of("en", "zh-CN"), "Calm composed voice"),
+            new VoiceOption("Zephyr", "Zephyr", List.of("en", "zh-CN", "zh-TW", "ja"), "Bright natural voice"));
+
     private static final List<String> SPEECH_EAGERNESS = List.of("low", "medium", "high");
 
     private static final List<LiveModelCapability> BUILTIN_CATALOG = List.of(
@@ -73,6 +83,20 @@ public class LiveCapabilityCatalog {
                     OPENAI_LIVE_VOICES,
                     SPEECH_EAGERNESS,
                     "alloy",
+                    LiveParams.DEFAULT_SPEECH_EAGERNESS),
+            new LiveModelCapability(
+                    "[google_ai]gemini-4-live|live",
+                    "google_ai",
+                    "gemini-4-live",
+                    ModelType.LIVE.text(),
+                    "https://generativelanguage.googleapis.com/v1beta",
+                    true,
+                    true,
+                    true,
+                    true,
+                    GOOGLE_AI_LIVE_VOICES,
+                    SPEECH_EAGERNESS,
+                    "Aoede",
                     LiveParams.DEFAULT_SPEECH_EAGERNESS));
 
     private final LiveProperties properties;

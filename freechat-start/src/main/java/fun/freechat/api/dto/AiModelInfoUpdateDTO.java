@@ -15,8 +15,8 @@ public class AiModelInfoUpdateDTO {
     @Schema(description = "Model description")
     private String description;
 
-    @Schema(description = "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope | ollama | unknown")
-    @Pattern(regexp = "hugging_face|open_ai|azure_open_ai|dash_scope|ollama|unknown")
+    @Schema(description = "Model provider: hugging_face | open_ai | google_ai | dash_scope | ollama | unknown")
+    @Pattern(regexp = "hugging_face|open_ai|google_ai|dash_scope|ollama|unknown")
     private String provider;
 
     @Schema(description = "Model type: text2text | text2chat | text2image | embedding | moderation | multimodal")

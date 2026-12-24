@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -7,6 +7,8 @@ import {
   Divider,
   IconButton,
   InputAdornment,
+  MenuItem,
+  Select,
   Slider,
   Stack,
   Switch,
@@ -29,7 +31,6 @@ import {
   defaultBaseURLs,
   defaultModels,
 } from '../../configs/model-providers-config';
-import { useMetaInfoContext } from '../../contexts';
 import {
   extractModelName,
   extractModelProvider,
@@ -40,10 +41,10 @@ function containsKey(
   parameters: { [key: string]: any } | undefined,
   key: string
 ): boolean {
-  return parameters !== undefined && Object.keys(parameters).includes(key);
+  return !!parameters && Object.keys(parameters).includes(key);
 }
 
-export default function AzureOpenAiSettings(props: {
+export default function GoogleAiSettings(props: {
   open: boolean;
   onClose: (parameters: { [key: string]: any }) => void;
   defaultParameters?: { [key: string]: any };
@@ -51,26 +52,43 @@ export default function AzureOpenAiSettings(props: {
   const { open, onClose, defaultParameters } = props;
 
   const { t } = useTranslation(['prompt', 'button']);
-  const { username } = useMetaInfoContext();
 
   const [baseUrl, setBaseUrl] = useState(
-    extractModelProvider(defaultParameters?.modelId) === 'azure_open_ai'
-      ? (defaultParameters?.baseUrl ?? defaultBaseURLs.azure_open_ai)
-      : defaultBaseURLs.azure_open_ai
+    extractModelProvider(defaultParameters?.modelId) === 'google_ai'
+      ? (defaultParameters?.baseUrl ?? defaultBaseURLs.google_ai)
+      : defaultBaseURLs.google_ai
   );
   const [model, setModel] = useState<string>(
-    extractModelProvider(defaultParameters?.modelId) === 'azure_open_ai'
-      ? (defaultParameters?.modelId ?? defaultModels.azure_open_ai)
-      : defaultModels.azure_open_ai
+    extractModelProvider(defaultParameters?.modelId) === 'google_ai'
+      ? (defaultParameters?.modelId ?? defaultModels.google_ai)
+      : defaultModels.google_ai
   );
 
-  const [topP, setTopP] = useState<number>(defaultParameters?.topP ?? 0.8);
+  const [enableThinking, setEnableThinking] = useState<boolean>(
+    defaultParameters?.enableThinking ?? false
+  );
+  const [thinkingLevel, setThinkingLevel] = useState<string>(
+    defaultParameters?.thinkingLevel ?? ''
+  );
+
+  const [allowGoogleSearch, setAllowGoogleSearch] = useState<boolean>(
+    defaultParameters?.allowGoogleSearch ??
+      defaultParameters?.enableSearch ??
+      false
+  );
+
+  const [topP, setTopP] = useState<number>(defaultParameters?.topP ?? 0.95);
   const [enableTopP, setEnableTopP] = useState(
     containsKey(defaultParameters, 'topP')
   );
 
+  const [topK, setTopK] = useState<number>(defaultParameters?.topK ?? 40);
+  const [enableTopK, setEnableTopK] = useState(
+    containsKey(defaultParameters, 'topK')
+  );
+
   const [maxTokens, setMaxTokens] = useState<number>(
-    defaultParameters?.maxTokens ?? 2000
+    defaultParameters?.maxTokens ?? 2048
   );
   const [enableMaxTokens, setEnableMaxTokens] = useState(
     containsKey(defaultParameters, 'maxTokens')
@@ -108,28 +126,34 @@ export default function AzureOpenAiSettings(props: {
   );
   const [stopWord, setStopWord] = useState<string>();
 
-  const inputRefs = useRef(
-    Array.from({ length: 6 }, () => ({
-      current: null as HTMLInputElement | null,
-    }))
-  );
-
   useEffect(() => {
     setBaseUrl(
-      extractModelProvider(defaultParameters?.modelId) === 'azure_open_ai'
-        ? (defaultParameters?.baseUrl ?? defaultBaseURLs.azure_open_ai)
-        : defaultBaseURLs.azure_open_ai
+      extractModelProvider(defaultParameters?.modelId) === 'google_ai'
+        ? (defaultParameters?.baseUrl ?? defaultBaseURLs.google_ai)
+        : defaultBaseURLs.google_ai
     );
     setModel(
-      extractModelProvider(defaultParameters?.modelId) === 'azure_open_ai'
-        ? (defaultParameters?.modelId ?? defaultModels.azure_open_ai)
-        : defaultModels.azure_open_ai
+      extractModelProvider(defaultParameters?.modelId) === 'google_ai'
+        ? (defaultParameters?.modelId ?? defaultModels.google_ai)
+        : defaultModels.google_ai
     );
 
-    setTopP(defaultParameters?.topP ?? 0.8);
+    setEnableThinking(defaultParameters?.enableThinking ?? false);
+    setThinkingLevel(defaultParameters?.thinkingLevel ?? '');
+
+    setAllowGoogleSearch(
+      defaultParameters?.allowGoogleSearch ??
+        defaultParameters?.enableSearch ??
+        false
+    );
+
+    setTopP(defaultParameters?.topP ?? 0.95);
     setEnableTopP(containsKey(defaultParameters, 'topP'));
 
-    setMaxTokens(defaultParameters?.maxTokens ?? 2000);
+    setTopK(defaultParameters?.topK ?? 40);
+    setEnableTopK(containsKey(defaultParameters, 'topK'));
+
+    setMaxTokens(defaultParameters?.maxTokens ?? 2048);
     setEnableMaxTokens(containsKey(defaultParameters, 'maxTokens'));
 
     setSeed(defaultParameters?.seed ?? 1234);
@@ -148,6 +172,8 @@ export default function AzureOpenAiSettings(props: {
 
     setStop(defaultParameters?.stop ?? []);
     setEnableStop(containsKey(defaultParameters, 'stop'));
+
+    setStopWord(undefined);
   }, [open, defaultParameters]);
 
   function handleStopWordSubmit(
@@ -163,7 +189,7 @@ export default function AzureOpenAiSettings(props: {
   }
 
   function handleStopWordDelete(word: string): void {
-    setStop(stop.filter((stopWord) => stopWord !== word));
+    setStop(stop.filter((item) => item !== word));
   }
 
   function handleCancel(): void {
@@ -181,8 +207,23 @@ export default function AzureOpenAiSettings(props: {
       parameters['modelId'] = model;
     }
 
+    if (enableThinking) {
+      parameters['enableThinking'] = true;
+      if (thinkingLevel) {
+        parameters['thinkingLevel'] = thinkingLevel;
+      }
+    }
+
+    if (allowGoogleSearch) {
+      parameters['allowGoogleSearch'] = true;
+    }
+
     if (enableTopP) {
       parameters['topP'] = topP;
+    }
+
+    if (enableTopK) {
+      parameters['topK'] = topK;
     }
 
     if (enableMaxTokens) {
@@ -207,10 +248,6 @@ export default function AzureOpenAiSettings(props: {
 
     if (enableStop) {
       parameters['stop'] = stop;
-    }
-
-    if (username) {
-      parameters['user'] = username;
     }
 
     onClose(parameters);
@@ -251,6 +288,7 @@ export default function AzureOpenAiSettings(props: {
           </DynamicFlexBox>
         </OptionCard>
         <Divider sx={{ mt: 'auto', mx: 2 }} />
+
         <OptionCard>
           <DynamicFlexBox>
             <Typography>model</Typography>
@@ -269,12 +307,71 @@ export default function AzureOpenAiSettings(props: {
               }}
               onChange={(event) =>
                 setModel(
-                  toModelInfo('azure_open_ai', event.target.value, 'text2chat')
+                  toModelInfo('google_ai', event.target.value, 'text2chat')
                 )
               }
             />
           </DynamicFlexBox>
         </OptionCard>
+        <Divider sx={{ mt: 'auto', mx: 2 }} />
+
+        <OptionCard>
+          <DynamicFlexBox>
+            <Typography>enableThinking</Typography>
+            <OptionTooltip title={t('Whether to generate thinking content.')}>
+              <IconButton size="small">
+                <HelpIcon />
+              </IconButton>
+            </OptionTooltip>
+            <Box sx={{ ml: 'auto' }}>
+              <Switch
+                checked={enableThinking}
+                onChange={() => setEnableThinking(!enableThinking)}
+              />
+            </Box>
+          </DynamicFlexBox>
+          {enableThinking && (
+            <DynamicFlexBox sx={{ mt: 1 }}>
+              <Typography variant="body2">thinkingLevel</Typography>
+              <Select
+                size="small"
+                displayEmpty
+                value={thinkingLevel}
+                onChange={(event) => setThinkingLevel(event.target.value)}
+                sx={{ ml: 'auto', minWidth: '8rem' }}
+              >
+                <MenuItem value="">default</MenuItem>
+                <MenuItem value="minimal">minimal</MenuItem>
+                <MenuItem value="low">low</MenuItem>
+                <MenuItem value="medium">medium</MenuItem>
+                <MenuItem value="high">high</MenuItem>
+              </Select>
+            </DynamicFlexBox>
+          )}
+        </OptionCard>
+        <Divider sx={{ mt: 'auto', mx: 2 }} />
+
+        <OptionCard>
+          <DynamicFlexBox>
+            <Typography>allowGoogleSearch</Typography>
+            <OptionTooltip
+              title={t(
+                'The model has built-in Internet search service. This parameter controls whether the model refers to and uses Internet search results when generating text.'
+              )}
+            >
+              <IconButton size="small">
+                <HelpIcon />
+              </IconButton>
+            </OptionTooltip>
+            <Box sx={{ ml: 'auto' }}>
+              <Switch
+                checked={allowGoogleSearch}
+                onChange={() => setAllowGoogleSearch(!allowGoogleSearch)}
+              />
+            </Box>
+          </DynamicFlexBox>
+        </OptionCard>
+        <Divider sx={{ mt: 'auto', mx: 2 }} />
 
         <OptionCard>
           <DynamicFlexBox>
@@ -292,7 +389,6 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[0],
                     min: 0,
                     max: 1,
                     step: 0.01,
@@ -321,6 +417,48 @@ export default function AzureOpenAiSettings(props: {
 
         <OptionCard>
           <DynamicFlexBox>
+            <Typography>topK</Typography>
+            <OptionTooltip
+              title={t(
+                'The size of the sampling candidate set when generating. For example, when the value is 50, only the 50 highest-scoring tokens in a single generation are included in the random sampling candidate set. The larger the value, the higher the randomness of the generation; the smaller the value, the higher the certainty of the generation.'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <DynamicFlexBox sx={{ ml: 'auto' }}>
+              <TinyInput
+                disabled={!enableTopK}
+                type="number"
+                slotProps={{
+                  htmlInput: {
+                    min: 1,
+                    max: 100,
+                    step: 1,
+                  },
+                }}
+                value={topK}
+                onChange={(event) => setTopK(+event.target.value)}
+              />
+              <Switch
+                checked={enableTopK}
+                onChange={() => setEnableTopK(!enableTopK)}
+              />
+            </DynamicFlexBox>
+          </DynamicFlexBox>
+          <Slider
+            disabled={!enableTopK}
+            value={topK}
+            step={1}
+            min={1}
+            max={100}
+            valueLabelDisplay="auto"
+            onChange={(_event, newValue) => setTopK(newValue as number)}
+          />
+        </OptionCard>
+        <Divider sx={{ mt: 'auto', mx: 2 }} />
+
+        <OptionCard>
+          <DynamicFlexBox>
             <Typography>maxTokens</Typography>
             <OptionTooltip
               title={t(
@@ -335,9 +473,9 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[2],
-                    min: 1000,
-                    step: 1000,
+                    min: 1,
+                    max: 65536,
+                    step: 100,
                   },
                 }}
                 value={maxTokens}
@@ -349,6 +487,15 @@ export default function AzureOpenAiSettings(props: {
               />
             </DynamicFlexBox>
           </DynamicFlexBox>
+          <Slider
+            disabled={!enableMaxTokens}
+            value={maxTokens}
+            step={100}
+            min={100}
+            max={16384}
+            valueLabelDisplay="auto"
+            onChange={(_event, newValue) => setMaxTokens(newValue as number)}
+          />
         </OptionCard>
         <Divider sx={{ mt: 'auto', mx: 2 }} />
 
@@ -368,7 +515,6 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[3],
                     min: 1,
                     step: 1,
                   },
@@ -401,7 +547,6 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[4],
                     min: -2,
                     max: 2,
                     step: 0.1,
@@ -412,9 +557,9 @@ export default function AzureOpenAiSettings(props: {
               />
               <Switch
                 checked={enablePresencePenalty}
-                onChange={() => {
-                  setEnablePresencePenalty(!enablePresencePenalty);
-                }}
+                onChange={() =>
+                  setEnablePresencePenalty(!enablePresencePenalty)
+                }
               />
             </DynamicFlexBox>
           </DynamicFlexBox>
@@ -425,9 +570,9 @@ export default function AzureOpenAiSettings(props: {
             min={-2}
             max={2}
             valueLabelDisplay="auto"
-            onChange={(_event, newValue) => {
-              setPresencePenalty(newValue as number);
-            }}
+            onChange={(_event, newValue) =>
+              setPresencePenalty(newValue as number)
+            }
           />
         </OptionCard>
         <Divider sx={{ mt: 'auto', mx: 2 }} />
@@ -448,7 +593,6 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[4],
                     min: -2,
                     max: 2,
                     step: 0.1,
@@ -459,9 +603,9 @@ export default function AzureOpenAiSettings(props: {
               />
               <Switch
                 checked={enableFrequencyPenalty}
-                onChange={() => {
-                  setEnableFrequencyPenalty(!enableFrequencyPenalty);
-                }}
+                onChange={() =>
+                  setEnableFrequencyPenalty(!enableFrequencyPenalty)
+                }
               />
             </DynamicFlexBox>
           </DynamicFlexBox>
@@ -472,9 +616,9 @@ export default function AzureOpenAiSettings(props: {
             min={-2}
             max={2}
             valueLabelDisplay="auto"
-            onChange={(_event, newValue) => {
-              setFrequencyPenalty(newValue as number);
-            }}
+            onChange={(_event, newValue) =>
+              setFrequencyPenalty(newValue as number)
+            }
           />
         </OptionCard>
         <Divider sx={{ mt: 'auto', mx: 2 }} />
@@ -495,7 +639,6 @@ export default function AzureOpenAiSettings(props: {
                 type="number"
                 slotProps={{
                   htmlInput: {
-                    ref: inputRefs.current[5],
                     min: 0,
                     max: 2,
                     step: 0.1,

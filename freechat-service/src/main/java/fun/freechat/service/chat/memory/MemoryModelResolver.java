@@ -1,6 +1,6 @@
 package fun.freechat.service.chat.memory;
 
-import static fun.freechat.service.ai.AiModelFactory.createAzureOpenAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createGoogleAiChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createQwenChatModel;
@@ -84,6 +84,8 @@ public class MemoryModelResolver {
             "user",
             "think",
             "enableSearch",
+            "allowGoogleSearch",
+            "thinkingLevel",
             "enableThinking");
     private static final Set<String> INTEGER_PARAMETERS = Set.of("topK", "maxTokens", "numPredict", "numCtx", "seed");
     private static final Set<String> DECIMAL_PARAMETERS =
@@ -254,7 +256,7 @@ public class MemoryModelResolver {
         require("text2chat".equalsIgnoreCase(model.getType()) || "text2text".equalsIgnoreCase(model.getType()));
         ModelProvider provider = ModelProvider.of(model.getProvider());
         require(provider == ModelProvider.OPEN_AI
-                || provider == ModelProvider.AZURE_OPEN_AI
+                || provider == ModelProvider.GOOGLE_AI
                 || provider == ModelProvider.DASH_SCOPE
                 || provider == ModelProvider.OLLAMA);
         Map<String, Object> parameters = parameters(task.getParams(), provider);
@@ -342,7 +344,9 @@ public class MemoryModelResolver {
         extraction.put("maxTokens", properties.getResponseReserveTokens());
         extraction.put("numPredict", properties.getResponseReserveTokens());
         extraction.put("enableSearch", false);
+        extraction.put("allowGoogleSearch", false);
         extraction.put("enableThinking", false);
+        extraction.remove("thinkingLevel");
         extraction.put("think", false);
         ChatModel chatModel;
         try (CloseableAiApiKey credential = credential(prepared.context(), prepared.ownerId(), prepared.task())) {
@@ -353,8 +357,8 @@ public class MemoryModelResolver {
             chatModel = switch (provider) {
                 case OPEN_AI ->
                     createOpenAiChatModel(token, model.getName(), extraction, properties.getExtractionTimeout());
-                case AZURE_OPEN_AI ->
-                    createAzureOpenAiChatModel(token, model.getName(), extraction, properties.getExtractionTimeout());
+                case GOOGLE_AI ->
+                    createGoogleAiChatModel(token, model.getName(), extraction, properties.getExtractionTimeout());
                 case DASH_SCOPE ->
                     createQwenChatModel(token, model.getName(), extraction, properties.getExtractionTimeout());
                 case OLLAMA -> createOllamaChatModel(model.getName(), extraction, properties.getExtractionTimeout());
@@ -470,16 +474,15 @@ public class MemoryModelResolver {
                 if (INTEGER_PARAMETERS.contains(key)) {
                     require(value instanceof Number);
                     BigDecimal number = new BigDecimal(value.toString());
-                    if (key.equals("seed") && provider == ModelProvider.AZURE_OPEN_AI) {
-                        number.longValueExact();
-                    } else {
-                        number.intValueExact();
-                    }
+                    number.intValueExact();
                 } else if (DECIMAL_PARAMETERS.contains(key)) {
                     require(value instanceof Number && Double.isFinite(((Number) value).doubleValue()));
                 } else if (key.equals("stop") || key.equals("stops")) {
                     require(value instanceof List<?> list && list.stream().allMatch(String.class::isInstance));
-                } else if (key.equals("think") || key.equals("enableSearch") || key.equals("enableThinking")) {
+                } else if (key.equals("think")
+                        || key.equals("enableSearch")
+                        || key.equals("allowGoogleSearch")
+                        || key.equals("enableThinking")) {
                     require(value instanceof Boolean || value instanceof Number || value instanceof String);
                 } else {
                     require(value instanceof String);
@@ -495,7 +498,7 @@ public class MemoryModelResolver {
                             || "https".equalsIgnoreCase(uri.getScheme())
                             || provider == ModelProvider.DASH_SCOPE && "wss".equalsIgnoreCase(uri.getScheme())));
         } else {
-            require(provider != ModelProvider.AZURE_OPEN_AI && provider != ModelProvider.OLLAMA);
+            require(provider != ModelProvider.OLLAMA);
         }
         return result;
     }

@@ -221,5 +221,4 @@
     <logger name="dev.langchain4j.http.client.sse.ServerSentEventListenerUtils" level="off" />
     <logger name="com.alibaba.dashscope.protocol.okhttp.OkHttpHttpClient" level="off" />
     <logger name="com.alibaba.dashscope.protocol.okhttp.OkHttpWebSocketClient" level="off" />
-    <logger name="com.azure.core.implementation.serializer.DefaultJsonSerializer" level="off" />
 </configuration>

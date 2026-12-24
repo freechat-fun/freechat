@@ -9,9 +9,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.read.ListAppender;
 import com.alibaba.dashscope.protocol.ApiServiceOption;
-import com.azure.ai.openai.implementation.OpenAIClientImpl;
-import com.azure.core.http.policy.HttpLogDetailLevel;
-import com.azure.core.http.policy.HttpLoggingPolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.langchain4j.community.model.dashscope.QwenChatModel;
@@ -19,9 +16,9 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.UserMessage;
-import dev.langchain4j.model.azure.AzureOpenAiChatModel;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
+import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import fun.freechat.model.CharacterBackend;
@@ -231,7 +228,7 @@ class MemoryModelResolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"open_ai", "azure_open_ai", "dash_scope", "ollama"})
+    @ValueSource(strings = {"open_ai", "google_ai", "dash_scope", "ollama"})
     void resolvesStandaloneProviderWithBoundsAndPreservedSampling(String provider) throws Exception {
         task.setModelId("[" + provider + "]chat-model|text2chat");
         task.setParams(JSON.writeValueAsString(Map.of(
@@ -274,26 +271,16 @@ class MemoryModelResolverTest {
                 assertEquals(321, openai.defaultRequestParameters().maxCompletionTokens());
                 assertJdkClient(model, Duration.ofSeconds(37));
             }
-            case "azure_open_ai" -> {
-                assertInstanceOf(AzureOpenAiChatModel.class, model);
+            case "google_ai" -> {
+                GoogleAiGeminiChatModel gemini = assertInstanceOf(GoogleAiGeminiChatModel.class, model);
                 assertEquals(321, parameters.maxOutputTokens());
-                OpenAIClientImpl client = (OpenAIClientImpl) field(field(model, "client"), "serviceClient");
-                assertEquals(endpoint, client.getEndpoint());
-                var pipeline = client.getHttpPipeline();
-                var netty = (reactor.netty.http.client.HttpClient) field(pipeline.getHttpClient(), "nettyClient");
-                // Azure uses channel handlers for response/read deadlines; the directly inspectable
-                // connect timeout demonstrates propagation of the factory's Duration.
-                assertEquals(
-                        Integer.valueOf(37000),
-                        netty.configuration().options().get(io.netty.channel.ChannelOption.CONNECT_TIMEOUT_MILLIS));
-                boolean loggingPolicyFound = false;
-                for (int i = 0; i < pipeline.getPolicyCount(); i++) {
-                    if (pipeline.getPolicy(i) instanceof HttpLoggingPolicy policy) {
-                        loggingPolicyFound = true;
-                        assertEquals(HttpLogDetailLevel.NONE, field(policy, "httpLogDetailLevel"));
-                    }
-                }
-                assertTrue(loggingPolicyFound);
+                assertEquals(Boolean.FALSE, field(gemini, "allowGoogleSearch"));
+                assertNull(field(gemini, "thinkingConfig"));
+                Object geminiService = field(gemini, "geminiService");
+                assertTrue(((String) field(geminiService, "baseUrl")).startsWith(endpoint));
+                Object http = field(geminiService, "httpClient");
+                assertEquals("JdkHttpClient", http.getClass().getSimpleName());
+                assertEquals(Duration.ofSeconds(37), field(http, "readTimeout"));
             }
             case "dash_scope" -> {
                 QwenChatModel qwen = assertInstanceOf(QwenChatModel.class, model);
@@ -330,11 +317,10 @@ class MemoryModelResolverTest {
         assertEquals(
                 Duration.ofSeconds(60),
                 field(AiModelFactory.createQwenChatModel("test-token", "chat-model", params), "timeout"));
-        assertEquals(
-                999,
-                AiModelFactory.createAzureOpenAiChatModel("test-token", "deployment", params)
-                        .defaultRequestParameters()
-                        .maxOutputTokens());
+        GoogleAiGeminiChatModel gemini =
+                AiModelFactory.createGoogleAiChatModel("test-token", "gemini-2.5-flash", params);
+        assertEquals(999, gemini.defaultRequestParameters().maxOutputTokens());
+        assertEquals(Duration.ofSeconds(60), field(field(field(gemini, "geminiService"), "httpClient"), "readTimeout"));
     }
 
     @ParameterizedTest
