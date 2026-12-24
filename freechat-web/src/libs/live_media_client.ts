@@ -142,6 +142,7 @@ export class LiveMediaClient {
   private pc: RTCPeerConnection | null = null;
   private dataChannel: RTCDataChannel | null = null;
   private remoteAudioEl: HTMLAudioElement | null = null;
+  private disconnectGraceTimer: number | null = null;
 
   // Google Gemini WebSocket + Audio state
   private geminiWs: WebSocket | null = null;
@@ -372,11 +373,33 @@ export class LiveMediaClient {
     pc.onconnectionstatechange = () => {
       if (this.disposed) return;
       if (pc.connectionState === 'connected') {
+        if (this.disconnectGraceTimer !== null) {
+          window.clearTimeout(this.disconnectGraceTimer);
+          this.disconnectGraceTimer = null;
+        }
         this.setPhase('connected');
-      } else if (
-        pc.connectionState === 'failed' ||
-        pc.connectionState === 'disconnected'
-      ) {
+      } else if (pc.connectionState === 'disconnected') {
+        // WebRTC 'disconnected' is transient during ICE candidate switches / brief NAT blips;
+        // show reconnecting state and only surface an error if it does not recover within 8s.
+        this.setPhase('reconnecting');
+        if (this.disconnectGraceTimer === null) {
+          this.disconnectGraceTimer = window.setTimeout(() => {
+            this.disconnectGraceTimer = null;
+            if (
+              !this.disposed &&
+              this.pc &&
+              (this.pc.connectionState === 'disconnected' ||
+                this.pc.connectionState === 'failed')
+            ) {
+              this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
+            }
+          }, 8000);
+        }
+      } else if (pc.connectionState === 'failed') {
+        if (this.disconnectGraceTimer !== null) {
+          window.clearTimeout(this.disconnectGraceTimer);
+          this.disconnectGraceTimer = null;
+        }
         this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
       }
     };
@@ -1104,6 +1127,10 @@ export class LiveMediaClient {
   }
 
   private teardownPeerConnection(): void {
+    if (this.disconnectGraceTimer !== null) {
+      window.clearTimeout(this.disconnectGraceTimer);
+      this.disconnectGraceTimer = null;
+    }
     try {
       this.dataChannel?.close();
     } catch {

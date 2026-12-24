@@ -33,7 +33,33 @@ public class LiveCapabilityCatalog {
             String defaultVoice,
             String defaultSpeechEagerness) {}
 
-    private static final List<VoiceOption> OPENAI_LIVE_VOICES = List.of(
+    private static final List<VoiceOption> OPENAI_REALTIME_VOICES = List.of(
+            new VoiceOption(
+                    "marin",
+                    "Marin",
+                    List.of("en", "zh-CN", "zh-TW", "ja", "es"),
+                    "Female · Clear natural voice (recommended)"),
+            new VoiceOption(
+                    "cedar",
+                    "Cedar",
+                    List.of("en", "zh-CN", "zh-TW", "ja", "es"),
+                    "Male · Clear natural voice (recommended)"),
+            new VoiceOption("coral", "Coral", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright friendly voice"),
+            new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Soft warm voice"),
+            new VoiceOption("sage", "Sage", List.of("en", "zh-CN", "zh-TW"), "Female · Gentle composed voice"),
+            new VoiceOption(
+                    "alloy", "Alloy", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Neutral · Balanced clear voice"),
+            new VoiceOption("ash", "Ash", List.of("en", "zh-CN", "zh-TW"), "Male · Clear calm voice"),
+            new VoiceOption("ballad", "Ballad", List.of("en", "zh-CN", "zh-TW"), "Male · Warm expressive voice"),
+            new VoiceOption("echo", "Echo", List.of("en", "zh-CN"), "Male · Deep steady voice"),
+            new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Male · Dynamic natural voice"));
+
+    private static final List<VoiceOption> OPENAI_GPT_LIVE_VOICES = List.of(
+            new VoiceOption(
+                    "willow",
+                    "Willow",
+                    List.of("en", "zh-CN", "zh-TW", "ja", "es"),
+                    "Female · Warm natural voice (Irish accent)"),
             new VoiceOption(
                     "marin",
                     "Marin",
@@ -78,23 +104,9 @@ public class LiveCapabilityCatalog {
                     true,
                     true,
                     true,
-                    OPENAI_LIVE_VOICES,
+                    OPENAI_GPT_LIVE_VOICES,
                     SPEECH_EAGERNESS,
                     "coral",
-                    LiveParams.DEFAULT_SPEECH_EAGERNESS),
-            new LiveModelCapability(
-                    "[open_ai]gpt-realtime|live",
-                    "open_ai",
-                    "gpt-realtime",
-                    ModelType.LIVE.text(),
-                    "https://api.openai.com/v1",
-                    true,
-                    true,
-                    true,
-                    true,
-                    OPENAI_LIVE_VOICES,
-                    SPEECH_EAGERNESS,
-                    "alloy",
                     LiveParams.DEFAULT_SPEECH_EAGERNESS),
             new LiveModelCapability(
                     "[open_ai]gpt-realtime-2.1|live",
@@ -106,7 +118,7 @@ public class LiveCapabilityCatalog {
                     true,
                     true,
                     true,
-                    OPENAI_LIVE_VOICES,
+                    OPENAI_REALTIME_VOICES,
                     SPEECH_EAGERNESS,
                     "coral",
                     LiveParams.DEFAULT_SPEECH_EAGERNESS),
@@ -114,20 +126,6 @@ public class LiveCapabilityCatalog {
                     "[google_ai]gemini-4-live|live",
                     "google_ai",
                     "gemini-4-live",
-                    ModelType.LIVE.text(),
-                    "https://generativelanguage.googleapis.com/v1beta",
-                    true,
-                    true,
-                    true,
-                    true,
-                    GOOGLE_AI_LIVE_VOICES,
-                    SPEECH_EAGERNESS,
-                    "Aoede",
-                    LiveParams.DEFAULT_SPEECH_EAGERNESS),
-            new LiveModelCapability(
-                    "[google_ai]gemini-2.5-flash-native-audio-latest|live",
-                    "google_ai",
-                    "gemini-2.5-flash-native-audio-latest",
                     ModelType.LIVE.text(),
                     "https://generativelanguage.googleapis.com/v1beta",
                     true,

@@ -115,7 +115,12 @@ export default function LiveCallOverlay({
       chatId,
       providerHint: liveSession?.liveProvider,
       callbacks: {
-        onPhaseChange: setPhase,
+        onPhaseChange: (nextPhase) => {
+          setPhase(nextPhase);
+          if (nextPhase === 'connected') {
+            setError(null);
+          }
+        },
         onAdmission: setAdmission,
         onLocalStream: setLocalStream,
         onAssistantSpeaking: setAssistantSpeaking,
@@ -304,9 +309,11 @@ export default function LiveCallOverlay({
                   ? formatElapsed(elapsedSeconds)
                   : phase === 'connecting'
                     ? t('Connecting...')
-                    : phase === 'error'
-                      ? t('Error')
-                      : t('Ended')
+                    : phase === 'reconnecting'
+                      ? t('Reconnecting...')
+                      : phase === 'error'
+                        ? t('Error')
+                        : t('Ended')
               }
             />
           </Stack>
