@@ -28,6 +28,8 @@ public class ChatUpdateDTO extends ChatCreateDTO {
                 .withUserProfile(getUserProfile())
                 .withApiKeyName(getApiKeyName())
                 .withApiKeyValue(getApiKeyValue())
+                .withLiveApiKeyName(getLiveApiKeyName())
+                .withLiveApiKeyValue(getLiveApiKeyValue())
                 .withGmtRead(getGmtRead());
     }
 }

@@ -48,6 +48,20 @@ public class CharacterBackend implements Serializable {
 
     private String ttsSpeakerType;
 
+    private Byte enableLive;
+
+    private String liveModelId;
+
+    private String liveApiKeyName;
+
+    private String liveApiKeyValue;
+
+    private String liveParams;
+
+    private Long liveInitQuota;
+
+    private String liveQuotaType;
+
     private Long tgBotId;
 
     private String tgBotToken;
@@ -426,6 +440,97 @@ public class CharacterBackend implements Serializable {
         this.imageParams = imageParams;
     }
 
+    public Byte getEnableLive() {
+        return enableLive;
+    }
+
+    public CharacterBackend withEnableLive(Byte enableLive) {
+        this.setEnableLive(enableLive);
+        return this;
+    }
+
+    public void setEnableLive(Byte enableLive) {
+        this.enableLive = enableLive;
+    }
+
+    public String getLiveModelId() {
+        return liveModelId;
+    }
+
+    public CharacterBackend withLiveModelId(String liveModelId) {
+        this.setLiveModelId(liveModelId);
+        return this;
+    }
+
+    public void setLiveModelId(String liveModelId) {
+        this.liveModelId = liveModelId;
+    }
+
+    public String getLiveApiKeyName() {
+        return liveApiKeyName;
+    }
+
+    public CharacterBackend withLiveApiKeyName(String liveApiKeyName) {
+        this.setLiveApiKeyName(liveApiKeyName);
+        return this;
+    }
+
+    public void setLiveApiKeyName(String liveApiKeyName) {
+        this.liveApiKeyName = liveApiKeyName;
+    }
+
+    public String getLiveApiKeyValue() {
+        return liveApiKeyValue;
+    }
+
+    public CharacterBackend withLiveApiKeyValue(String liveApiKeyValue) {
+        this.setLiveApiKeyValue(liveApiKeyValue);
+        return this;
+    }
+
+    public void setLiveApiKeyValue(String liveApiKeyValue) {
+        this.liveApiKeyValue = liveApiKeyValue;
+    }
+
+    public String getLiveParams() {
+        return liveParams;
+    }
+
+    public CharacterBackend withLiveParams(String liveParams) {
+        this.setLiveParams(liveParams);
+        return this;
+    }
+
+    public void setLiveParams(String liveParams) {
+        this.liveParams = liveParams;
+    }
+
+    public Long getLiveInitQuota() {
+        return liveInitQuota;
+    }
+
+    public CharacterBackend withLiveInitQuota(Long liveInitQuota) {
+        this.setLiveInitQuota(liveInitQuota);
+        return this;
+    }
+
+    public void setLiveInitQuota(Long liveInitQuota) {
+        this.liveInitQuota = liveInitQuota;
+    }
+
+    public String getLiveQuotaType() {
+        return liveQuotaType;
+    }
+
+    public CharacterBackend withLiveQuotaType(String liveQuotaType) {
+        this.setLiveQuotaType(liveQuotaType);
+        return this;
+    }
+
+    public void setLiveQuotaType(String liveQuotaType) {
+        this.liveQuotaType = liveQuotaType;
+    }
+
     @Override
     public boolean equals(Object that) {
         if (this == that) {
@@ -465,7 +570,14 @@ public class CharacterBackend implements Serializable {
             && (this.getModerationApiKeyValue() == null ? other.getModerationApiKeyValue() == null : this.getModerationApiKeyValue().equals(other.getModerationApiKeyValue()))
             && (this.getModerationParams() == null ? other.getModerationParams() == null : this.getModerationParams().equals(other.getModerationParams()))
             && (this.getImageApiKeyValue() == null ? other.getImageApiKeyValue() == null : this.getImageApiKeyValue().equals(other.getImageApiKeyValue()))
-            && (this.getImageParams() == null ? other.getImageParams() == null : this.getImageParams().equals(other.getImageParams()));
+            && (this.getImageParams() == null ? other.getImageParams() == null : this.getImageParams().equals(other.getImageParams()))
+            && (this.getEnableLive() == null ? other.getEnableLive() == null : this.getEnableLive().equals(other.getEnableLive()))
+            && (this.getLiveModelId() == null ? other.getLiveModelId() == null : this.getLiveModelId().equals(other.getLiveModelId()))
+            && (this.getLiveApiKeyName() == null ? other.getLiveApiKeyName() == null : this.getLiveApiKeyName().equals(other.getLiveApiKeyName()))
+            && (this.getLiveApiKeyValue() == null ? other.getLiveApiKeyValue() == null : this.getLiveApiKeyValue().equals(other.getLiveApiKeyValue()))
+            && (this.getLiveParams() == null ? other.getLiveParams() == null : this.getLiveParams().equals(other.getLiveParams()))
+            && (this.getLiveInitQuota() == null ? other.getLiveInitQuota() == null : this.getLiveInitQuota().equals(other.getLiveInitQuota()))
+            && (this.getLiveQuotaType() == null ? other.getLiveQuotaType() == null : this.getLiveQuotaType().equals(other.getLiveQuotaType()));
     }
 
     @Override
@@ -500,6 +612,13 @@ public class CharacterBackend implements Serializable {
         result = prime * result + ((getModerationParams() == null) ? 0 : getModerationParams().hashCode());
         result = prime * result + ((getImageApiKeyValue() == null) ? 0 : getImageApiKeyValue().hashCode());
         result = prime * result + ((getImageParams() == null) ? 0 : getImageParams().hashCode());
+        result = prime * result + ((getEnableLive() == null) ? 0 : getEnableLive().hashCode());
+        result = prime * result + ((getLiveModelId() == null) ? 0 : getLiveModelId().hashCode());
+        result = prime * result + ((getLiveApiKeyName() == null) ? 0 : getLiveApiKeyName().hashCode());
+        result = prime * result + ((getLiveApiKeyValue() == null) ? 0 : getLiveApiKeyValue().hashCode());
+        result = prime * result + ((getLiveParams() == null) ? 0 : getLiveParams().hashCode());
+        result = prime * result + ((getLiveInitQuota() == null) ? 0 : getLiveInitQuota().hashCode());
+        result = prime * result + ((getLiveQuotaType() == null) ? 0 : getLiveQuotaType().hashCode());
         return result;
     }
 
@@ -537,6 +656,12 @@ public class CharacterBackend implements Serializable {
         sb.append(", moderationParams=").append(moderationParams);
         sb.append(", imageApiKeyValue=").append(imageApiKeyValue);
         sb.append(", imageParams=").append(imageParams);
+        sb.append(", enableLive=").append(enableLive);
+        sb.append(", liveModelId=").append(liveModelId);
+        sb.append(", liveApiKeyName=").append(liveApiKeyName);
+        sb.append(", liveParams=").append(liveParams);
+        sb.append(", liveInitQuota=").append(liveInitQuota);
+        sb.append(", liveQuotaType=").append(liveQuotaType);
         sb.append(", serialVersionUID=").append(serialVersionUID);
         sb.append("]");
         return sb.toString();

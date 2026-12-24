@@ -1,0 +1,197 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { CheckRounded } from '@mui/icons-material';
+import { ConfirmModal, DynamicFlexBox, OptionTooltip } from '..';
+import { HelpIcon } from '../icon';
+import { LiveModelCapability, LiveParamsConfig } from '../../libs/live_chat';
+
+type LiveModelSettingsProps = {
+  open: boolean;
+  capability?: LiveModelCapability;
+  defaultParams: LiveParamsConfig;
+  onClose: () => void;
+  onConfirm: (params: LiveParamsConfig) => void;
+};
+
+export default function LiveModelSettings({
+  open,
+  capability,
+  defaultParams,
+  onClose,
+  onConfirm,
+}: LiveModelSettingsProps) {
+  const { t } = useTranslation(['character', 'button']);
+
+  const [voice, setVoice] = useState(
+    defaultParams.voice ?? capability?.defaultVoice ?? 'coral'
+  );
+  const [speechEagerness, setSpeechEagerness] = useState<
+    'low' | 'medium' | 'high'
+  >(defaultParams.speechEagerness ?? 'medium');
+  const [enableVideoInput, setEnableVideoInput] = useState(
+    Boolean(defaultParams.enableVideoInput)
+  );
+  const [enableScreenShare, setEnableScreenShare] = useState(
+    Boolean(defaultParams.enableScreenShare)
+  );
+  const [videoRequiresByok, setVideoRequiresByok] = useState(
+    defaultParams.videoRequiresByok ?? true
+  );
+  const [baseUrl, setBaseUrl] = useState(defaultParams.baseUrl ?? '');
+
+  useEffect(() => {
+    if (open) {
+      setVoice(defaultParams.voice ?? capability?.defaultVoice ?? 'coral');
+      setSpeechEagerness(defaultParams.speechEagerness ?? 'medium');
+      setEnableVideoInput(Boolean(defaultParams.enableVideoInput));
+      setEnableScreenShare(Boolean(defaultParams.enableScreenShare));
+      setVideoRequiresByok(defaultParams.videoRequiresByok ?? true);
+      setBaseUrl(defaultParams.baseUrl ?? '');
+    }
+  }, [open, defaultParams, capability]);
+
+  const voices = capability?.voices ?? [];
+  const eagernessOptions = capability?.speechEagernessOptions ?? [
+    'low',
+    'medium',
+    'high',
+  ];
+
+  return (
+    <ConfirmModal
+      open={open}
+      onClose={(reason) => reason !== 'backdropClick' && onClose()}
+      dialog={{
+        title: t('Realtime Voice & Video Settings'),
+      }}
+      button={{
+        text: t('button:Confirm'),
+        startIcon: <CheckRounded />,
+      }}
+      onConfirm={() => {
+        onConfirm({
+          baseUrl: baseUrl.trim() || undefined,
+          voice: voice || undefined,
+          speechEagerness,
+          enableVideoInput:
+            Boolean(capability?.supportsVideoInput) && enableVideoInput,
+          enableScreenShare:
+            Boolean(capability?.supportsScreenShare) && enableScreenShare,
+          videoRequiresByok,
+          idleTimeoutSeconds: defaultParams.idleTimeoutSeconds ?? 120,
+        });
+      }}
+    >
+      <Stack spacing={2} sx={{ minWidth: '22rem', mt: 1 }}>
+        <FormControl size="small" fullWidth>
+          <InputLabel id="live-voice-select-label">{t('Voice')}</InputLabel>
+          <Select
+            labelId="live-voice-select-label"
+            label={t('Voice')}
+            value={voice}
+            onChange={(event) => setVoice(event.target.value)}
+          >
+            {voices.map((v) => (
+              <MenuItem key={v.id} value={v.id}>
+                {v.name} ({v.languages.join(', ')})
+              </MenuItem>
+            ))}
+            {voices.length === 0 && (
+              <MenuItem value={voice}>{voice}</MenuItem>
+            )}
+          </Select>
+        </FormControl>
+
+        <FormControl size="small" fullWidth>
+          <InputLabel id="live-eagerness-select-label">
+            {t('Speech Eagerness')}
+          </InputLabel>
+          <Select
+            labelId="live-eagerness-select-label"
+            label={t('Speech Eagerness')}
+            value={speechEagerness}
+            onChange={(event) =>
+              setSpeechEagerness(
+                event.target.value as 'low' | 'medium' | 'high'
+              )
+            }
+          >
+            {eagernessOptions.map((opt) => (
+              <MenuItem key={opt} value={opt}>
+                {opt}
+              </MenuItem>
+            ))}
+          </Select>
+          <FormHelperText>
+            {t('Takes effect when starting a new Live call.')}
+          </FormHelperText>
+        </FormControl>
+
+        <DynamicFlexBox>
+          <Typography variant="body2">{t('Enable Video Input')}</Typography>
+          <Switch
+            disabled={!capability?.supportsVideoInput}
+            checked={
+              Boolean(capability?.supportsVideoInput) && enableVideoInput
+            }
+            sx={{ ml: 'auto' }}
+            onChange={() => setEnableVideoInput(!enableVideoInput)}
+          />
+        </DynamicFlexBox>
+
+        <DynamicFlexBox>
+          <Typography variant="body2">{t('Enable Screen Share')}</Typography>
+          <Switch
+            disabled={!capability?.supportsScreenShare}
+            checked={
+              Boolean(capability?.supportsScreenShare) && enableScreenShare
+            }
+            sx={{ ml: 'auto' }}
+            onChange={() => setEnableScreenShare(!enableScreenShare)}
+          />
+        </DynamicFlexBox>
+
+        <DynamicFlexBox>
+          <Typography variant="body2">
+            {t('Free trial audio-only (video requires BYOK)')}
+          </Typography>
+          <OptionTooltip
+            title={t(
+              'When enabled, users on creator trial quota can only use audio; video and screen sharing require their own Live API Key.'
+            )}
+          >
+            <HelpIcon />
+          </OptionTooltip>
+          <Switch
+            checked={videoRequiresByok}
+            sx={{ ml: 'auto' }}
+            onChange={() => setVideoRequiresByok(!videoRequiresByok)}
+          />
+        </DynamicFlexBox>
+
+        <TextField
+          size="small"
+          label={t('Custom Base URL (HTTPS)')}
+          placeholder={capability?.defaultBaseUrl ?? 'https://api.openai.com/v1'}
+          value={baseUrl}
+          onChange={(event) => setBaseUrl(event.target.value)}
+          helperText={t(
+            'Optional. Must be an HTTPS endpoint on the platform allowlist.'
+          )}
+          fullWidth
+        />
+      </Stack>
+    </ConfirmModal>
+  );
+}

@@ -67,6 +67,14 @@ import {
   OllamaSettings,
   OpenAiSettings,
 } from '../prompt';
+import LiveModelSettings from './LiveModelSettings';
+import {
+  LiveBackendFields,
+  LiveModelCapability,
+  LiveParamsConfig,
+  fetchLiveCapabilities,
+  parseLiveParams,
+} from '../../libs/live_chat';
 
 type CharacterBackendSettingsProps = StackProps & {
   backend?: CharacterBackendDetailsDTO;
@@ -154,6 +162,31 @@ const CharacterBackendSettings = forwardRef<
   const [modelSetting, setModelSetting] = useState(false);
   const [openApiKeySetting, setOpenApiKeySetting] = useState(false);
 
+  const liveBackend = backend as (CharacterBackendDetailsDTO & LiveBackendFields) | undefined;
+  const [enableLive, setEnableLive] = useState(Boolean(liveBackend?.enableLive));
+  const [liveCapabilities, setLiveCapabilities] = useState<LiveModelCapability[]>([]);
+  const [liveModelId, setLiveModelId] = useState(liveBackend?.liveModelId ?? '');
+  const [liveApiKeyName, setLiveApiKeyName] = useState(liveBackend?.liveApiKeyName ?? '');
+  const [liveApiKeyValue, setLiveApiKeyValue] = useState(liveBackend?.liveApiKeyValue ?? '');
+  const [liveApiKeyNames, setLiveApiKeyNames] = useState<string[]>([]);
+  const [liveParams, setLiveParams] = useState<LiveParamsConfig>(() =>
+    parseLiveParams(liveBackend?.liveParams)
+  );
+  const [enableLiveQuota, setEnableLiveQuota] = useState(
+    liveBackend?.liveQuotaType !== 'none'
+  );
+  const [liveInitQuotaMinutes, setLiveInitQuotaMinutes] = useState(
+    Math.round((liveBackend?.liveInitQuota ?? 300) / 60)
+  );
+  const [openLiveApiKeySetting, setOpenLiveApiKeySetting] = useState(false);
+  const [openLiveModelSetting, setOpenLiveModelSetting] = useState(false);
+
+  const selectedLiveCapability = liveCapabilities.find(
+    (cap) => cap.modelId === liveModelId
+  );
+  const liveProvider =
+    selectedLiveCapability?.provider ?? extractModelProvider(liveModelId) ?? 'open_ai';
+
   const QUOTA_TYPES = [
     {
       label: 'Messages',
@@ -179,6 +212,33 @@ const CharacterBackendSettings = forwardRef<
   }, [ttsServiceApi, handleError]);
 
   useEffect(() => {
+    fetchLiveCapabilities(serverUrl ?? '')
+      .then((caps) => {
+        setLiveCapabilities(caps);
+        if (!liveModelId && caps.length > 0) {
+          setLiveModelId(caps[0].modelId);
+        }
+      })
+      .catch(() => setLiveCapabilities([]));
+  }, [serverUrl]);
+
+  useEffect(() => {
+    if (!liveProvider) {
+      return;
+    }
+    aiServiceApi
+      ?.listAiApiKeys(liveProvider)
+      .then((resp) =>
+        setLiveApiKeyNames(
+          resp
+            .filter((key) => !!key.name && key.enabled)
+            .map((key) => key.name as string)
+        )
+      )
+      .catch(() => setLiveApiKeyNames([]));
+  }, [aiServiceApi, liveProvider]);
+
+  useEffect(() => {
     setInitQuota(backend?.initQuota ?? 0);
     setQuotaType(
       backend?.quotaType === 'tokens' ? backend?.quotaType : 'messages'
@@ -194,6 +254,16 @@ const CharacterBackendSettings = forwardRef<
     setTgBotToken(backend?.tgBotToken ?? '');
     setEnableTelegramBot(!!backend?.tgBotToken);
     setImageModelId(backend?.imageModelId ?? '');
+    const liveFields = backend as (CharacterBackendDetailsDTO & LiveBackendFields) | undefined;
+    setEnableLive(Boolean(liveFields?.enableLive));
+    setLiveModelId(liveFields?.liveModelId ?? '');
+    setLiveApiKeyName(liveFields?.liveApiKeyName ?? '');
+    setLiveApiKeyValue(liveFields?.liveApiKeyValue ?? '');
+    setLiveParams(parseLiveParams(liveFields?.liveParams));
+    setEnableLiveQuota(liveFields?.liveQuotaType !== 'none');
+    setLiveInitQuotaMinutes(
+      Math.round((liveFields?.liveInitQuota ?? 300) / 60)
+    );
     if (backend?.chatPromptTaskId) {
       promptTaskApi
         ?.getPromptTask(backend?.chatPromptTaskId)
@@ -338,6 +408,17 @@ const CharacterBackendSettings = forwardRef<
       editBackend.quotaType = quotaType;
       editBackend.initQuota = initQuota * (quotaType === 'tokens' ? 1000 : 1);
     }
+
+    const editBackendWithLive = editBackend as CharacterBackendDetailsDTO & LiveBackendFields;
+    editBackendWithLive.enableLive = enableLive;
+    editBackendWithLive.liveModelId = enableLive ? liveModelId || undefined : undefined;
+    editBackendWithLive.liveApiKeyName = liveApiKeyName || undefined;
+    editBackendWithLive.liveApiKeyValue = liveApiKeyValue || undefined;
+    editBackendWithLive.liveParams = JSON.stringify(liveParams);
+    editBackendWithLive.liveQuotaType = enableLiveQuota ? 'seconds' : 'none';
+    editBackendWithLive.liveInitQuota = enableLiveQuota
+      ? Math.max(0, liveInitQuotaMinutes) * 60
+      : 0;
 
     const { modelId, imageModelId, ...modelParameters } = parameters;
 
@@ -616,6 +697,130 @@ const CharacterBackendSettings = forwardRef<
               </Button>
             </DynamicFlexBox>
           </GridBox>
+        </OptionCard>
+
+        <OptionCard>
+          <DynamicFlexBox>
+            <Typography variant="body2">
+              {t('Realtime Voice & Video (Live)')}
+            </Typography>
+            <OptionTooltip
+              title={t(
+                'Enable full-duplex realtime voice and optional video calls. Distinct from turn-based TTS.'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <Switch
+              checked={enableLive}
+              sx={{ ml: 'auto' }}
+              onChange={() => setEnableLive(!enableLive)}
+            />
+          </DynamicFlexBox>
+
+          <GridBox sx={{ mt: 2 }}>
+            <Typography variant="body2">{t('Live Model')}</Typography>
+            <FormControl sx={{ flex: 1 }} size="small" disabled={!enableLive}>
+              <Select
+                value={liveModelId}
+                displayEmpty
+                onChange={(event: SelectChangeEvent) =>
+                  setLiveModelId(event.target.value)
+                }
+              >
+                {liveCapabilities.map((cap) => (
+                  <MenuItem key={cap.modelId} value={cap.modelId}>
+                    {cap.name} ({cap.provider})
+                  </MenuItem>
+                ))}
+                {liveCapabilities.length === 0 && (
+                  <MenuItem value="[open_ai]gpt-live-1.2|live">
+                    gpt-live-1.2 (open_ai)
+                  </MenuItem>
+                )}
+              </Select>
+              {liveProvider === provider && (
+                <FormHelperText>
+                  {t(
+                    'Same provider as chat model: leave Live API Key blank to inherit main key.'
+                  )}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            <Typography variant="body2"> </Typography>
+            <DynamicFlexBox sx={{ mt: 1, justifyContent: 'space-between' }}>
+              <Button
+                size="small"
+                variant="outlined"
+                color={
+                  liveApiKeyName || liveApiKeyValue || liveProvider === provider
+                    ? 'inherit'
+                    : 'error'
+                }
+                disabled={!enableLive}
+                startIcon={<KeyRounded />}
+                onClick={() => setOpenLiveApiKeySetting(true)}
+              >
+                {t('API Key')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={!enableLive || !liveModelId}
+                startIcon={<TuneRounded />}
+                onClick={() => setOpenLiveModelSetting(true)}
+              >
+                {t('button:Tune')}
+              </Button>
+            </DynamicFlexBox>
+          </GridBox>
+
+          <DynamicFlexBox sx={{ mt: 2 }}>
+            <Typography variant="body2">{t('Live Trial Quota (min)')}</Typography>
+            <OptionTooltip
+              title={t(
+                'Limit free trial Live call minutes per chat before chatters must supply their own Live API Key.'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <Switch
+              disabled={!enableLive}
+              checked={enableLiveQuota}
+              sx={{ ml: 'auto' }}
+              onChange={() => setEnableLiveQuota(!enableLiveQuota)}
+            />
+          </DynamicFlexBox>
+          <DynamicFlexBox sx={{ mt: 1 }}>
+            <Slider
+              disabled={!enableLive || !enableLiveQuota}
+              value={liveInitQuotaMinutes}
+              min={0}
+              max={60}
+              step={1}
+              valueLabelDisplay="auto"
+              onChange={(_event, newValue) =>
+                setLiveInitQuotaMinutes(newValue as number)
+              }
+              sx={{ flex: 1, mr: 2 }}
+            />
+            <TinyInput
+              disabled={!enableLive || !enableLiveQuota}
+              type="number"
+              slotProps={{
+                htmlInput: {
+                  min: 0,
+                  max: 180,
+                  step: 1,
+                },
+              }}
+              value={liveInitQuotaMinutes}
+              onChange={(event) =>
+                setLiveInitQuotaMinutes(Math.max(0, +event.target.value))
+              }
+            />
+          </DynamicFlexBox>
         </OptionCard>
 
         <OptionCard>
@@ -913,6 +1118,28 @@ const CharacterBackendSettings = forwardRef<
         open={modelSetting && provider === 'ollama'}
         onClose={handleModelSettings}
         defaultParameters={parameters}
+      />
+      <AiApiKeySettings
+        defaultKeyName={liveApiKeyName}
+        defaultKeyValue={liveApiKeyValue}
+        keyNames={liveApiKeyNames}
+        open={openLiveApiKeySetting}
+        onClose={() => setOpenLiveApiKeySetting(false)}
+        onConfirm={(keyName, keyValue) => {
+          setLiveApiKeyName(keyName ?? '');
+          setLiveApiKeyValue(keyValue ?? '');
+          setOpenLiveApiKeySetting(false);
+        }}
+      />
+      <LiveModelSettings
+        open={openLiveModelSetting}
+        capability={selectedLiveCapability}
+        defaultParams={liveParams}
+        onClose={() => setOpenLiveModelSetting(false)}
+        onConfirm={(params) => {
+          setLiveParams(params);
+          setOpenLiveModelSetting(false);
+        }}
       />
     </Fragment>
   );

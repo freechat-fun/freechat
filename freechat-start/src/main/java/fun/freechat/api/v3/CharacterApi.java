@@ -15,6 +15,9 @@ import fun.freechat.channels.telegram.TelegramChannelManager;
 import fun.freechat.model.*;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.TtsService;
+import fun.freechat.service.chat.live.LiveEndpointValidator;
+import fun.freechat.service.chat.live.LiveException;
+import fun.freechat.service.chat.live.LiveParams;
 import fun.freechat.service.common.FileStore;
 import fun.freechat.service.config.RuntimeConfig;
 import fun.freechat.service.connectors.CharacterConnectorConfiguration;
@@ -105,6 +108,16 @@ public class CharacterApi {
                         "Some knowledge source documents are missing."));
     }
 
+    @ExceptionHandler(LiveException.class)
+    public ResponseEntity<Map<String, Object>> liveException(LiveException ex) {
+        return ResponseEntity.status(ex.httpStatus())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "code", ex.httpStatus(),
+                        "errorCode", ex.errorCode(),
+                        "message", StringUtils.defaultString(ex.getMessage())));
+    }
+
     @Value("${chat.memory.minMessageWindowSize:10}")
     private Integer minMessageWindowSize;
 
@@ -152,6 +165,9 @@ public class CharacterApi {
 
     @Autowired
     private TtsService ttsService;
+
+    @Autowired(required = false)
+    private LiveEndpointValidator liveEndpointValidator;
 
     @Autowired
     private ToolRegistry toolRegistry;
@@ -599,6 +615,31 @@ public class CharacterApi {
         backend.setTgBotId(derivedBotId);
     }
 
+    private void validateLiveBackendFields(CharacterBackend backend) {
+        if (StringUtils.isNotBlank(backend.getLiveParams())) {
+            LiveParams parsed = LiveParams.parse(backend.getLiveParams());
+            if (liveEndpointValidator != null) {
+                liveEndpointValidator.validateBaseUrlOrNull(parsed.baseUrl());
+            }
+            backend.setLiveParams(parsed.toJson());
+        }
+        if (backend.getEnableLive() != null && backend.getEnableLive() == (byte) 1) {
+            var modelInfo = fun.freechat.service.util.InfoUtils.toAiModelInfo(backend.getLiveModelId());
+            if (modelInfo == null
+                    || StringUtils.isBlank(modelInfo.getProvider())
+                    || "unknown".equalsIgnoreCase(modelInfo.getProvider())) {
+                throw LiveException.badRequest(
+                        "LIVE_MODEL_REQUIRED", "liveModelId is required when enableLive is true");
+            }
+            if (liveEndpointValidator != null) {
+                liveEndpointValidator.validateProvider(modelInfo.getProvider());
+            }
+        }
+        if (backend.getLiveInitQuota() != null && backend.getLiveInitQuota() < 0) {
+            throw LiveException.badRequest("LIVE_QUOTA_INVALID", "liveInitQuota must be non-negative");
+        }
+    }
+
     @Operation(
             operationId = "addCharacterBackend",
             summary = "Add Character Backend",
@@ -617,6 +658,7 @@ public class CharacterApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid character backend");
         }
         normalizeTgBotFields(characterBackend);
+        validateLiveBackendFields(characterBackend);
         Integer messageWindowSize = characterBackend.getMessageWindowSize();
         if (messageWindowSize == null) {
             characterBackend.setMessageWindowSize(defaultMessageWindowSize);
@@ -663,6 +705,7 @@ public class CharacterApi {
         CharacterBackend updatedBackend = backend.toCharacterBackend(characterBackend.getCharacterUid());
         updatedBackend.setBackendId(characterBackend.getBackendId());
         normalizeTgBotFields(updatedBackend);
+        validateLiveBackendFields(updatedBackend);
 
         Integer messageWindowSize = updatedBackend.getMessageWindowSize();
         if (messageWindowSize != null

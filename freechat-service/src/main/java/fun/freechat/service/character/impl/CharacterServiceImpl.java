@@ -923,12 +923,14 @@ public class CharacterServiceImpl implements CharacterService {
             LocalDateTime now = LocalDateTime.now();
             String plainModerationApiKey = characterBackend.getModerationApiKeyValue();
             String plainImageApiKey = characterBackend.getImageApiKeyValue();
+            String plainLiveApiKey = characterBackend.getLiveApiKeyValue();
             String plainTgBotToken = characterBackend.getTgBotToken();
             int rows = characterBackendMapper.insertSelective(characterBackend
                     .withGmtCreate(now)
                     .withGmtModified(now)
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
+                    .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))
                     .withTgBotToken(encryptionService.encrypt(plainTgBotToken))
                     .withProactiveChatWaitingTime(getOrDefault(characterBackend.getProactiveChatWaitingTime(), 0))
                     .withBackendId(IdUtils.newId()));
@@ -941,6 +943,7 @@ public class CharacterServiceImpl implements CharacterService {
             }
             characterBackend.setModerationApiKeyValue(plainModerationApiKey);
             characterBackend.setImageApiKeyValue(plainImageApiKey);
+            characterBackend.setLiveApiKeyValue(plainLiveApiKey);
             characterBackend.setTgBotToken(plainTgBotToken);
         } catch (Exception e) {
             log.error("Failed to create character backend", e);
@@ -984,18 +987,21 @@ public class CharacterServiceImpl implements CharacterService {
             String characterUid = characterBackend.getCharacterUid();
             String plainModerationApiKey = characterBackend.getModerationApiKeyValue();
             String plainImageApiKey = characterBackend.getImageApiKeyValue();
+            String plainLiveApiKey = characterBackend.getLiveApiKeyValue();
             String plainTgBotToken = characterBackend.getTgBotToken();
             rows = characterBackendMapper.updateByPrimaryKeySelective(characterBackend
                     .withGmtModified(now)
                     .withCharacterUid(null)
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
+                    .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))
                     .withTgBotToken(encryptionService.encrypt(plainTgBotToken)));
 
             if (rows > 0) {
                 characterBackend.setCharacterUid(characterUid);
                 characterBackend.setModerationApiKeyValue(plainModerationApiKey);
                 characterBackend.setImageApiKeyValue(plainImageApiKey);
+                characterBackend.setLiveApiKeyValue(plainLiveApiKey);
                 characterBackend.setTgBotToken(plainTgBotToken);
                 ensureDefaultBackend(characterBackend, now);
 
@@ -1034,6 +1040,8 @@ public class CharacterServiceImpl implements CharacterService {
                         encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
                 .map(characterBackend -> characterBackend.withImageApiKeyValue(
                         encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
+                .map(characterBackend -> characterBackend.withLiveApiKeyValue(
+                        encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
                 .map(characterBackend ->
                         characterBackend.withTgBotToken(encryptionService.decrypt(characterBackend.getTgBotToken())))
                 .orElse(null);
@@ -1048,6 +1056,8 @@ public class CharacterServiceImpl implements CharacterService {
                         encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
                 .map(characterBackend -> characterBackend.withImageApiKeyValue(
                         encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
+                .map(characterBackend -> characterBackend.withLiveApiKeyValue(
+                        encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
                 .map(characterBackend ->
                         characterBackend.withTgBotToken(encryptionService.decrypt(characterBackend.getTgBotToken())))
                 .orElse(null);
@@ -1074,6 +1084,8 @@ public class CharacterServiceImpl implements CharacterService {
                         encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
                 .map(characterBackend -> characterBackend.withImageApiKeyValue(
                         encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
+                .map(characterBackend -> characterBackend.withLiveApiKeyValue(
+                        encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
                 .map(characterBackend ->
                         characterBackend.withTgBotToken(encryptionService.decrypt(characterBackend.getTgBotToken())))
                 .toList();

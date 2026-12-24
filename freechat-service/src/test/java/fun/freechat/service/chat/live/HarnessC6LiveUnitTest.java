@@ -1,0 +1,308 @@
+package fun.freechat.service.chat.live;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import fun.freechat.mapper.ChatLiveCoordinationMapper;
+import fun.freechat.model.CharacterBackend;
+import fun.freechat.model.ChatContext;
+import fun.freechat.model.ChatLiveSegment;
+import fun.freechat.model.PromptTask;
+import fun.freechat.service.ai.AiApiKeyService;
+import fun.freechat.service.ai.CloseableAiApiKey;
+import fun.freechat.service.enums.ModelType;
+import java.lang.reflect.Proxy;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+
+/**
+ * Unit tests for Slice C6 Live subsystem covering L03, L06, L09, L10, L11.
+ */
+@Timeout(15)
+class HarnessC6LiveUnitTest {
+
+    private static final class MutableClock extends Clock {
+        private Instant current;
+
+        MutableClock(Instant start) {
+            this.current = start;
+        }
+
+        void advance(Duration d) {
+            current = current.plus(d);
+        }
+
+        @Override
+        public ZoneOffset getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(java.time.ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return current;
+        }
+    }
+
+    @Test
+    void l03TranscriptFragmentDedupOverlapsGapSealLateCorrectionAndNoAutoPromotion() {
+        List<ChatLiveSegment> persisted = new ArrayList<>();
+        AtomicInteger batchCalls = new AtomicInteger();
+        ChatLiveCoordinationMapper fakeMapper = fakeSegmentMapper(persisted, batchCalls);
+
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-24T00:00:00Z"));
+        LiveProperties props = new LiveProperties();
+        props.setTranscriptFlushInterval(Duration.ofSeconds(5));
+        TranscriptAssembler assembler = new TranscriptAssembler(fakeMapper, null, props, clock);
+        assembler.registerSession("live-l03", "chat-1", "run-1");
+
+        // Overlapping / out-of-order fragments and duplicate eventId
+        var s1 = assembler.appendDelta("live-l03", "ev-1", "in", 100L, 400L, "Hello ");
+        var s1Dup = assembler.appendDelta("live-l03", "ev-1", "in", 100L, 400L, "Hello ");
+        assertEquals(s1.segmentSeq(), s1Dup.segmentSeq());
+        assertEquals("Hello ", s1Dup.text());
+
+        var s1Overlap = assembler.appendDelta("live-l03", "ev-2", "in", 350L, 900L, "world");
+        assertEquals(s1.segmentSeq(), s1Overlap.segmentSeq());
+        assertEquals(100L, s1Overlap.startMs());
+        assertEquals(900L, s1Overlap.endMs());
+        assertEquals("Hello world", s1Overlap.text());
+        assertEquals("DRAFT", s1Overlap.segmentState());
+
+        // Simultaneous bidirectional output does not close input draft
+        var out1 = assembler.appendDelta("live-l03", "ev-3", "out", 500L, 1200L, "Hi there!");
+        assertEquals("out", out1.direction());
+        assertEquals(2L, out1.segmentSeq());
+
+        // Long silence gap (>= 1500ms) seals previous input draft without promoting to CONFIRMED
+        var s2 = assembler.appendDelta("live-l03", "ev-4", "in", 3000L, 3500L, "Second thought");
+        assertEquals(3L, s2.segmentSeq());
+        assertTrue(assembler.confirmedSegments("live-l03").isEmpty(), "VAD/seal must NEVER auto-promote to confirmed");
+
+        // Explicit late correction increments transcriptRevision and promotes to CORRECTED
+        var corrected = assembler.confirmOrCorrect("live-l03", 1L, "Hello wonderful world", "CORRECTION", 9001L);
+        assertNotNull(corrected);
+        assertEquals("CORRECTED", corrected.segmentState());
+        assertEquals(2L, corrected.transcriptRevision());
+        assertEquals(9001L, corrected.confirmedMessageId());
+        assertEquals(1, assembler.confirmedSegments("live-l03").size());
+        assertEquals(
+                "Hello wonderful world",
+                assembler.confirmedSegments("live-l03").getFirst().text());
+    }
+
+    @Test
+    void l09ThirtySeconds150DeltasFlushBatchedAtMost8SqlWritesWithZeroLoss() {
+        Map<Long, ChatLiveSegment> storedBySeq = new HashMap<>();
+        AtomicInteger sqlBatchWrites = new AtomicInteger();
+        ChatLiveCoordinationMapper fakeMapper = fakeSegmentMapperWithMap(storedBySeq, sqlBatchWrites);
+
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-24T00:00:00Z"));
+        LiveProperties props = new LiveProperties();
+        props.setTranscriptFlushInterval(Duration.ofSeconds(5));
+        TranscriptAssembler assembler = new TranscriptAssembler(fakeMapper, null, props, clock);
+        assembler.registerSession("live-l09", "chat-l09", "run-l09");
+
+        // 150 continuous deltas across 30 seconds (200ms per delta)
+        // Plus 1 silence gap seal around delta 75 and 1 delegation around delta 110
+        long t = 0L;
+        for (int i = 0; i < 150; i++) {
+            if (i == 75) {
+                t += 2_000L; // silence gap -> triggers segment seal
+            }
+            assembler.appendDelta("live-l09", "d-" + i, "in", t, t + 180L, "w" + i + " ");
+            if (i == 110) {
+                assembler.flushForDelegation("live-l09", t - 1000L, t + 180L);
+            }
+            t += 200L;
+            clock.advance(Duration.ofMillis(200));
+        }
+        assembler.closeAndFlush("live-l09");
+
+        // L09: MUST batch SQL writes (<= 8, NOT 150!) and lose zero text
+        assertTrue(
+                sqlBatchWrites.get() <= 8,
+                "Expected <= 8 SQL batchUpsertSegments calls for 150 deltas, got " + sqlBatchWrites.get());
+        assertTrue(sqlBatchWrites.get() >= 2, "Expected boundary flushes to persist segments");
+        assertEquals(2, storedBySeq.size(), "Expected 2 sealed segments split by the silence gap");
+        assertTrue(storedBySeq.get(1L).getTextRef() != null
+                && !storedBySeq.get(1L).getTextRef().isBlank());
+        assertTrue(storedBySeq.get(2L).getTextRef() != null
+                && !storedBySeq.get(2L).getTextRef().isBlank());
+    }
+
+    @Test
+    void l10CapabilitiesCatalogAndSsrfEndpointValidator() {
+        LiveProperties props = new LiveProperties();
+        LiveCapabilityCatalog catalog = new LiveCapabilityCatalog(props);
+        var caps = catalog.listCapabilities(null);
+        assertFalse(caps.isEmpty());
+        assertTrue(caps.stream().allMatch(c -> ModelType.LIVE.text().equals(c.type())));
+        assertTrue(caps.stream().anyMatch(c -> "[open_ai]gpt-live-1.2|live".equals(c.modelId())));
+
+        LiveEndpointValidator validator = new LiveEndpointValidator(props);
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull(null));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://api.openai.com/v1"));
+
+        // SSRF & private IP & HTTP & unlisted host checks
+        for (String forbidden : List.of(
+                "http://api.openai.com/v1",
+                "https://localhost/v1",
+                "https://127.0.0.1/v1",
+                "https://169.254.169.254/latest/meta-data",
+                "https://10.0.0.1/v1",
+                "https://192.168.1.10/v1",
+                "https://[::1]/v1",
+                "https://evil.example.com/v1")) {
+            LiveException ex = assertThrows(
+                    LiveException.class,
+                    () -> validator.validateBaseUrlOrNull(forbidden),
+                    "Expected forbidden baseUrl: " + forbidden);
+            assertEquals("LIVE_ENDPOINT_FORBIDDEN", ex.errorCode());
+            assertEquals(403, ex.httpStatus());
+        }
+    }
+
+    @Test
+    void l11FourTierCredentialResolutionStrictSameProviderIsolation() {
+        AiApiKeyService fakeKeys = fakeApiKeyService(Map.of(
+                "creator:openai-live", "sk-creator-live",
+                "creator:dash-main", "sk-creator-dash",
+                "chatter:openai-live", "sk-chatter-live",
+                "chatter:openai-main", "sk-chatter-main"));
+        LiveCredentialResolver resolver = new LiveCredentialResolver(fakeKeys);
+
+        // Scenario A: Cross-provider mix (DashScope text + OpenAI Live)
+        CharacterBackend crossBackend = new CharacterBackend()
+                .withBackendId("b-cross")
+                .withEnableLive((byte) 1)
+                .withLiveModelId("[open_ai]gpt-live-1.2|live");
+        PromptTask dashChatTask =
+                new PromptTask().withModelId("[dash_scope]qwen-max|text2chat").withApiKeyName("dash-main");
+        ChatContext chatterWithDashMainKey =
+                new ChatContext().withChatId("c-cross").withUserId("chatter").withApiKeyValue("sk-chatter-dash-only");
+
+        // 1. Neither chatter nor creator has OpenAI Live key -> MUST NOT inherit DashScope keys!
+        LiveException missing = assertThrows(
+                LiveException.class,
+                () -> resolver.resolve(chatterWithDashMainKey, crossBackend, dashChatTask, "creator"));
+        assertEquals("LIVE_NOT_CONFIGURED", missing.errorCode());
+        assertEquals(503, missing.httpStatus());
+
+        // 2. Creator adds dedicated Live key -> resolves to CREATOR_QUOTA (Tier 3)
+        crossBackend.setLiveApiKeyName("openai-live");
+        try (var cred = resolver.resolve(chatterWithDashMainKey, crossBackend, dashChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CREATOR_QUOTA, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CREATOR_DEDICATED_LIVE, cred.tier());
+            assertEquals("sk-creator-live", cred.secretToken());
+            assertFalse(cred.toString().contains("sk-creator-live"), "toString MUST redact secret");
+        }
+
+        // 3. Chatter sets independent Live BYOK key in ChatInfoPane -> overrides creator key (Tier 1, CHATTER_BYOK)
+        chatterWithDashMainKey.setLiveApiKeyValue("sk-chatter-byok-live");
+        try (var cred = resolver.resolve(chatterWithDashMainKey, crossBackend, dashChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CHATTER_BYOK, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CHATTER_DEDICATED_LIVE, cred.tier());
+            assertEquals("sk-chatter-byok-live", cred.secretToken());
+        }
+
+        // Scenario B: Same-provider (OpenAI text + OpenAI Live)
+        PromptTask openaiChatTask =
+                new PromptTask().withModelId("[open_ai]gpt-4o|text2chat").withApiKeyValue("sk-creator-openai-main");
+        CharacterBackend sameBackend = new CharacterBackend()
+                .withBackendId("b-same")
+                .withEnableLive((byte) 1)
+                .withLiveModelId("[open_ai]gpt-live-1.2|live");
+
+        // 4. Chatter has main OpenAI BYOK key -> Tier 2 inherits CHATTER_BYOK
+        ChatContext chatterSameProvider =
+                new ChatContext().withChatId("c-same").withUserId("chatter").withApiKeyName("openai-main");
+        try (var cred = resolver.resolve(chatterSameProvider, sameBackend, openaiChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CHATTER_BYOK, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CHATTER_INHERITED_CHAT, cred.tier());
+            assertEquals("sk-chatter-main", cred.secretToken());
+        }
+
+        // 5. Chatter has no keys -> Tier 4 inherits creator main OpenAI key (CREATOR_QUOTA)
+        ChatContext chatterNoKeys = new ChatContext().withChatId("c-same-2").withUserId("chatter");
+        try (var cred = resolver.resolve(chatterNoKeys, sameBackend, openaiChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CREATOR_QUOTA, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CREATOR_INHERITED_CHAT, cred.tier());
+            assertEquals("sk-creator-openai-main", cred.secretToken());
+        }
+    }
+
+    @Test
+    void l06TokenEstimatorEnforces500TokenCapForLatinAndCjk() {
+        assertTrue(LiveCoordinator.estimateTokens("Short reminder text") < 20);
+        String over500Cjk = "中".repeat(501);
+        assertTrue(LiveCoordinator.estimateTokens(over500Cjk) > LiveProviderAdapter.MAX_APPEND_TOKENS);
+        String over500Latin = "word ".repeat(500);
+        assertTrue(LiveCoordinator.estimateTokens(over500Latin) > LiveProviderAdapter.MAX_APPEND_TOKENS);
+    }
+
+    private static AiApiKeyService fakeApiKeyService(Map<String, String> namedKeys) {
+        return (AiApiKeyService) Proxy.newProxyInstance(
+                AiApiKeyService.class.getClassLoader(),
+                new Class<?>[] {AiApiKeyService.class},
+                (proxy, method, args) -> {
+                    if ("use".equals(method.getName())) {
+                        if (args.length == 2) {
+                            String val = namedKeys.get(args[0] + ":" + args[1]);
+                            return val == null ? null : new CloseableAiApiKey(val);
+                        }
+                        if (args.length == 1 && args[0] instanceof String s) {
+                            return new CloseableAiApiKey(s);
+                        }
+                    }
+                    return null;
+                });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ChatLiveCoordinationMapper fakeSegmentMapper(List<ChatLiveSegment> sink, AtomicInteger batchCalls) {
+        return (ChatLiveCoordinationMapper) Proxy.newProxyInstance(
+                ChatLiveCoordinationMapper.class.getClassLoader(),
+                new Class<?>[] {ChatLiveCoordinationMapper.class},
+                (proxy, method, args) -> {
+                    if ("batchUpsertSegments".equals(method.getName())) {
+                        batchCalls.incrementAndGet();
+                        List<ChatLiveSegment> batch = (List<ChatLiveSegment>) args[0];
+                        sink.addAll(batch);
+                        return batch.size();
+                    }
+                    return 0;
+                });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ChatLiveCoordinationMapper fakeSegmentMapperWithMap(
+            Map<Long, ChatLiveSegment> bySeq, AtomicInteger batchCalls) {
+        return (ChatLiveCoordinationMapper) Proxy.newProxyInstance(
+                ChatLiveCoordinationMapper.class.getClassLoader(),
+                new Class<?>[] {ChatLiveCoordinationMapper.class},
+                (proxy, method, args) -> {
+                    if ("batchUpsertSegments".equals(method.getName())) {
+                        batchCalls.incrementAndGet();
+                        List<ChatLiveSegment> batch = (List<ChatLiveSegment>) args[0];
+                        for (ChatLiveSegment seg : batch) {
+                            bySeq.put(seg.getSegmentSeq(), seg);
+                        }
+                        return batch.size();
+                    }
+                    return 0;
+                });
+    }
+}

@@ -4,6 +4,7 @@ import static fun.freechat.util.ByteUtils.isTrue;
 
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.CharacterBackend;
+import fun.freechat.service.util.InfoUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -90,6 +91,27 @@ public class CharacterBackendDetailsDTO extends TraceableDTO {
     @Schema(description = "Character's speaker type for tts: idx | wav")
     private String ttsSpeakerType;
 
+    @Schema(description = "Enable realtime voice/video Live feature")
+    private Boolean enableLive;
+
+    @Schema(description = "Realtime Live model identifier")
+    private String liveModelId;
+
+    @Schema(description = "Api key name for realtime Live model")
+    private String liveApiKeyName;
+
+    @Schema(description = "Masked api key value for realtime Live model")
+    private String liveApiKeyValue;
+
+    @Schema(description = "Controlled parameters JSON for realtime Live model")
+    private String liveParams;
+
+    @Schema(description = "Initial Live trial quota in seconds")
+    private Long liveInitQuota;
+
+    @Schema(description = "Live quota type: seconds | none")
+    private String liveQuotaType;
+
     @Schema(description = "Telegram-assigned bot id")
     private Long tgBotId;
 
@@ -110,6 +132,8 @@ public class CharacterBackendDetailsDTO extends TraceableDTO {
         dto.setIsDefault(isTrue(backend.getIsDefault()));
         dto.setEnableAlbumTool(isTrue(backend.getEnableAlbumTool()));
         dto.setEnableTts(isTrue(backend.getEnableTts()));
+        dto.setEnableLive(isTrue(backend.getEnableLive()));
+        dto.setLiveApiKeyValue(InfoUtils.desensitize(backend.getLiveApiKeyValue()));
         return dto;
     }
 }

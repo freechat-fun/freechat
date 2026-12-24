@@ -85,6 +85,28 @@ public class CharacterBackendDTO {
     @Pattern(regexp = "idx|wav")
     private String ttsSpeakerType;
 
+    @Schema(description = "Enable realtime voice/video Live feature")
+    private Boolean enableLive;
+
+    @Schema(description = "Realtime Live model identifier (ModelType.LIVE)")
+    private String liveModelId;
+
+    @Schema(description = "Api key name for realtime Live model")
+    private String liveApiKeyName;
+
+    @Schema(description = "Api key value for realtime Live model")
+    private String liveApiKeyValue;
+
+    @Schema(description = "Controlled parameters JSON for realtime Live model")
+    private String liveParams;
+
+    @Schema(description = "Initial Live trial quota in seconds when opening a chat")
+    private Long liveInitQuota;
+
+    @Schema(description = "Live quota type: seconds | none (not limited)")
+    @Pattern(regexp = "seconds|none")
+    private String liveQuotaType;
+
     @Schema(description = "Telegram-assigned bot id (parsed from token prefix; derived server-side if omitted)")
     private Long tgBotId;
 
@@ -115,6 +137,12 @@ public class CharacterBackendDTO {
             backend.setEnableTts((byte) 0);
         }
 
+        if (getEnableLive() == Boolean.TRUE) {
+            backend.setEnableLive((byte) 1);
+        } else if (getEnableLive() == Boolean.FALSE) {
+            backend.setEnableLive((byte) 0);
+        }
+
         return backend;
     }
 
@@ -126,6 +154,7 @@ public class CharacterBackendDTO {
         dto.setIsDefault(isTrue(backend.getIsDefault()));
         dto.setEnableAlbumTool(isTrue(backend.getEnableAlbumTool()));
         dto.setEnableTts(isTrue(backend.getEnableTts()));
+        dto.setEnableLive(isTrue(backend.getEnableLive()));
         return dto;
     }
 }

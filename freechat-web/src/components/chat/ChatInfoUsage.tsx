@@ -11,12 +11,20 @@ import { CheckRounded, KeyRounded, TuneRounded } from '@mui/icons-material';
 import { ChatSessionDTO, MemoryUsageDTO } from 'freechat-sdk';
 import { FlexBox, GridBox, ConfirmModal, OptionTooltip } from '..';
 import { providers as modelProviders } from '../../configs/model-providers-config';
+import {
+  LiveChatContextFields,
+  LiveChatSessionFields,
+  LiveMemoryUsageFields,
+  formatLiveUsageLabel,
+} from '../../libs/live_chat';
 
 type ChatInfoUsageProps = {
   session?: ChatSessionDTO;
   memoryUsage?: MemoryUsageDTO;
   apiKeyValue?: string;
   setApiKeyValue?: (key: string) => void;
+  liveApiKeyValue?: string;
+  setLiveApiKeyValue?: (key: string) => void;
 };
 
 export default function ChatInfoUsage({
@@ -24,15 +32,27 @@ export default function ChatInfoUsage({
   memoryUsage,
   apiKeyValue,
   setApiKeyValue,
+  liveApiKeyValue,
+  setLiveApiKeyValue,
 }: ChatInfoUsageProps) {
   const { t } = useTranslation('chat');
 
   const [editApiKey, setEditApiKey] = useState(apiKeyValue);
   const [apiKeySettingOpen, setApiKeySettingOpen] = useState(false);
+  const [editLiveApiKey, setEditLiveApiKey] = useState(liveApiKeyValue);
+  const [liveApiKeySettingOpen, setLiveApiKeySettingOpen] = useState(false);
+
+  const liveSession = session as (ChatSessionDTO & LiveChatSessionFields) | undefined;
+  const liveContext = session?.context as (ChatSessionDTO['context'] & LiveChatContextFields) | undefined;
+  const liveUsage = memoryUsage as (MemoryUsageDTO & LiveMemoryUsageFields) | undefined;
 
   useEffect(() => {
     setEditApiKey(apiKeyValue);
   }, [apiKeyValue]);
+
+  useEffect(() => {
+    setEditLiveApiKey(liveApiKeyValue);
+  }, [liveApiKeyValue]);
 
   function getUsageLabel(): string {
     if (
@@ -51,17 +71,17 @@ export default function ChatInfoUsage({
     return `${usage}/${session?.context?.quota}`;
   }
 
-  function getProviderLabel(): string {
-    if (!session?.provider) {
+  function formatProviderSuffix(providerCode?: string): string {
+    if (!providerCode) {
       return '';
     }
 
-    const providerLabel =
-      modelProviders
-        .filter((provider) => provider.provider === session.provider)
-        .map((provider) => provider.label) ?? session.provider;
+    const matched = modelProviders
+      .filter((provider) => provider.provider === providerCode)
+      .map((provider) => provider.label);
+    const label = matched.length > 0 ? matched.join(', ') : providerCode;
 
-    return ` - ${providerLabel}`;
+    return ` - ${label}`;
   }
 
   return (
@@ -96,6 +116,40 @@ export default function ChatInfoUsage({
         <Typography variant="body2" sx={{ ml: 'auto' }}>
           {getUsageLabel()}
         </Typography>
+
+        {liveSession?.isLiveEnabled && (
+          <Fragment>
+            <Typography variant="subtitle1" color="text.secondary">
+              {t('My Live API Key')}
+            </Typography>
+            <FlexBox sx={{ ml: 'auto' }}>
+              <OptionTooltip
+                title={
+                  liveSession.isCustomizedLiveApiKeyEnabled
+                    ? t('Customize Live API key for voice & video calls')
+                    : t('Custom Live API key is unavailable')
+                }
+              >
+                <div>
+                  <IconButton
+                    disabled={!liveSession.isCustomizedLiveApiKeyEnabled}
+                    onClick={() => setLiveApiKeySettingOpen(true)}
+                    size="small"
+                  >
+                    <TuneRounded />
+                  </IconButton>
+                </div>
+              </OptionTooltip>
+            </FlexBox>
+
+            <Typography variant="subtitle1" color="text.secondary">
+              {t('Live Usage')}
+            </Typography>
+            <Typography variant="body2" sx={{ ml: 'auto' }}>
+              {formatLiveUsageLabel(liveContext, liveUsage)}
+            </Typography>
+          </Fragment>
+        )}
       </GridBox>
 
       <ConfirmModal
@@ -104,7 +158,7 @@ export default function ChatInfoUsage({
           reason !== 'backdropClick' && setApiKeySettingOpen(false)
         }
         dialog={{
-          title: `${t('Set API Key', { ns: 'prompt' })}${getProviderLabel()}`,
+          title: `${t('Set API Key', { ns: 'prompt' })}${formatProviderSuffix(session?.provider)}`,
         }}
         button={{
           text: t('button:Confirm'),
@@ -126,6 +180,49 @@ export default function ChatInfoUsage({
             placeholder="Paste a key here..."
             value={editApiKey}
             onChange={(event) => setEditApiKey(event.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <KeyRounded />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            size="small"
+            sx={{ minWidth: '20rem' }}
+          />
+        </Stack>
+      </ConfirmModal>
+
+      <ConfirmModal
+        open={liveApiKeySettingOpen}
+        onClose={(reason) =>
+          reason !== 'backdropClick' && setLiveApiKeySettingOpen(false)
+        }
+        dialog={{
+          title: `${t('Set Live API Key')}${formatProviderSuffix(liveSession?.liveProvider)}`,
+        }}
+        button={{
+          text: t('button:Confirm'),
+          startIcon: <CheckRounded />,
+        }}
+        onConfirm={() => {
+          setLiveApiKeyValue?.(editLiveApiKey ?? '');
+          setLiveApiKeySettingOpen(false);
+        }}
+      >
+        <Stack spacing={2} sx={{ mx: 2 }}>
+          <Typography variant="body2">
+            {t(
+              'Your Live API key is only used for realtime voice/video calls in this chat and bypasses creator trial limits.'
+            )}
+          </Typography>
+          <TextField
+            type="password"
+            placeholder="Paste a Live API key here..."
+            value={editLiveApiKey ?? ''}
+            onChange={(event) => setEditLiveApiKey(event.target.value)}
             slotProps={{
               input: {
                 startAdornment: (

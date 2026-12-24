@@ -29,7 +29,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
 
 @Mapper
 public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper, CommonInsertMapper<ChatContext>, CommonUpdateMapper {
-    BasicColumn[] selectList = BasicColumn.columnList(chatId, gmtCreate, gmtModified, gmtRead, chatType, userId, userNickname, backendId, characterNickname, apiKeyName, quota, quotaType, tgUserId, tgChatId, userProfile, about, apiKeyValue, ext);
+    BasicColumn[] selectList = BasicColumn.columnList(chatId, gmtCreate, gmtModified, gmtRead, chatType, userId, userNickname, backendId, characterNickname, apiKeyName, quota, quotaType, liveApiKeyName, liveApiKeyValue, liveQuota, liveQuotaType, tgUserId, tgChatId, userProfile, about, apiKeyValue, ext);
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Results(id="ChatContextResult", value = {
@@ -45,6 +45,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
         @Result(column="api_key_name", property="apiKeyName", jdbcType=JdbcType.VARCHAR),
         @Result(column="quota", property="quota", jdbcType=JdbcType.BIGINT),
         @Result(column="quota_type", property="quotaType", jdbcType=JdbcType.VARCHAR),
+        @Result(column="live_api_key_name", property="liveApiKeyName", jdbcType=JdbcType.VARCHAR),
+        @Result(column="live_api_key_value", property="liveApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="live_quota", property="liveQuota", jdbcType=JdbcType.BIGINT),
+        @Result(column="live_quota_type", property="liveQuotaType", jdbcType=JdbcType.VARCHAR),
         @Result(column="tg_user_id", property="tgUserId", jdbcType=JdbcType.BIGINT),
         @Result(column="tg_chat_id", property="tgChatId", jdbcType=JdbcType.BIGINT),
         @Result(column="user_profile", property="userProfile", jdbcType=JdbcType.LONGVARCHAR),
@@ -86,6 +90,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
             .withMappedColumn(apiKeyName)
             .withMappedColumn(quota)
             .withMappedColumn(quotaType)
+            .withMappedColumn(liveApiKeyName)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveQuota)
+            .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgUserId)
             .withMappedColumn(tgChatId)
             .withMappedColumn(userProfile)
@@ -109,6 +117,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
             .withMappedColumn(apiKeyName)
             .withMappedColumn(quota)
             .withMappedColumn(quotaType)
+            .withMappedColumn(liveApiKeyName)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveQuota)
+            .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgUserId)
             .withMappedColumn(tgChatId)
             .withMappedColumn(userProfile)
@@ -132,6 +144,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
             .withMappedColumnWhenPresent(apiKeyName, row::getApiKeyName)
             .withMappedColumnWhenPresent(quota, row::getQuota)
             .withMappedColumnWhenPresent(quotaType, row::getQuotaType)
+            .withMappedColumnWhenPresent(liveApiKeyName, row::getLiveApiKeyName)
+            .withMappedColumnWhenPresent(liveApiKeyValue, row::getLiveApiKeyValue)
+            .withMappedColumnWhenPresent(liveQuota, row::getLiveQuota)
+            .withMappedColumnWhenPresent(liveQuotaType, row::getLiveQuotaType)
             .withMappedColumnWhenPresent(tgUserId, row::getTgUserId)
             .withMappedColumnWhenPresent(tgChatId, row::getTgChatId)
             .withMappedColumnWhenPresent(userProfile, row::getUserProfile)
@@ -176,6 +192,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
                 .set(apiKeyName).equalTo(row::getApiKeyName)
                 .set(quota).equalTo(row::getQuota)
                 .set(quotaType).equalTo(row::getQuotaType)
+                .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
+                .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+                .set(liveQuota).equalTo(row::getLiveQuota)
+                .set(liveQuotaType).equalTo(row::getLiveQuotaType)
                 .set(tgUserId).equalTo(row::getTgUserId)
                 .set(tgChatId).equalTo(row::getTgChatId)
                 .set(userProfile).equalTo(row::getUserProfile)
@@ -197,6 +217,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
                 .set(apiKeyName).equalToWhenPresent(row::getApiKeyName)
                 .set(quota).equalToWhenPresent(row::getQuota)
                 .set(quotaType).equalToWhenPresent(row::getQuotaType)
+                .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
+                .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+                .set(liveQuota).equalToWhenPresent(row::getLiveQuota)
+                .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
                 .set(tgUserId).equalToWhenPresent(row::getTgUserId)
                 .set(tgChatId).equalToWhenPresent(row::getTgChatId)
                 .set(userProfile).equalToWhenPresent(row::getUserProfile)
@@ -218,6 +242,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
             .set(apiKeyName).equalTo(row::getApiKeyName)
             .set(quota).equalTo(row::getQuota)
             .set(quotaType).equalTo(row::getQuotaType)
+            .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
+            .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+            .set(liveQuota).equalTo(row::getLiveQuota)
+            .set(liveQuotaType).equalTo(row::getLiveQuotaType)
             .set(tgUserId).equalTo(row::getTgUserId)
             .set(tgChatId).equalTo(row::getTgChatId)
             .set(userProfile).equalTo(row::getUserProfile)
@@ -241,6 +269,10 @@ public interface ChatContextMapper extends CommonCountMapper, CommonDeleteMapper
             .set(apiKeyName).equalToWhenPresent(row::getApiKeyName)
             .set(quota).equalToWhenPresent(row::getQuota)
             .set(quotaType).equalToWhenPresent(row::getQuotaType)
+            .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
+            .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+            .set(liveQuota).equalToWhenPresent(row::getLiveQuota)
+            .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
             .set(tgUserId).equalToWhenPresent(row::getTgUserId)
             .set(tgChatId).equalToWhenPresent(row::getTgChatId)
             .set(userProfile).equalToWhenPresent(row::getUserProfile)

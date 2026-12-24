@@ -32,6 +32,14 @@ public final class ChatContextDynamicSqlSupport {
 
     public static final SqlColumn<String> quotaType = chatContext.quotaType;
 
+    public static final SqlColumn<String> liveApiKeyName = chatContext.liveApiKeyName;
+
+    public static final SqlColumn<String> liveApiKeyValue = chatContext.liveApiKeyValue;
+
+    public static final SqlColumn<Long> liveQuota = chatContext.liveQuota;
+
+    public static final SqlColumn<String> liveQuotaType = chatContext.liveQuotaType;
+
     public static final SqlColumn<Long> tgUserId = chatContext.tgUserId;
 
     public static final SqlColumn<Long> tgChatId = chatContext.tgChatId;
@@ -68,6 +76,14 @@ public final class ChatContextDynamicSqlSupport {
         public final SqlColumn<Long> quota = column("quota", JDBCType.BIGINT).withJavaProperty("quota");
 
         public final SqlColumn<String> quotaType = column("quota_type", JDBCType.VARCHAR).withJavaProperty("quotaType");
+
+        public final SqlColumn<String> liveApiKeyName = column("live_api_key_name", JDBCType.VARCHAR).withJavaProperty("liveApiKeyName");
+
+        public final SqlColumn<String> liveApiKeyValue = column("live_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("liveApiKeyValue");
+
+        public final SqlColumn<Long> liveQuota = column("live_quota", JDBCType.BIGINT).withJavaProperty("liveQuota");
+
+        public final SqlColumn<String> liveQuotaType = column("live_quota_type", JDBCType.VARCHAR).withJavaProperty("liveQuotaType");
 
         public final SqlColumn<Long> tgUserId = column("tg_user_id", JDBCType.BIGINT).withJavaProperty("tgUserId");
 
