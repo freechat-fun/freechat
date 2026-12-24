@@ -55,6 +55,26 @@ export class ChatSessionDTO {
     * Enable character tts feature or not
     */
     'isTtsEnabled'?: boolean;
+    /**
+    * Enable realtime voice/video live session or not
+    */
+    'isLiveEnabled'?: boolean;
+    /**
+    * Realtime live provider
+    */
+    'liveProvider'?: string;
+    /**
+    * Realtime live video input enabled
+    */
+    'liveVideoEnabled'?: boolean;
+    /**
+    * Realtime live screen share enabled
+    */
+    'liveScreenEnabled'?: boolean;
+    /**
+    * Is it possible to customize live api-key
+    */
+    'isCustomizedLiveApiKeyEnabled'?: boolean;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -112,6 +132,36 @@ export class ChatSessionDTO {
         {
             "name": "isTtsEnabled",
             "baseName": "isTtsEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "isLiveEnabled",
+            "baseName": "isLiveEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "liveProvider",
+            "baseName": "liveProvider",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveVideoEnabled",
+            "baseName": "liveVideoEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "liveScreenEnabled",
+            "baseName": "liveScreenEnabled",
+            "type": "boolean",
+            "format": ""
+        },
+        {
+            "name": "isCustomizedLiveApiKeyEnabled",
+            "baseName": "isCustomizedLiveApiKeyEnabled",
             "type": "boolean",
             "format": ""
         }    ];

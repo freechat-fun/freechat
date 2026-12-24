@@ -76,6 +76,22 @@ export class ChatContextDTO {
     * Extra info for this session
     */
     'ext'?: string;
+    /**
+    * Chatter BYOK live API key name
+    */
+    'liveApiKeyName'?: string;
+    /**
+    * Chatter BYOK live API key value
+    */
+    'liveApiKeyValue'?: string;
+    /**
+    * Chatter live trial quota in seconds
+    */
+    'liveQuota'?: number;
+    /**
+    * Chatter live quota type: seconds | none
+    */
+    'liveQuotaType'?: string;
 
     static readonly discriminator: string | undefined = undefined;
 
@@ -169,6 +185,30 @@ export class ChatContextDTO {
         {
             "name": "ext",
             "baseName": "ext",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyName",
+            "baseName": "liveApiKeyName",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveApiKeyValue",
+            "baseName": "liveApiKeyValue",
+            "type": "string",
+            "format": ""
+        },
+        {
+            "name": "liveQuota",
+            "baseName": "liveQuota",
+            "type": "number",
+            "format": "int64"
+        },
+        {
+            "name": "liveQuotaType",
+            "baseName": "liveQuotaType",
             "type": "string",
             "format": ""
         }    ];
