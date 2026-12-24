@@ -29,7 +29,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
 
 @Mapper
 public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteMapper, CommonInsertMapper<CharacterBackend>, CommonUpdateMapper {
-    BasicColumn[] selectList = BasicColumn.columnList(backendId, gmtCreate, gmtModified, characterUid, isDefault, chatPromptTaskId, greetingPromptTaskId, moderationModelId, moderationApiKeyName, imageModelId, imageApiKeyName, forwardToUser, messageWindowSize, longTermMemoryWindowSize, proactiveChatWaitingTime, initQuota, quotaType, enableAlbumTool, enableTts, ttsSpeakerIdx, ttsSpeakerWav, ttsSpeakerType, tgBotId, tgBotToken, moderationApiKeyValue, moderationParams, imageApiKeyValue, imageParams);
+    BasicColumn[] selectList = BasicColumn.columnList(backendId, gmtCreate, gmtModified, characterUid, isDefault, chatPromptTaskId, greetingPromptTaskId, moderationModelId, moderationApiKeyName, imageModelId, imageApiKeyName, forwardToUser, messageWindowSize, longTermMemoryWindowSize, proactiveChatWaitingTime, initQuota, quotaType, enableAlbumTool, enableTts, ttsSpeakerIdx, ttsSpeakerWav, ttsSpeakerType, enableLive, liveModelId, liveApiKeyName, liveApiKeyValue, liveParams, liveInitQuota, liveQuotaType, tgBotId, tgBotToken, moderationApiKeyValue, moderationParams, imageApiKeyValue, imageParams);
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Results(id="CharacterBackendResult", value = {
@@ -55,6 +55,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
         @Result(column="tts_speaker_idx", property="ttsSpeakerIdx", jdbcType=JdbcType.VARCHAR),
         @Result(column="tts_speaker_wav", property="ttsSpeakerWav", jdbcType=JdbcType.VARCHAR),
         @Result(column="tts_speaker_type", property="ttsSpeakerType", jdbcType=JdbcType.VARCHAR),
+        @Result(column="enable_live", property="enableLive", jdbcType=JdbcType.TINYINT),
+        @Result(column="live_model_id", property="liveModelId", jdbcType=JdbcType.VARCHAR),
+        @Result(column="live_api_key_name", property="liveApiKeyName", jdbcType=JdbcType.VARCHAR),
+        @Result(column="live_api_key_value", property="liveApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="live_params", property="liveParams", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="live_init_quota", property="liveInitQuota", jdbcType=JdbcType.BIGINT),
+        @Result(column="live_quota_type", property="liveQuotaType", jdbcType=JdbcType.VARCHAR),
         @Result(column="tg_bot_id", property="tgBotId", jdbcType=JdbcType.BIGINT),
         @Result(column="tg_bot_token", property="tgBotToken", jdbcType=JdbcType.VARCHAR),
         @Result(column="moderation_api_key_value", property="moderationApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
@@ -106,6 +113,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(ttsSpeakerIdx)
             .withMappedColumn(ttsSpeakerWav)
             .withMappedColumn(ttsSpeakerType)
+            .withMappedColumn(enableLive)
+            .withMappedColumn(liveModelId)
+            .withMappedColumn(liveApiKeyName)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveParams)
+            .withMappedColumn(liveInitQuota)
+            .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgBotId)
             .withMappedColumn(tgBotToken)
             .withMappedColumn(moderationApiKeyValue)
@@ -139,6 +153,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(ttsSpeakerIdx)
             .withMappedColumn(ttsSpeakerWav)
             .withMappedColumn(ttsSpeakerType)
+            .withMappedColumn(enableLive)
+            .withMappedColumn(liveModelId)
+            .withMappedColumn(liveApiKeyName)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveParams)
+            .withMappedColumn(liveInitQuota)
+            .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgBotId)
             .withMappedColumn(tgBotToken)
             .withMappedColumn(moderationApiKeyValue)
@@ -172,6 +193,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumnWhenPresent(ttsSpeakerIdx, row::getTtsSpeakerIdx)
             .withMappedColumnWhenPresent(ttsSpeakerWav, row::getTtsSpeakerWav)
             .withMappedColumnWhenPresent(ttsSpeakerType, row::getTtsSpeakerType)
+            .withMappedColumnWhenPresent(enableLive, row::getEnableLive)
+            .withMappedColumnWhenPresent(liveModelId, row::getLiveModelId)
+            .withMappedColumnWhenPresent(liveApiKeyName, row::getLiveApiKeyName)
+            .withMappedColumnWhenPresent(liveApiKeyValue, row::getLiveApiKeyValue)
+            .withMappedColumnWhenPresent(liveParams, row::getLiveParams)
+            .withMappedColumnWhenPresent(liveInitQuota, row::getLiveInitQuota)
+            .withMappedColumnWhenPresent(liveQuotaType, row::getLiveQuotaType)
             .withMappedColumnWhenPresent(tgBotId, row::getTgBotId)
             .withMappedColumnWhenPresent(tgBotToken, row::getTgBotToken)
             .withMappedColumnWhenPresent(moderationApiKeyValue, row::getModerationApiKeyValue)
@@ -226,6 +254,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(ttsSpeakerIdx).equalTo(row::getTtsSpeakerIdx)
                 .set(ttsSpeakerWav).equalTo(row::getTtsSpeakerWav)
                 .set(ttsSpeakerType).equalTo(row::getTtsSpeakerType)
+                .set(enableLive).equalTo(row::getEnableLive)
+                .set(liveModelId).equalTo(row::getLiveModelId)
+                .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
+                .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+                .set(liveParams).equalTo(row::getLiveParams)
+                .set(liveInitQuota).equalTo(row::getLiveInitQuota)
+                .set(liveQuotaType).equalTo(row::getLiveQuotaType)
                 .set(tgBotId).equalTo(row::getTgBotId)
                 .set(tgBotToken).equalTo(row::getTgBotToken)
                 .set(moderationApiKeyValue).equalTo(row::getModerationApiKeyValue)
@@ -257,6 +292,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(ttsSpeakerIdx).equalToWhenPresent(row::getTtsSpeakerIdx)
                 .set(ttsSpeakerWav).equalToWhenPresent(row::getTtsSpeakerWav)
                 .set(ttsSpeakerType).equalToWhenPresent(row::getTtsSpeakerType)
+                .set(enableLive).equalToWhenPresent(row::getEnableLive)
+                .set(liveModelId).equalToWhenPresent(row::getLiveModelId)
+                .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
+                .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+                .set(liveParams).equalToWhenPresent(row::getLiveParams)
+                .set(liveInitQuota).equalToWhenPresent(row::getLiveInitQuota)
+                .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
                 .set(tgBotId).equalToWhenPresent(row::getTgBotId)
                 .set(tgBotToken).equalToWhenPresent(row::getTgBotToken)
                 .set(moderationApiKeyValue).equalToWhenPresent(row::getModerationApiKeyValue)
@@ -288,6 +330,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(ttsSpeakerIdx).equalTo(row::getTtsSpeakerIdx)
             .set(ttsSpeakerWav).equalTo(row::getTtsSpeakerWav)
             .set(ttsSpeakerType).equalTo(row::getTtsSpeakerType)
+            .set(enableLive).equalTo(row::getEnableLive)
+            .set(liveModelId).equalTo(row::getLiveModelId)
+            .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
+            .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+            .set(liveParams).equalTo(row::getLiveParams)
+            .set(liveInitQuota).equalTo(row::getLiveInitQuota)
+            .set(liveQuotaType).equalTo(row::getLiveQuotaType)
             .set(tgBotId).equalTo(row::getTgBotId)
             .set(tgBotToken).equalTo(row::getTgBotToken)
             .set(moderationApiKeyValue).equalTo(row::getModerationApiKeyValue)
@@ -321,6 +370,13 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(ttsSpeakerIdx).equalToWhenPresent(row::getTtsSpeakerIdx)
             .set(ttsSpeakerWav).equalToWhenPresent(row::getTtsSpeakerWav)
             .set(ttsSpeakerType).equalToWhenPresent(row::getTtsSpeakerType)
+            .set(enableLive).equalToWhenPresent(row::getEnableLive)
+            .set(liveModelId).equalToWhenPresent(row::getLiveModelId)
+            .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
+            .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+            .set(liveParams).equalToWhenPresent(row::getLiveParams)
+            .set(liveInitQuota).equalToWhenPresent(row::getLiveInitQuota)
+            .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
             .set(tgBotId).equalToWhenPresent(row::getTgBotId)
             .set(tgBotToken).equalToWhenPresent(row::getTgBotToken)
             .set(moderationApiKeyValue).equalToWhenPresent(row::getModerationApiKeyValue)

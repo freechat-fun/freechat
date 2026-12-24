@@ -10,6 +10,7 @@ public enum ModelType {
     EMBEDDING,
     MODERATION,
     MULTIMODAL,
+    LIVE,
     UNKNOWN;
 
     public static ModelType of(String text) {

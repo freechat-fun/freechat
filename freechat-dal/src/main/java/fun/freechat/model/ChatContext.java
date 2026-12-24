@@ -28,6 +28,14 @@ public class ChatContext implements Serializable {
 
     private String quotaType;
 
+    private String liveApiKeyName;
+
+    private String liveApiKeyValue;
+
+    private Long liveQuota;
+
+    private String liveQuotaType;
+
     private Long tgUserId;
 
     private Long tgChatId;
@@ -276,6 +284,58 @@ public class ChatContext implements Serializable {
         this.ext = ext;
     }
 
+    public String getLiveApiKeyName() {
+        return liveApiKeyName;
+    }
+
+    public ChatContext withLiveApiKeyName(String liveApiKeyName) {
+        this.setLiveApiKeyName(liveApiKeyName);
+        return this;
+    }
+
+    public void setLiveApiKeyName(String liveApiKeyName) {
+        this.liveApiKeyName = liveApiKeyName;
+    }
+
+    public String getLiveApiKeyValue() {
+        return liveApiKeyValue;
+    }
+
+    public ChatContext withLiveApiKeyValue(String liveApiKeyValue) {
+        this.setLiveApiKeyValue(liveApiKeyValue);
+        return this;
+    }
+
+    public void setLiveApiKeyValue(String liveApiKeyValue) {
+        this.liveApiKeyValue = liveApiKeyValue;
+    }
+
+    public Long getLiveQuota() {
+        return liveQuota;
+    }
+
+    public ChatContext withLiveQuota(Long liveQuota) {
+        this.setLiveQuota(liveQuota);
+        return this;
+    }
+
+    public void setLiveQuota(Long liveQuota) {
+        this.liveQuota = liveQuota;
+    }
+
+    public String getLiveQuotaType() {
+        return liveQuotaType;
+    }
+
+    public ChatContext withLiveQuotaType(String liveQuotaType) {
+        this.setLiveQuotaType(liveQuotaType);
+        return this;
+    }
+
+    public void setLiveQuotaType(String liveQuotaType) {
+        this.liveQuotaType = liveQuotaType;
+    }
+
     @Override
     public boolean equals(Object that) {
         if (this == that) {
@@ -305,7 +365,11 @@ public class ChatContext implements Serializable {
             && (this.getUserProfile() == null ? other.getUserProfile() == null : this.getUserProfile().equals(other.getUserProfile()))
             && (this.getAbout() == null ? other.getAbout() == null : this.getAbout().equals(other.getAbout()))
             && (this.getApiKeyValue() == null ? other.getApiKeyValue() == null : this.getApiKeyValue().equals(other.getApiKeyValue()))
-            && (this.getExt() == null ? other.getExt() == null : this.getExt().equals(other.getExt()));
+            && (this.getExt() == null ? other.getExt() == null : this.getExt().equals(other.getExt()))
+            && (this.getLiveApiKeyName() == null ? other.getLiveApiKeyName() == null : this.getLiveApiKeyName().equals(other.getLiveApiKeyName()))
+            && (this.getLiveApiKeyValue() == null ? other.getLiveApiKeyValue() == null : this.getLiveApiKeyValue().equals(other.getLiveApiKeyValue()))
+            && (this.getLiveQuota() == null ? other.getLiveQuota() == null : this.getLiveQuota().equals(other.getLiveQuota()))
+            && (this.getLiveQuotaType() == null ? other.getLiveQuotaType() == null : this.getLiveQuotaType().equals(other.getLiveQuotaType()));
     }
 
     @Override
@@ -330,6 +394,10 @@ public class ChatContext implements Serializable {
         result = prime * result + ((getAbout() == null) ? 0 : getAbout().hashCode());
         result = prime * result + ((getApiKeyValue() == null) ? 0 : getApiKeyValue().hashCode());
         result = prime * result + ((getExt() == null) ? 0 : getExt().hashCode());
+        result = prime * result + ((getLiveApiKeyName() == null) ? 0 : getLiveApiKeyName().hashCode());
+        result = prime * result + ((getLiveApiKeyValue() == null) ? 0 : getLiveApiKeyValue().hashCode());
+        result = prime * result + ((getLiveQuota() == null) ? 0 : getLiveQuota().hashCode());
+        result = prime * result + ((getLiveQuotaType() == null) ? 0 : getLiveQuotaType().hashCode());
         return result;
     }
 
@@ -357,6 +425,9 @@ public class ChatContext implements Serializable {
         sb.append(", about=").append(about);
         sb.append(", apiKeyValue=").append(apiKeyValue);
         sb.append(", ext=").append(ext);
+        sb.append(", liveApiKeyName=").append(liveApiKeyName);
+        sb.append(", liveQuota=").append(liveQuota);
+        sb.append(", liveQuotaType=").append(liveQuotaType);
         sb.append(", serialVersionUID=").append(serialVersionUID);
         sb.append("]");
         return sb.toString();

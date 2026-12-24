@@ -134,6 +134,9 @@ public class ChatServiceImpl implements ChatService {
                 .withBackendId(backendId)
                 .withQuota(backend.getInitQuota())
                 .withQuotaType(backend.getQuotaType())
+                .withLiveQuota(backend.getLiveInitQuota() == null ? 0L : backend.getLiveInitQuota())
+                .withLiveQuotaType(
+                        StringUtils.isBlank(backend.getLiveQuotaType()) ? "seconds" : backend.getLiveQuotaType())
                 .withExt(ext);
 
         ChatContext persistentContext = chatContextService.create(context);

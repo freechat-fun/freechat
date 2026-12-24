@@ -65,11 +65,13 @@ public class ChatContextServiceImpl implements ChatContextService {
         LocalDateTime now = LocalDateTime.now();
         String id = IdUtils.newId();
         String origApiKeyValue = context.getApiKeyValue();
+        String origLiveApiKeyValue = context.getLiveApiKeyValue();
         int rows = chatContextMapper.insertSelective(context.withApiKeyValue(encryptionService.encrypt(origApiKeyValue))
+                .withLiveApiKeyValue(encryptionService.encrypt(origLiveApiKeyValue))
                 .withGmtCreate(now)
                 .withGmtModified(now)
                 .withChatId(id));
-        return rows > 0 ? context.withApiKeyValue(origApiKeyValue) : null;
+        return rows > 0 ? context.withApiKeyValue(origApiKeyValue).withLiveApiKeyValue(origLiveApiKeyValue) : null;
     }
 
     @Override
@@ -80,16 +82,19 @@ public class ChatContextServiceImpl implements ChatContextService {
             key = ChatSessionServiceImpl.CACHE_KEY_SPEL_PREFIX + "#p0.chatId")
     public boolean update(ChatContext context) {
         String origApiKeyValue = context.getApiKeyValue();
+        String origLiveApiKeyValue = context.getLiveApiKeyValue();
         var lock = queueManager.coordinationLock(context.getChatId());
         lock.lock(); // Watchdog lease; queued callers reenter on the owning thread. Never drain here.
         try {
             boolean updated =
                     lifecycle.updateContext(context.withApiKeyValue(encryptionService.encrypt(origApiKeyValue))
+                            .withLiveApiKeyValue(encryptionService.encrypt(origLiveApiKeyValue))
                             .withGmtModified(LocalDateTime.now()));
             evictContextCaches(context.getChatId());
             return updated;
         } finally {
             context.setApiKeyValue(origApiKeyValue);
+            context.setLiveApiKeyValue(origLiveApiKeyValue);
             lock.unlock();
         }
     }
@@ -134,7 +139,8 @@ public class ChatContextServiceImpl implements ChatContextService {
     public ChatContext get(String chatId) {
         return chatContextMapper
                 .selectByPrimaryKey(chatId)
-                .map(context -> context.withApiKeyValue(encryptionService.decrypt(context.getApiKeyValue())))
+                .map(context -> context.withApiKeyValue(encryptionService.decrypt(context.getApiKeyValue()))
+                        .withLiveApiKeyValue(encryptionService.decrypt(context.getLiveApiKeyValue())))
                 .orElse(null);
     }
 
@@ -146,7 +152,10 @@ public class ChatContextServiceImpl implements ChatContextService {
                                 ChatContextDynamicSqlSupport.gmtRead.descending(),
                                 ChatContextDynamicSqlSupport.gmtCreate.descending()))
                 .stream()
-                .peek(context -> context.setApiKeyValue(encryptionService.decrypt(context.getApiKeyValue())))
+                .peek(context -> {
+                    context.setApiKeyValue(encryptionService.decrypt(context.getApiKeyValue()));
+                    context.setLiveApiKeyValue(encryptionService.decrypt(context.getLiveApiKeyValue()));
+                })
                 .toList();
     }
 

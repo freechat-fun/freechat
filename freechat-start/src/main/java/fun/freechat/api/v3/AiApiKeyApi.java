@@ -2,8 +2,10 @@ package fun.freechat.api.v3;
 
 import fun.freechat.api.dto.AiApiKeyCreateDTO;
 import fun.freechat.api.dto.AiApiKeyInfoDTO;
+import fun.freechat.api.dto.LiveModelCapabilityDTO;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.service.ai.AiApiKeyService;
+import fun.freechat.service.chat.live.LiveCapabilityCatalog;
 import fun.freechat.service.enums.ModelProvider;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +29,9 @@ import org.springframework.web.server.ResponseStatusException;
 public class AiApiKeyApi {
     @Autowired
     private AiApiKeyService aiApiKeyService;
+
+    @Autowired
+    private LiveCapabilityCatalog liveCapabilityCatalog;
 
     @Operation(
             operationId = "addAiApiKey",
@@ -99,6 +104,21 @@ public class AiApiKeyApi {
             @Parameter(description = "Model provider") @PathVariable("provider") @NotBlank String provider) {
         return aiApiKeyService.list(AccountUtils.currentUser(), ModelProvider.of(provider)).stream()
                 .map(AiApiKeyInfoDTO::from)
+                .toList();
+    }
+
+    @Operation(
+            operationId = "listLiveCapabilities",
+            summary = "List Realtime Live Model Capabilities",
+            description =
+                    "Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, "
+                            + "video/screen support flags, and default baseUrl.")
+    @GetMapping("/live/capabilities")
+    public List<LiveModelCapabilityDTO> listLiveCapabilities(
+            @Parameter(description = "Optional provider filter") @RequestParam(value = "provider", required = false)
+                    String provider) {
+        return liveCapabilityCatalog.listCapabilities(provider).stream()
+                .map(LiveModelCapabilityDTO::from)
                 .toList();
     }
 }

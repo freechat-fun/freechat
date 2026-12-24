@@ -50,6 +50,18 @@ public class ChatContextDTO extends TraceableDTO {
     @Schema(description = "Quota type: messages | tokens | none (not limited)")
     private String quotaType;
 
+    @Schema(description = "Live API-KEY name for chatter BYOK")
+    private String liveApiKeyName;
+
+    @Schema(description = "Masked Live API-KEY value for chatter BYOK")
+    private String liveApiKeyValue;
+
+    @Schema(description = "Live trial quota of this chat in seconds")
+    private Long liveQuota;
+
+    @Schema(description = "Live quota type: seconds | none")
+    private String liveQuotaType;
+
     @Schema(description = "Extra info for this session")
     private String ext;
 
@@ -58,6 +70,10 @@ public class ChatContextDTO extends TraceableDTO {
             return null;
         }
 
-        return CommonUtils.convert(chatContext, ChatContextDTO.class);
+        ChatContextDTO dto = CommonUtils.convert(chatContext, ChatContextDTO.class);
+        if (dto != null) {
+            dto.setLiveApiKeyValue(fun.freechat.service.util.InfoUtils.desensitize(chatContext.getLiveApiKeyValue()));
+        }
+        return dto;
     }
 }

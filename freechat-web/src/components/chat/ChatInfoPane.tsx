@@ -33,6 +33,8 @@ type ChatInfoPaneProps = {
   memoryUsage?: MemoryUsageDTO;
   apiKeyValue?: string;
   onApiKeyChanged?: (key: string) => void;
+  liveApiKeyValue?: string;
+  onLiveApiKeyChanged?: (key: string) => void;
   onSave?: (
     userNickname: string,
     userProfile: string,
@@ -45,7 +47,15 @@ type ChatInfoPaneProps = {
 export default function ChatInfoPane(props: ChatInfoPaneProps) {
   const { t } = useTranslation(['chat', 'character']);
 
-  const { session, memoryUsage, apiKeyValue, onApiKeyChanged, onSave } = props;
+  const {
+    session,
+    memoryUsage,
+    apiKeyValue,
+    onApiKeyChanged,
+    liveApiKeyValue,
+    onLiveApiKeyChanged,
+    onSave,
+  } = props;
 
   const [userNickname, setUserNickname] = useState(
     session?.context?.userNickname ?? ''
@@ -121,6 +131,8 @@ export default function ChatInfoPane(props: ChatInfoPaneProps) {
         memoryUsage={memoryUsage}
         apiKeyValue={apiKeyValue}
         setApiKeyValue={onApiKeyChanged}
+        liveApiKeyValue={liveApiKeyValue}
+        setLiveApiKeyValue={onLiveApiKeyChanged}
       />
 
       <Divider sx={{ my: 2 }}>

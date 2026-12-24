@@ -117,6 +117,21 @@ chat:
     defaultMaxOverlapSize: 30
     maxResults: 1
     minScore: 0.3
+  live:
+    allowedProviders:
+      - open_ai
+    allowedHosts:
+      - api.openai.com
+    maxDuration: PT15M
+    creatorTrialMaxDuration: PT5M
+    closeTimeout: PT30S
+    closeBuffer: PT2S
+    quotaWarningBefore: PT30S
+    lease: PT60S
+    transcriptFlushInterval: PT5S
+    maxConcurrentPerUser: 1
+    videoQuotaMultiplier: 1.0
+    storeRawMedia: false
 embedding:
   milvus:
     retrieveEmbeddingsOnSearch: false

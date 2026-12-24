@@ -48,6 +48,8 @@ class ApiV3CoexistenceTest {
                 v3Classes.keySet().containsAll(v2Classes.keySet()),
                 "v3 API classes must cover all legacy v2 API classes plus new v3-only controllers");
         assertTrue(v3Classes.containsKey("ChatRunApi"), "Expected new v3 ChatRunApi registered");
+        assertTrue(v3Classes.containsKey("ChatTaskApi"), "Expected new v3 ChatTaskApi registered");
+        assertTrue(v3Classes.containsKey("LiveChatApi"), "Expected new v3 LiveChatApi registered");
 
         for (var entry : v2Classes.entrySet()) {
             Class<?> v2Type = entry.getValue();

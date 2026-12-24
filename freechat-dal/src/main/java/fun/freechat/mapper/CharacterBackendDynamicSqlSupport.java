@@ -52,6 +52,20 @@ public final class CharacterBackendDynamicSqlSupport {
 
     public static final SqlColumn<String> ttsSpeakerType = characterBackend.ttsSpeakerType;
 
+    public static final SqlColumn<Byte> enableLive = characterBackend.enableLive;
+
+    public static final SqlColumn<String> liveModelId = characterBackend.liveModelId;
+
+    public static final SqlColumn<String> liveApiKeyName = characterBackend.liveApiKeyName;
+
+    public static final SqlColumn<String> liveApiKeyValue = characterBackend.liveApiKeyValue;
+
+    public static final SqlColumn<String> liveParams = characterBackend.liveParams;
+
+    public static final SqlColumn<Long> liveInitQuota = characterBackend.liveInitQuota;
+
+    public static final SqlColumn<String> liveQuotaType = characterBackend.liveQuotaType;
+
     public static final SqlColumn<Long> tgBotId = characterBackend.tgBotId;
 
     public static final SqlColumn<String> tgBotToken = characterBackend.tgBotToken;
@@ -108,6 +122,20 @@ public final class CharacterBackendDynamicSqlSupport {
         public final SqlColumn<String> ttsSpeakerWav = column("tts_speaker_wav", JDBCType.VARCHAR).withJavaProperty("ttsSpeakerWav");
 
         public final SqlColumn<String> ttsSpeakerType = column("tts_speaker_type", JDBCType.VARCHAR).withJavaProperty("ttsSpeakerType");
+
+        public final SqlColumn<Byte> enableLive = column("enable_live", JDBCType.TINYINT).withJavaProperty("enableLive");
+
+        public final SqlColumn<String> liveModelId = column("live_model_id", JDBCType.VARCHAR).withJavaProperty("liveModelId");
+
+        public final SqlColumn<String> liveApiKeyName = column("live_api_key_name", JDBCType.VARCHAR).withJavaProperty("liveApiKeyName");
+
+        public final SqlColumn<String> liveApiKeyValue = column("live_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("liveApiKeyValue");
+
+        public final SqlColumn<String> liveParams = column("live_params", JDBCType.LONGVARCHAR).withJavaProperty("liveParams");
+
+        public final SqlColumn<Long> liveInitQuota = column("live_init_quota", JDBCType.BIGINT).withJavaProperty("liveInitQuota");
+
+        public final SqlColumn<String> liveQuotaType = column("live_quota_type", JDBCType.VARCHAR).withJavaProperty("liveQuotaType");
 
         public final SqlColumn<Long> tgBotId = column("tg_bot_id", JDBCType.BIGINT).withJavaProperty("tgBotId");
 

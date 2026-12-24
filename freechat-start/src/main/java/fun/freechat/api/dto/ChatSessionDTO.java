@@ -51,6 +51,21 @@ public class ChatSessionDTO {
     @Schema(description = "Enable character tts feature or not")
     private Boolean isTtsEnabled;
 
+    @Schema(description = "Enable realtime Live voice/video feature or not")
+    private Boolean isLiveEnabled;
+
+    @Schema(description = "Realtime Live model provider (read-only; never exposes secrets)")
+    private String liveProvider;
+
+    @Schema(description = "Whether realtime Live video input is enabled on this backend")
+    private Boolean liveVideoEnabled;
+
+    @Schema(description = "Whether realtime Live screen share is enabled on this backend")
+    private Boolean liveScreenEnabled;
+
+    @Schema(description = "Whether chatter can supply their own Live API Key (BYOK)")
+    private Boolean isCustomizedLiveApiKeyEnabled;
+
     public static ChatSessionDTO from(
             Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
             String provider,
@@ -59,6 +74,34 @@ public class ChatSessionDTO {
             Boolean isDebugEnabled,
             Boolean isCustomizedApiKeyEnabled,
             Boolean isTtsEnabled) {
+        return from(
+                chatItem,
+                provider,
+                proactiveChatWaitingTime,
+                senderStatus,
+                isDebugEnabled,
+                isCustomizedApiKeyEnabled,
+                isTtsEnabled,
+                false,
+                null,
+                false,
+                false,
+                false);
+    }
+
+    public static ChatSessionDTO from(
+            Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
+            String provider,
+            Integer proactiveChatWaitingTime,
+            String senderStatus,
+            Boolean isDebugEnabled,
+            Boolean isCustomizedApiKeyEnabled,
+            Boolean isTtsEnabled,
+            Boolean isLiveEnabled,
+            String liveProvider,
+            Boolean liveVideoEnabled,
+            Boolean liveScreenEnabled,
+            Boolean isCustomizedLiveApiKeyEnabled) {
         if (chatItem == null || chatItem.getLeft() == null) {
             return null;
         }
@@ -78,6 +121,11 @@ public class ChatSessionDTO {
                 .isDebugEnabled(isDebugEnabled)
                 .isCustomizedApiKeyEnabled(isCustomizedApiKeyEnabled)
                 .isTtsEnabled(isTtsEnabled)
+                .isLiveEnabled(isLiveEnabled)
+                .liveProvider(liveProvider)
+                .liveVideoEnabled(liveVideoEnabled)
+                .liveScreenEnabled(liveScreenEnabled)
+                .isCustomizedLiveApiKeyEnabled(isCustomizedLiveApiKeyEnabled)
                 .build();
     }
 }

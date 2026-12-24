@@ -34,6 +34,7 @@ export default function Chats() {
   const [chatIdDeleted, setChatIdDeleted] = useState<string | null>();
   const [selectedSession, setSelectedSession] = useState<ChatSessionDTO>();
   const [apiKeyValue, setApiKeyValue] = useState('');
+  const [liveApiKeyValue, setLiveApiKeyValue] = useState('');
   const [memoryUsage, setMemoryUsage] = useState<MemoryUsageDTO>();
   const [fullscreenMode, setFullscreenMode] = useState(false);
 
@@ -44,6 +45,10 @@ export default function Chats() {
       (session) => session.context?.chatId === selectedChatId
     );
     setApiKeyValue(newSelectedSession?.context?.apiKeyValue ?? '');
+    const liveCtx = newSelectedSession?.context as
+      | { liveApiKeyValue?: string }
+      | undefined;
+    setLiveApiKeyValue(liveCtx?.liveApiKeyValue ?? '');
     setSelectedSession(newSelectedSession);
     if (selectedChatId) {
       chatApi?.getMemoryUsage(selectedChatId).then(setMemoryUsage);
@@ -84,6 +89,31 @@ export default function Chats() {
 
       const context = { ...selectedSession.context, apiKeyValue: key };
       const newSelectedSession = { ...selectedSession, context };
+      setSelectedSession(newSelectedSession);
+    });
+  }
+
+  function handleLiveApiKeyChanged(key: string): void {
+    if (!selectedChatId) {
+      return;
+    }
+
+    const request = new ChatUpdateDTO() as ChatUpdateDTO & {
+      liveApiKeyValue?: string;
+    };
+    request.liveApiKeyValue = key;
+
+    chatApi?.updateChat(selectedChatId, request).then((resp) => {
+      if (!resp || !selectedSession?.context) {
+        return;
+      }
+
+      const context = {
+        ...selectedSession.context,
+        liveApiKeyValue: key,
+      };
+      const newSelectedSession = { ...selectedSession, context };
+      setLiveApiKeyValue(key);
       setSelectedSession(newSelectedSession);
     });
   }
@@ -269,6 +299,8 @@ export default function Chats() {
           memoryUsage={memoryUsage}
           apiKeyValue={apiKeyValue}
           onApiKeyChanged={handleApiKeyChanged}
+          liveApiKeyValue={liveApiKeyValue}
+          onLiveApiKeyChanged={handleLiveApiKeyChanged}
           onSave={handleChatUpdate}
         />
       </Box>

@@ -143,7 +143,7 @@ public final class MemoryLifecycleRepository {
     private static boolean memoryInputsChanged(ChatContext previous, ChatContext patch) {
         // Match selective-update semantics: null means unchanged, while an empty string is a write.
         // These are the context inputs consumed by MemoryModelResolver/ordinary model construction.
-        // ext, timestamps, Telegram routing and quota do not change the memory identity or baseline.
+        // ext, timestamps, Telegram routing, quota, and liveApiKey*/liveQuota* do not change LTM identity or baseline.
         return changed(previous.getUserId(), patch.getUserId())
                 || changed(previous.getBackendId(), patch.getBackendId())
                 || changed(previous.getUserNickname(), patch.getUserNickname())
