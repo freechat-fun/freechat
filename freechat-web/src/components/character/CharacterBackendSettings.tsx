@@ -202,15 +202,19 @@ const CharacterBackendSettings = forwardRef<
     setEnableTelegramBot(!!backend?.tgBotToken);
     setImageModelId(backend?.imageModelId ?? '');
     const liveFields = backend as (CharacterBackendDetailsDTO & LiveBackendFields) | undefined;
-    setEnableLive(Boolean(liveFields?.enableLive));
+    const isLiveEnabled = Boolean(liveFields?.enableLive);
+    setEnableLive(isLiveEnabled);
     setLiveModelId(liveFields?.liveModelId ?? '');
     setLiveApiKeyName(liveFields?.liveApiKeyName ?? '');
     setLiveApiKeyValue(liveFields?.liveApiKeyValue ?? '');
     setLiveParams(parseLiveParams(liveFields?.liveParams));
     setEnableLiveQuota(liveFields?.liveQuotaType !== 'none');
-    setLiveInitQuotaMinutes(
-      Math.round((liveFields?.liveInitQuota ?? 300) / 60)
-    );
+    const rawLiveQuota = liveFields?.liveInitQuota;
+    const effectiveLiveQuota =
+      !isLiveEnabled && (rawLiveQuota == null || rawLiveQuota === 0)
+        ? 300
+        : (rawLiveQuota ?? 300);
+    setLiveInitQuotaMinutes(Math.round(effectiveLiveQuota / 60));
     if (backend?.chatPromptTaskId) {
       promptTaskApi
         ?.getPromptTask(backend?.chatPromptTaskId)
@@ -588,7 +592,13 @@ const CharacterBackendSettings = forwardRef<
             <Switch
               checked={enableLive}
               sx={{ ml: 'auto' }}
-              onChange={() => setEnableLive(!enableLive)}
+              onChange={() => {
+                const next = !enableLive;
+                setEnableLive(next);
+                if (next && enableLiveQuota && liveInitQuotaMinutes <= 0) {
+                  setLiveInitQuotaMinutes(5);
+                }
+              }}
             />
           </DynamicFlexBox>
 

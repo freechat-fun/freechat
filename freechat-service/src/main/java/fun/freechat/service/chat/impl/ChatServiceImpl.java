@@ -5,6 +5,7 @@ import static dev.langchain4j.data.message.ChatMessageType.USER;
 import static fun.freechat.service.chat.ChatService.asMemoryId;
 import static fun.freechat.service.enums.ChatVar.*;
 import static fun.freechat.service.util.PromptUtils.toSingleText;
+import static fun.freechat.util.ByteUtils.isTrue;
 
 import dev.langchain4j.data.message.*;
 import dev.langchain4j.data.segment.TextSegment;
@@ -134,9 +135,16 @@ public class ChatServiceImpl implements ChatService {
                 .withBackendId(backendId)
                 .withQuota(backend.getInitQuota())
                 .withQuotaType(backend.getQuotaType())
-                .withLiveQuota(backend.getLiveInitQuota() == null ? 0L : backend.getLiveInitQuota())
+                .withLiveQuota(
+                        isTrue(backend.getEnableLive())
+                                ? (backend.getLiveInitQuota() == null ? 0L : backend.getLiveInitQuota())
+                                : 0L)
                 .withLiveQuotaType(
-                        StringUtils.isBlank(backend.getLiveQuotaType()) ? "seconds" : backend.getLiveQuotaType())
+                        isTrue(backend.getEnableLive())
+                                ? (StringUtils.isBlank(backend.getLiveQuotaType())
+                                        ? "seconds"
+                                        : backend.getLiveQuotaType())
+                                : null)
                 .withExt(ext);
 
         ChatContext persistentContext = chatContextService.create(context);

@@ -346,14 +346,24 @@ public class LiveCoordinator {
             // Enforce video/screen feature toggles & creator-quota video BYOK isolation (L13)
             validateRequestedMedia(request.videoInput(), request.screenInput(), liveParams, credential.billingMode());
 
-            // Lazy backfill legacy chat_context rows where live_quota_type IS NULL (L12)
+            // Lazy backfill legacy chat_context rows where live_quota_type IS NULL, or chats created before the
+            // creator enabled Live on the backend (stuck at 0 seconds with 0 usage while backend now grants quota).
+            long backendQuota = backend.getLiveInitQuota() == null ? 0L : backend.getLiveInitQuota();
+            String backendQuotaType =
+                    StringUtils.isBlank(backend.getLiveQuotaType()) ? "seconds" : backend.getLiveQuotaType();
+            boolean chatHasZeroSecondsQuota = "seconds".equalsIgnoreCase(chatContext.getLiveQuotaType())
+                    && (chatContext.getLiveQuota() == null || chatContext.getLiveQuota() <= 0L);
+            boolean backendGrantsQuota = "none".equalsIgnoreCase(backendQuotaType) || backendQuota > 0L;
             if (chatContext.getLiveQuotaType() == null) {
-                long backfillQuota = backend.getLiveInitQuota() == null ? 0L : backend.getLiveInitQuota();
-                String backfillType =
-                        StringUtils.isBlank(backend.getLiveQuotaType()) ? "seconds" : backend.getLiveQuotaType();
-                liveMapper.backfillLiveQuotaIfNull(chatContext.getChatId(), backfillQuota, backfillType);
-                chatContext.setLiveQuota(backfillQuota);
-                chatContext.setLiveQuotaType(backfillType);
+                liveMapper.backfillLiveQuotaIfNull(chatContext.getChatId(), backendQuota, backendQuotaType);
+                chatContext.setLiveQuota(backendQuota);
+                chatContext.setLiveQuotaType(backendQuotaType);
+            } else if (chatHasZeroSecondsQuota
+                    && backendGrantsQuota
+                    && getChatLiveUsageSeconds(chatContext.getChatId()).compareTo(BigDecimal.ZERO) == 0) {
+                liveMapper.syncUninitializedLiveQuota(chatContext.getChatId(), backendQuota, backendQuotaType);
+                chatContext.setLiveQuota(backendQuota);
+                chatContext.setLiveQuotaType(backendQuotaType);
             }
 
             String requestHash = sha256Hex(canonicalRequest(request, liveModel.getModelId()));
