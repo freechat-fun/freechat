@@ -11,20 +11,21 @@ It is recommended to run [Ollama](https://ollama.com/) + FreeChat locally to tes
 
 ## Features
 - Primarily uses Java and emphasizes **security, robustness, scalability, traceability, and maintainability**.
-- Boasts **account systems and permission management**, supporting OAuth2 authentication. Introduces the "organization" concept and related permission constraint functions.
-- Extensively employs distributed technologies and caching to support **high concurrency** access.
+- Boasts **account systems and permission management**, supporting OAuth2 authentication, organizations, and fine-grained permission constraints.
+- Extensively employs distributed technologies, caching, and a **durable Chat Harness** to support **high concurrency** access.
+- Supports major **multi-provider LLMs** including **OpenAI**, **Google AI (Gemini)**, **Alibaba Cloud DashScope (Qwen)**, and local **Ollama** models.
 - Provides flexible character customization options, supports direct intervention in prompts, and supports **configuring multiple backends for each character**.
-- **Offers a comprehensive range of Open APIs**, with [more than 180 methods](https://freechat.fun/w/docs) and provides java/python/typescript SDKs. These methods enable easy construction of systems for end-users.
-- Supports **tools, skills** and **connectors(MCP)**.
+- **Offers a comprehensive range of Open APIs (v3)**, with [more than 180 methods](https://freechat.fun/w/docs) and Java/Python/TypeScript SDKs, enabling easy construction of systems for end-users.
+- Supports **full-duplex realtime voice & video calls (Live)** with streaming captions, camera/screen sharing, and interruption across **OpenAI Realtime**, **Google Gemini Live**, and **DashScope Realtime**.
+- Supports **standalone image generation models** (DashScope Qwen-Image, OpenAI GPT-Image, Google Gemini Image) for dynamic character photo generation and mixed text-and-image replies.
+- Supports **tools, skills**, and **connectors (MCP)**.
 - Supports setting **RAG** (Retrieval Augmented Generation) for characters.
-- Supports **long-term memory, preset memory** for characters.
+- Supports **long-term memory and preset memory** for characters.
 - Supports characters evoking **proactive chat**.
-- Supports **automatic image generation** for characters and replies with mixed text and image messages.
-- Supports setting **quota limits** for characters.
+- Supports **multi-tenant quota limits** (chat messages/tokens and Live call trial duration).
 - Supports characters **importing and exporting**.
 - Supports **character-to-character chats**.
-- Supports **character voices**.
-- Supports chatting with characters via **Telegram**.
+- Supports chatting with characters via **Telegram** (and custom messaging channels).
 - Supports individual **debugging and sharing prompts**.
 
 To connect another messaging service, see the [channel plugin developer guide](docs/channel-plugins.md).
@@ -54,7 +55,7 @@ flowchart TD
     E --> H(Long Term Memory Settings)
     E --> I(Quota Limit)
     E --> J(Chat/Greeting Prompt Tasks)
-    E --> P(Album/TTS Tools)
+    E --> P(Album / Image / Live)
     E --> L(Moderation Settings)
     J --> M(Model & Parameters)
     J --> N(API Keys)
@@ -226,7 +227,7 @@ Refer to [FreeChatApiContext.tsx](https://github.com/freechat-fun/freechat/blob/
 | ---- | ----
 | Application Framework | [Spring Boot](https://spring.io/projects/spring-boot/)
 | LLM Framework | [LangChain4j](https://docs.langchain4j.dev/)
-| Model Providers | [Ollama](https://ollama.com/), [OpenAI](https://platform.openai.com/), [Azure OpenAI](https://oai.azure.com/), [DashScope(Alibaba)](https://dashscope.aliyun.com/)
+| Model Providers | [Ollama](https://ollama.com/), [OpenAI](https://platform.openai.com/), [Google AI](https://ai.google.dev/), [DashScope(Alibaba)](https://dashscope.aliyun.com/)
 | Channels | [Telegram](https://github.com/rubenlagus/TelegramBots)
 | Database Systems | [MySQL](https://www.mysql.com/), [Redis](https://redis.io/), [Milvus](https://milvus.io/)
 | Monitoring & Alerting | [Kube State Metrics](https://kubernetes.io/docs/concepts/cluster-administration/kube-state-metrics/), [Prometheus](https://prometheus.io/), [Promtail](https://grafana.com/docs/loki/latest/send-data/promtail/), [Loki](https://grafana.com/oss/loki/), [Grafana](https://grafana.com/)
