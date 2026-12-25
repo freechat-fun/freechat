@@ -422,7 +422,10 @@ public class TranscriptAssembler {
     }
 
     private static String normalizeDirection(String direction) {
-        if ("out".equalsIgnoreCase(direction) || "output".equalsIgnoreCase(direction)) {
+        if ("out".equalsIgnoreCase(direction)
+                || "output".equalsIgnoreCase(direction)
+                || "assistant".equalsIgnoreCase(direction)
+                || "model".equalsIgnoreCase(direction)) {
             return "out";
         }
         return "in";

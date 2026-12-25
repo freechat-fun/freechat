@@ -499,6 +499,22 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
                             listener.onSessionClosed(usage != null ? usage : elapsedSeconds(), reason);
                         }
                     }
+                    case "session.input_transcript.delta" -> {
+                        String delta = msg.path("delta").asText("");
+                        if (StringUtils.isNotEmpty(delta)) {
+                            long startMs = msg.path("start_ms").asLong(nowMs);
+                            long endMs = msg.path("end_ms").asLong(nowMs);
+                            listener.onTranscriptDelta(eventId, "user", startMs, endMs, delta);
+                        }
+                    }
+                    case "session.output_transcript.delta" -> {
+                        String delta = msg.path("delta").asText("");
+                        if (StringUtils.isNotEmpty(delta)) {
+                            long startMs = msg.path("start_ms").asLong(nowMs);
+                            long endMs = msg.path("end_ms").asLong(nowMs);
+                            listener.onTranscriptDelta(eventId, "assistant", startMs, endMs, delta);
+                        }
+                    }
                     case "conversation.item.input_audio_transcription.completed" -> {
                         String transcript = msg.path("transcript").asText("");
                         if (StringUtils.isNotBlank(transcript)) {
@@ -507,7 +523,7 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
                     }
                     case "response.output_audio_transcript.delta", "response.audio_transcript.delta" -> {
                         String delta = msg.path("delta").asText("");
-                        if (StringUtils.isNotBlank(delta)) {
+                        if (StringUtils.isNotEmpty(delta)) {
                             listener.onTranscriptDelta(eventId, "assistant", nowMs, nowMs, delta);
                         }
                     }
@@ -518,7 +534,7 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
                     default -> {
                         if (type.contains("transcript") && msg.has("delta")) {
                             String delta = msg.path("delta").asText("");
-                            if (StringUtils.isNotBlank(delta)) {
+                            if (StringUtils.isNotEmpty(delta)) {
                                 String direction =
                                         type.contains("input") || type.contains("user") ? "user" : "assistant";
                                 listener.onTranscriptDelta(eventId, direction, nowMs, nowMs, delta);

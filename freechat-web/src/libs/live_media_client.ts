@@ -161,8 +161,11 @@ export class LiveMediaClient {
   private eventSource: EventSource | null = null;
 
   // Caption buffer for streaming deltas
+  private activeUserCaptionId: string | null = null;
+  private activeUserCaptionText = '';
   private activeAssistantCaptionId: string | null = null;
   private activeAssistantCaptionText = '';
+  private seenTranscriptEventIds: Set<string> = new Set();
 
   constructor(options: {
     serverUrl: string;
@@ -486,40 +489,95 @@ export class LiveMediaClient {
     }
   }
 
+  private appendStreamingCaption(
+    role: 'user' | 'assistant',
+    delta: string,
+    eventId?: string
+  ): void {
+    if (!delta) {
+      return;
+    }
+    if (eventId) {
+      if (this.seenTranscriptEventIds.has(eventId)) {
+        return;
+      }
+      this.seenTranscriptEventIds.add(eventId);
+      if (this.seenTranscriptEventIds.size > 500) {
+        const oldest = this.seenTranscriptEventIds.values().next().value;
+        if (oldest !== undefined) {
+          this.seenTranscriptEventIds.delete(oldest);
+        }
+      }
+    }
+
+    if (role === 'user') {
+      if (this.activeAssistantCaptionId) {
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
+        this.callbacks.onAssistantSpeaking?.(false);
+      }
+      if (!this.activeUserCaptionId) {
+        this.activeUserCaptionId = randomId('cap_u');
+        this.activeUserCaptionText = '';
+      }
+      this.activeUserCaptionText += delta;
+      this.callbacks.onCaption?.({
+        id: this.activeUserCaptionId,
+        role: 'user',
+        text: this.activeUserCaptionText,
+        timestamp: Date.now(),
+      });
+    } else {
+      if (this.activeUserCaptionId) {
+        this.activeUserCaptionId = null;
+        this.activeUserCaptionText = '';
+      }
+      this.callbacks.onAssistantSpeaking?.(true);
+      if (!this.activeAssistantCaptionId) {
+        this.activeAssistantCaptionId = randomId('cap_a');
+        this.activeAssistantCaptionText = '';
+      }
+      this.activeAssistantCaptionText += delta;
+      this.callbacks.onCaption?.({
+        id: this.activeAssistantCaptionId,
+        role: 'assistant',
+        text: this.activeAssistantCaptionText,
+        timestamp: Date.now(),
+      });
+    }
+  }
+
   private handleOpenAiDataChannelMessage(raw: string): void {
     try {
       const msg = JSON.parse(raw) as Record<string, unknown>;
       const type = String(msg.type || '');
+      const eventId = msg.event_id ? String(msg.event_id) : undefined;
       if (type === 'conversation.item.input_audio_transcription.completed') {
         const transcript = String(msg.transcript || '').trim();
         if (transcript) {
-          this.callbacks.onCaption?.({
-            id: randomId('cap_u'),
-            role: 'user',
-            text: transcript,
-            timestamp: Date.now(),
-          });
+          this.activeUserCaptionId = null;
+          this.activeUserCaptionText = '';
+          this.appendStreamingCaption('user', transcript, eventId);
+          this.activeUserCaptionId = null;
+          this.activeUserCaptionText = '';
         }
+      } else if (type === 'session.input_transcript.delta') {
+        this.appendStreamingCaption('user', String(msg.delta || ''), eventId);
       } else if (
+        type === 'session.output_transcript.delta' ||
         type === 'response.output_audio_transcript.delta' ||
         type === 'response.audio_transcript.delta'
       ) {
-        const delta = String(msg.delta || '');
-        if (delta) {
-          this.callbacks.onAssistantSpeaking?.(true);
-          if (!this.activeAssistantCaptionId) {
-            this.activeAssistantCaptionId = randomId('cap_a');
-            this.activeAssistantCaptionText = '';
-          }
-          this.activeAssistantCaptionText += delta;
-          this.callbacks.onCaption?.({
-            id: this.activeAssistantCaptionId,
-            role: 'assistant',
-            text: this.activeAssistantCaptionText,
-            timestamp: Date.now(),
-          });
-        }
+        this.appendStreamingCaption(
+          'assistant',
+          String(msg.delta || ''),
+          eventId
+        );
+      } else if (type === 'session.input_transcript.done') {
+        this.activeUserCaptionId = null;
+        this.activeUserCaptionText = '';
       } else if (
+        type === 'session.output_transcript.done' ||
         type === 'response.output_audio_transcript.done' ||
         type === 'response.done' ||
         type === 'output_audio_buffer.stopped'
@@ -528,6 +586,8 @@ export class LiveMediaClient {
         this.activeAssistantCaptionText = '';
         this.callbacks.onAssistantSpeaking?.(false);
       } else if (type === 'input_audio_buffer.speech_started') {
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
         this.callbacks.onAssistantSpeaking?.(false);
       }
     } catch {
@@ -677,15 +737,10 @@ export class LiveMediaClient {
       };
 
       ws.onerror = () => {
-        if (!setupDone) {
-          window.clearTimeout(timer);
-          reject({
-            code: 'LIVE_WS_ERROR',
-            message: 'WebSocket connection to Google Gemini Live failed.',
-          });
-        } else if (!this.disposed) {
+        if (setupDone && !this.disposed) {
           this.emitError('LIVE_DISCONNECTED', 'Gemini Live WebSocket error.');
         }
+        // During setup, let ws.onclose report the exact WebSocket close code/reason.
       };
 
       ws.onclose = (ev) => {
@@ -867,14 +922,29 @@ export class LiveMediaClient {
       const handleEvent = (ev: MessageEvent) => {
         try {
           const env = JSON.parse(ev.data) as {
+            event?: string;
             type?: string;
-            payload?: { remainingSeconds?: number; reason?: string };
+            payload?: {
+              remainingSeconds?: number;
+              reason?: string;
+              eventId?: string;
+              role?: 'user' | 'assistant';
+              delta?: string;
+            };
           };
-          if (env.type === 'live.quota_warning') {
+          const eventType = env.event || env.type || ev.type;
+          if (eventType === 'live.transcript') {
+            const role =
+              env.payload?.role === 'user' ? 'user' : 'assistant';
+            const delta = String(env.payload?.delta ?? '');
+            if (delta) {
+              this.appendStreamingCaption(role, delta, env.payload?.eventId);
+            }
+          } else if (eventType === 'live.quota_warning') {
             this.callbacks.onQuotaWarning?.(
               Number(env.payload?.remainingSeconds ?? 30)
             );
-          } else if (env.type === 'live.quota_exhausted') {
+          } else if (eventType === 'live.quota_exhausted') {
             this.emitError(
               'LIVE_QUOTA_EXHAUSTED',
               'Live trial quota exhausted. Add your own Live API Key to continue.',
@@ -887,6 +957,7 @@ export class LiveMediaClient {
         }
       };
 
+      es.addEventListener('live.transcript', handleEvent);
       es.addEventListener('live.quota_warning', handleEvent);
       es.addEventListener('live.quota_exhausted', handleEvent);
       es.onmessage = handleEvent;
