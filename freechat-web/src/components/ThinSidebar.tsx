@@ -11,7 +11,6 @@ import {
   TooltipProps,
 } from '@mui/material';
 import {
-  AccountTreeRounded,
   AndroidRounded,
   ArticleRounded,
   AutoStoriesRounded,
@@ -191,14 +190,6 @@ export default function ThinSidebar() {
             <ItemTooltip title={t('Connectors')}>
               <ItemButton href="/w/connectors" aria-label={t('Connectors')}>
                 <CableRounded />
-              </ItemButton>
-            </ItemTooltip>
-          </ListItem>
-
-          <ListItem disablePadding>
-            <ItemTooltip title={t('Agents')}>
-              <ItemButton disabled href="/w/agents">
-                <AccountTreeRounded />
               </ItemButton>
             </ItemTooltip>
           </ListItem>

@@ -428,16 +428,16 @@ function MessagesPaneSession(props: MessagesPaneProps) {
               borderRadius: '999px',
               backgroundColor:
                 theme.palette.mode === 'dark'
-                  ? 'rgba(10, 14, 22, 0.28)'
-                  : 'rgba(255, 255, 255, 0.36)',
-              backdropFilter: 'blur(14px) saturate(160%)',
-              WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                  ? 'rgba(10, 14, 22, 0.44)'
+                  : 'rgba(255, 255, 255, 0.52)',
+              backdropFilter: 'blur(5px)',
+              WebkitBackdropFilter: 'blur(5px)',
               border: '1px solid',
               borderColor:
                 theme.palette.mode === 'dark'
-                  ? 'rgba(255, 255, 255, 0.18)'
+                  ? 'rgba(255, 255, 255, 0.16)'
                   : 'rgba(255, 255, 255, 0.45)',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)',
+              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.2)',
             }}
           >
             <IconButton
