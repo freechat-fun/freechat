@@ -152,6 +152,8 @@ export class LiveMediaClient {
   private dashScopeMediaStarted = false;
   private dashScopeSessionConfig: Record<string, unknown> | null = null;
   private dashScopeAssistantTextById: Map<string, string> = new Map();
+  private dashScopeConnectTimer: number | null = null;
+  private dashScopeInitFallbackTimer: number | null = null;
 
   // Google Gemini WebSocket + Audio state
   private geminiWs: WebSocket | null = null;
@@ -375,7 +377,13 @@ export class LiveMediaClient {
   private async prepareDashScopePeerConnection(
     includeVideoTrack: boolean
   ): Promise<string> {
-    const pc = new RTCPeerConnection({ iceServers: [] });
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+        { urls: 'stun:stun.qq.com:3478' },
+      ],
+    });
     this.pc = pc;
     this.dashScopeChannels.clear();
     this.dashScopeEventChannel = null;
@@ -386,51 +394,99 @@ export class LiveMediaClient {
     this.dashScopeMediaStarted = false;
     this.dashScopeSessionConfig = null;
     this.dashScopeAssistantTextById.clear();
+    if (this.dashScopeConnectTimer !== null) {
+      window.clearTimeout(this.dashScopeConnectTimer);
+      this.dashScopeConnectTimer = null;
+    }
+    if (this.dashScopeInitFallbackTimer !== null) {
+      window.clearTimeout(this.dashScopeInitFallbackTimer);
+      this.dashScopeInitFallbackTimer = null;
+    }
 
     const audioEl = document.createElement('audio');
     audioEl.autoplay = true;
     audioEl.setAttribute('playsinline', 'true');
+    audioEl.style.display = 'none';
+    document.body.appendChild(audioEl);
     this.remoteAudioEl = audioEl;
     const remoteAudioStream = new MediaStream();
 
     pc.ontrack = (event) => {
       if (this.disposed) return;
       if (event.track.kind === 'audio') {
-        remoteAudioStream.addTrack(event.track);
-        audioEl.srcObject = remoteAudioStream;
+        if (event.streams && event.streams[0]) {
+          audioEl.srcObject = event.streams[0];
+        } else {
+          remoteAudioStream.addTrack(event.track);
+          audioEl.srcObject = remoteAudioStream;
+        }
         void audioEl.play().catch(() => {});
       }
+    };
+
+    const handleConnectedState = () => {
+      if (this.disconnectGraceTimer !== null) {
+        window.clearTimeout(this.disconnectGraceTimer);
+        this.disconnectGraceTimer = null;
+      }
+      this.tryInitializeDashScopeModel();
+      this.scheduleDashScopeInitFallback();
+    };
+
+    const handleDisconnectedState = () => {
+      this.setPhase('reconnecting');
+      if (this.disconnectGraceTimer === null) {
+        this.disconnectGraceTimer = window.setTimeout(() => {
+          this.disconnectGraceTimer = null;
+          if (
+            !this.disposed &&
+            this.pc &&
+            (this.pc.connectionState === 'disconnected' ||
+              this.pc.connectionState === 'failed' ||
+              this.pc.iceConnectionState === 'disconnected' ||
+              this.pc.iceConnectionState === 'failed')
+          ) {
+            this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
+          }
+        }, 8000);
+      }
+    };
+
+    const handleFailedState = () => {
+      if (this.disconnectGraceTimer !== null) {
+        window.clearTimeout(this.disconnectGraceTimer);
+        this.disconnectGraceTimer = null;
+      }
+      if (this.dashScopeConnectTimer !== null) {
+        window.clearTimeout(this.dashScopeConnectTimer);
+        this.dashScopeConnectTimer = null;
+      }
+      this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
     };
 
     pc.onconnectionstatechange = () => {
       if (this.disposed) return;
       if (pc.connectionState === 'connected') {
-        if (this.disconnectGraceTimer !== null) {
-          window.clearTimeout(this.disconnectGraceTimer);
-          this.disconnectGraceTimer = null;
-        }
-        this.tryInitializeDashScopeModel();
+        handleConnectedState();
       } else if (pc.connectionState === 'disconnected') {
-        this.setPhase('reconnecting');
-        if (this.disconnectGraceTimer === null) {
-          this.disconnectGraceTimer = window.setTimeout(() => {
-            this.disconnectGraceTimer = null;
-            if (
-              !this.disposed &&
-              this.pc &&
-              (this.pc.connectionState === 'disconnected' ||
-                this.pc.connectionState === 'failed')
-            ) {
-              this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
-            }
-          }, 8000);
-        }
+        handleDisconnectedState();
       } else if (pc.connectionState === 'failed') {
-        if (this.disconnectGraceTimer !== null) {
-          window.clearTimeout(this.disconnectGraceTimer);
-          this.disconnectGraceTimer = null;
-        }
-        this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
+        handleFailedState();
+      }
+    };
+
+    // iOS WebKit / Safari may advance iceConnectionState before connectionState.
+    pc.oniceconnectionstatechange = () => {
+      if (this.disposed) return;
+      if (
+        pc.iceConnectionState === 'connected' ||
+        pc.iceConnectionState === 'completed'
+      ) {
+        handleConnectedState();
+      } else if (pc.iceConnectionState === 'disconnected') {
+        handleDisconnectedState();
+      } else if (pc.iceConnectionState === 'failed') {
+        handleFailedState();
       }
     };
 
@@ -455,12 +511,13 @@ export class LiveMediaClient {
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
 
+    // Wait briefly for STUN ICE candidates (max 1.5s) for smooth mobile/iOS NAT traversal
     await new Promise<void>((resolve) => {
       if (pc.iceGatheringState === 'complete') {
         resolve();
         return;
       }
-      const timer = window.setTimeout(resolve, 4000);
+      const timer = window.setTimeout(resolve, 1500);
       pc.onicegatheringstatechange = () => {
         if (pc.iceGatheringState === 'complete') {
           window.clearTimeout(timer);
@@ -474,16 +531,33 @@ export class LiveMediaClient {
 
   private bindDashScopeDataChannel(channel: RTCDataChannel): void {
     this.dashScopeChannels.add(channel);
-    channel.onopen = () => {
+    const onOpen = () => {
       if (this.disposed) return;
-      if (!this.dashScopeEventChannel) {
+      if (
+        !this.dashScopeEventChannel ||
+        channel.label === 'txt' ||
+        this.dashScopeEventChannel.readyState !== 'open'
+      ) {
         this.dashScopeEventChannel = channel;
       }
       this.tryInitializeDashScopeModel();
+      this.scheduleDashScopeInitFallback();
     };
+    channel.onopen = onOpen;
     channel.onmessage = ({ data }) => {
-      if (this.disposed || typeof data !== 'string') return;
-      this.handleDashScopeDataChannelMessage(data, channel);
+      if (this.disposed) return;
+      if (typeof data === 'string') {
+        this.handleDashScopeDataChannelMessage(data, channel);
+      } else if (data instanceof ArrayBuffer) {
+        const text = new TextDecoder().decode(new Uint8Array(data));
+        this.handleDashScopeDataChannelMessage(text, channel);
+      } else if (typeof Blob !== 'undefined' && data instanceof Blob) {
+        void data.text().then((text) => {
+          if (!this.disposed) {
+            this.handleDashScopeDataChannelMessage(text, channel);
+          }
+        });
+      }
     };
     channel.onclose = () => {
       this.dashScopeChannels.delete(channel);
@@ -492,10 +566,7 @@ export class LiveMediaClient {
       }
     };
     if (channel.readyState === 'open') {
-      if (!this.dashScopeEventChannel) {
-        this.dashScopeEventChannel = channel;
-      }
-      this.tryInitializeDashScopeModel();
+      onOpen();
     }
   }
 
@@ -516,27 +587,96 @@ export class LiveMediaClient {
       sdp: normalizedAnswer,
     });
     this.tryInitializeDashScopeModel();
+    this.scheduleDashScopeInitFallback();
+
+    if (this.dashScopeConnectTimer !== null) {
+      window.clearTimeout(this.dashScopeConnectTimer);
+    }
+    this.dashScopeConnectTimer = window.setTimeout(() => {
+      this.dashScopeConnectTimer = null;
+      if (this.disposed || this.dashScopeMediaStarted) {
+        return;
+      }
+      const conn = this.pc?.connectionState ?? 'none';
+      const ice = this.pc?.iceConnectionState ?? 'none';
+      const dcStates = Array.from(this.dashScopeChannels)
+        .map((c) => `${c.label}:${c.readyState}`)
+        .join(',');
+      this.emitError(
+        'LIVE_CONNECT_TIMEOUT',
+        `DashScope WebRTC connection timed out (conn=${conn}, ice=${ice}, dc=${dcStates || 'none'}, created=${this.dashScopeSessionCreated}, updated=${this.dashScopeUpdateSent}).`
+      );
+    }, 15000);
   }
 
-  private tryInitializeDashScopeModel(): void {
+  private pickDashScopeEventChannel(): RTCDataChannel | null {
+    if (
+      this.dashScopeEventChannel &&
+      this.dashScopeEventChannel.readyState === 'open'
+    ) {
+      return this.dashScopeEventChannel;
+    }
+    const openChannels = Array.from(this.dashScopeChannels).filter(
+      (ch) => ch.readyState === 'open'
+    );
+    return (
+      openChannels.find((ch) => ch.label === 'txt') ?? openChannels[0] ?? null
+    );
+  }
+
+  private isDashScopeTransportReady(): boolean {
+    if (!this.pc) {
+      return false;
+    }
+    return (
+      this.pc.connectionState === 'connected' ||
+      this.pc.iceConnectionState === 'connected' ||
+      this.pc.iceConnectionState === 'completed'
+    );
+  }
+
+  private scheduleDashScopeInitFallback(): void {
     if (
       this.disposed ||
       this.dashScopeUpdateSent ||
-      !this.dashScopeSessionCreated ||
-      !this.dashScopeSessionConfig ||
-      !this.pc ||
-      this.pc.connectionState !== 'connected'
+      this.dashScopeInitFallbackTimer !== null ||
+      !this.dashScopeSessionConfig
     ) {
       return;
     }
-    const channel =
-      this.dashScopeEventChannel?.readyState === 'open'
-        ? this.dashScopeEventChannel
-        : Array.from(this.dashScopeChannels).find(
-            (ch) => ch.readyState === 'open'
-          );
+    if (!this.pickDashScopeEventChannel() && !this.isDashScopeTransportReady()) {
+      return;
+    }
+    // If DataChannel opens without an explicit session.created event within 2.5s, proactively send session.update.
+    this.dashScopeInitFallbackTimer = window.setTimeout(() => {
+      this.dashScopeInitFallbackTimer = null;
+      if (!this.disposed && !this.dashScopeUpdateSent) {
+        this.tryInitializeDashScopeModel(true);
+      }
+    }, 2500);
+  }
+
+  private tryInitializeDashScopeModel(forceWithoutCreated = false): void {
+    if (
+      this.disposed ||
+      this.dashScopeUpdateSent ||
+      !this.dashScopeSessionConfig ||
+      !this.pc
+    ) {
+      return;
+    }
+    if (!this.dashScopeSessionCreated && !forceWithoutCreated) {
+      return;
+    }
+    // Once session.created arrived over an open DataChannel, DTLS/SCTP is already established even if
+    // iOS WebKit connectionState lags behind iceConnectionState.
+    const channel = this.pickDashScopeEventChannel();
     if (!channel) {
       return;
+    }
+    if (this.dashScopeInitFallbackTimer !== null) {
+      window.clearTimeout(this.dashScopeInitFallbackTimer);
+      this.dashScopeInitFallbackTimer = null;
     }
     this.dashScopeEventChannel = channel;
     this.dashScopeUpdateSent = true;
@@ -558,6 +698,14 @@ export class LiveMediaClient {
       return;
     }
     this.dashScopeMediaStarted = true;
+    if (this.dashScopeConnectTimer !== null) {
+      window.clearTimeout(this.dashScopeConnectTimer);
+      this.dashScopeConnectTimer = null;
+    }
+    if (this.dashScopeInitFallbackTimer !== null) {
+      window.clearTimeout(this.dashScopeInitFallbackTimer);
+      this.dashScopeInitFallbackTimer = null;
+    }
     const audioTrack = this.localStream?.getAudioTracks()[0] ?? null;
     if (audioTrack && this.dashScopeAudioSender) {
       audioTrack.enabled = !this.muted;
@@ -575,12 +723,7 @@ export class LiveMediaClient {
   }
 
   private sendDashScopeEvent(payload: Record<string, unknown>): void {
-    const channel =
-      this.dashScopeEventChannel?.readyState === 'open'
-        ? this.dashScopeEventChannel
-        : Array.from(this.dashScopeChannels).find(
-            (ch) => ch.readyState === 'open'
-          );
+    const channel = this.pickDashScopeEventChannel();
     if (channel && channel.readyState === 'open') {
       try {
         channel.send(
@@ -610,6 +753,14 @@ export class LiveMediaClient {
       } else if (type === 'session.updated') {
         void this.startSendingDashScopeMedia();
       } else if (type === 'error') {
+        if (this.dashScopeConnectTimer !== null) {
+          window.clearTimeout(this.dashScopeConnectTimer);
+          this.dashScopeConnectTimer = null;
+        }
+        if (this.dashScopeInitFallbackTimer !== null) {
+          window.clearTimeout(this.dashScopeInitFallbackTimer);
+          this.dashScopeInitFallbackTimer = null;
+        }
         const errObj = msg.error as
           | { code?: string; message?: string }
           | undefined;
@@ -1594,6 +1745,14 @@ export class LiveMediaClient {
       window.clearTimeout(this.disconnectGraceTimer);
       this.disconnectGraceTimer = null;
     }
+    if (this.dashScopeConnectTimer !== null) {
+      window.clearTimeout(this.dashScopeConnectTimer);
+      this.dashScopeConnectTimer = null;
+    }
+    if (this.dashScopeInitFallbackTimer !== null) {
+      window.clearTimeout(this.dashScopeInitFallbackTimer);
+      this.dashScopeInitFallbackTimer = null;
+    }
     this.dashScopeChannels.forEach((ch) => {
       try {
         ch.close();
@@ -1624,6 +1783,7 @@ export class LiveMediaClient {
     this.pc = null;
     if (this.remoteAudioEl) {
       this.remoteAudioEl.srcObject = null;
+      this.remoteAudioEl.remove();
       this.remoteAudioEl = null;
     }
   }

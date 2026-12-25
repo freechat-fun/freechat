@@ -428,41 +428,52 @@ function MessagesPaneSession(props: MessagesPaneProps) {
               borderRadius: '999px',
               backgroundColor:
                 theme.palette.mode === 'dark'
-                  ? 'rgba(18, 22, 32, 0.78)'
-                  : 'rgba(255, 255, 255, 0.85)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
+                  ? 'rgba(10, 14, 22, 0.28)'
+                  : 'rgba(255, 255, 255, 0.36)',
+              backdropFilter: 'blur(14px) saturate(160%)',
+              WebkitBackdropFilter: 'blur(14px) saturate(160%)',
               border: '1px solid',
-              borderColor: 'divider',
-              boxShadow: 3,
+              borderColor:
+                theme.palette.mode === 'dark'
+                  ? 'rgba(255, 255, 255, 0.18)'
+                  : 'rgba(255, 255, 255, 0.45)',
+              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.18)',
             }}
           >
             <IconButton
-              size="small"
+              size="medium"
               disabled={!!messageToSend}
               color="primary"
               title={t('Voice call')}
               aria-label="Voice call"
+              sx={{
+                width: { xs: 36, sm: 38 },
+                height: { xs: 36, sm: 38 },
+              }}
               onClick={() => {
                 setLiveCallMode('audio');
                 setLiveCallOpen(true);
               }}
             >
-              <CallRounded fontSize="small" />
+              <CallRounded sx={{ fontSize: { xs: 22, sm: 23 } }} />
             </IconButton>
             {session?.liveVideoEnabled && (
               <IconButton
-                size="small"
+                size="medium"
                 disabled={!!messageToSend}
                 color="primary"
                 title={t('Video call')}
                 aria-label="Video call"
+                sx={{
+                  width: { xs: 36, sm: 38 },
+                  height: { xs: 36, sm: 38 },
+                }}
                 onClick={() => {
                   setLiveCallMode('video');
                   setLiveCallOpen(true);
                 }}
               >
-                <VideocamRounded fontSize="small" />
+                <VideocamRounded sx={{ fontSize: { xs: 22, sm: 23 } }} />
               </IconButton>
             )}
           </Stack>
