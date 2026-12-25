@@ -33,9 +33,9 @@
 ### PC 端页面
 #### 主页
 ![Home Page Snapshot](https://freechat.fun/img/snapshot_w1.jpg)
-#### 开发视图
+#### 视频聊天视图
 ![Development View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)
-#### 聊天视图
+#### 普通聊天视图
 ![Chat View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)
 
 ### 移动端页面
