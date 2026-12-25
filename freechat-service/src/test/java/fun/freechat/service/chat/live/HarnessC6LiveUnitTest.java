@@ -251,21 +251,30 @@ class HarnessC6LiveUnitTest {
                 .withEnableLive((byte) 1)
                 .withLiveModelId("[open_ai]gpt-live-1.2|live");
 
-        // 4. Chatter has main OpenAI BYOK key -> Tier 2 inherits CHATTER_BYOK
+        // 4. Chatter has main OpenAI text-chat BYOK key -> MUST NOT hijack Live! Falls back to creator key.
         ChatContext chatterSameProvider =
                 new ChatContext().withChatId("c-same").withUserId("chatter").withApiKeyName("openai-main");
         try (var cred = resolver.resolve(chatterSameProvider, sameBackend, openaiChatTask, "creator")) {
-            assertEquals(LiveBillingMode.CHATTER_BYOK, cred.billingMode());
-            assertEquals(LiveCredentialResolver.CredentialTier.CHATTER_INHERITED_CHAT, cred.tier());
-            assertEquals("sk-chatter-main", cred.secretToken());
-        }
-
-        // 5. Chatter has no keys -> Tier 4 inherits creator main OpenAI key (CREATOR_QUOTA)
-        ChatContext chatterNoKeys = new ChatContext().withChatId("c-same-2").withUserId("chatter");
-        try (var cred = resolver.resolve(chatterNoKeys, sameBackend, openaiChatTask, "creator")) {
             assertEquals(LiveBillingMode.CREATOR_QUOTA, cred.billingMode());
             assertEquals(LiveCredentialResolver.CredentialTier.CREATOR_INHERITED_CHAT, cred.tier());
             assertEquals("sk-creator-openai-main", cred.secretToken());
+        }
+
+        // 5. Creator adds dedicated Live key on same-provider backend -> overrides creator main chat key
+        //    and is NOT overridden by chatter's text-chat key
+        sameBackend.setLiveApiKeyName("openai-live");
+        try (var cred = resolver.resolve(chatterSameProvider, sameBackend, openaiChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CREATOR_QUOTA, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CREATOR_DEDICATED_LIVE, cred.tier());
+            assertEquals("sk-creator-live", cred.secretToken());
+        }
+
+        // 6. Chatter sets dedicated Live BYOK key -> overrides creator Live key (CHATTER_BYOK)
+        chatterSameProvider.setLiveApiKeyValue("sk-chatter-live-explicit");
+        try (var cred = resolver.resolve(chatterSameProvider, sameBackend, openaiChatTask, "creator")) {
+            assertEquals(LiveBillingMode.CHATTER_BYOK, cred.billingMode());
+            assertEquals(LiveCredentialResolver.CredentialTier.CHATTER_DEDICATED_LIVE, cred.tier());
+            assertEquals("sk-chatter-live-explicit", cred.secretToken());
         }
     }
 
@@ -276,6 +285,102 @@ class HarnessC6LiveUnitTest {
         assertTrue(LiveCoordinator.estimateTokens(over500Cjk) > LiveProviderAdapter.MAX_APPEND_TOKENS);
         String over500Latin = "word ".repeat(500);
         assertTrue(LiveCoordinator.estimateTokens(over500Latin) > LiveProviderAdapter.MAX_APPEND_TOKENS);
+    }
+
+    @Test
+    void dashScopeLiveCapabilitiesEndpointValidationAndSessionConfig() {
+        LiveProperties props = new LiveProperties();
+        LiveCapabilityCatalog catalog = new LiveCapabilityCatalog(props);
+        LiveEndpointValidator validator = new LiveEndpointValidator(props);
+
+        var dashCaps = catalog.listCapabilities("dash_scope");
+        assertEquals(3, dashCaps.size());
+
+        var omni = catalog.findByModelId("[dash_scope]qwen3.8-omni-flash-realtime|live")
+                .orElseThrow();
+        assertTrue(omni.supportsAudioInput());
+        assertTrue(omni.supportsVideoInput());
+        assertTrue(omni.supportsScreenShare());
+        assertEquals("Tina", omni.defaultVoice());
+
+        var audioFlash = catalog.findByModelId("[dash_scope]qwen-audio-3.1-realtime-flash|live")
+                .orElseThrow();
+        assertTrue(audioFlash.supportsAudioInput());
+        assertFalse(audioFlash.supportsVideoInput());
+        assertFalse(audioFlash.supportsScreenShare());
+        assertEquals("longanqian_v3.1", audioFlash.defaultVoice());
+
+        // Regional Bailian workspace endpoints & full WebRTC URLs pass SSRF allowlist
+        assertDoesNotThrow(() -> validator.validateProvider("dash_scope"));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://llm-abc123.cn-beijing.maas.aliyuncs.com"));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull(
+                "https://llm-abc123.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime"));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://dashscope.aliyuncs.com"));
+        assertDoesNotThrow(() -> validator.validateBaseUrlOrNull("https://dashscope-intl.aliyuncs.com"));
+        assertThrows(
+                LiveException.class,
+                () -> validator.validateBaseUrlOrNull("http://llm-abc123.cn-beijing.maas.aliyuncs.com"));
+        assertThrows(LiveException.class, () -> validator.validateBaseUrlOrNull("https://evil.example.com/api"));
+
+        // Endpoint URL resolution supports host-only, /api/v1, full WebRTC path, and pre-attached query
+        assertEquals(
+                "https://llm-xyz.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen3.8-omni-flash-realtime",
+                MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
+                        "https://llm-xyz.cn-beijing.maas.aliyuncs.com", "qwen3.8-omni-flash-realtime"));
+        assertEquals(
+                "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen-audio-3.1-realtime-flash",
+                MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
+                        "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime",
+                        "qwen-audio-3.1-realtime-flash"));
+        assertEquals(
+                "https://llm-xyz.us-east-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=custom",
+                MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
+                        "https://llm-xyz.us-east-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=custom",
+                        "qwen3.8-omni-flash-realtime"));
+
+        // Session config for Omni vs Audio-3.1
+        var omniCmd = new LiveProviderAdapter.SessionCreateCommand(
+                "live-1",
+                "dash_scope",
+                "qwen3.8-omni-flash-realtime",
+                "https://llm-xyz.cn-beijing.maas.aliyuncs.com",
+                "sk-test",
+                "Serena",
+                "high",
+                "You are Lily.",
+                "v=0\r\n",
+                true,
+                true,
+                false,
+                false,
+                false);
+        var omniSession = MultiProviderLiveAdapter.buildDashScopeSessionConfig(omniCmd);
+        assertEquals(List.of("text", "audio"), omniSession.get("modalities"));
+        assertEquals("Serena", omniSession.get("voice"));
+        assertEquals("You are Lily.", omniSession.get("instructions"));
+        assertEquals(Map.of("type", "server_vad", "silence_duration_ms", 450), omniSession.get("turn_detection"));
+        assertFalse(omniSession.containsKey("enable_speech_emotion"));
+
+        var audioCmd = new LiveProviderAdapter.SessionCreateCommand(
+                "live-2",
+                "dash_scope",
+                "qwen-audio-3.1-realtime-flash",
+                "https://llm-xyz.cn-beijing.maas.aliyuncs.com",
+                "sk-test",
+                null,
+                "low",
+                "You are Lily.",
+                "v=0\r\n",
+                true,
+                false,
+                false,
+                false,
+                false);
+        var audioSession = MultiProviderLiveAdapter.buildDashScopeSessionConfig(audioCmd);
+        assertEquals(List.of("audio", "text"), audioSession.get("modalities"));
+        assertEquals("longanqian_v3.1", audioSession.get("voice"));
+        assertEquals(Boolean.TRUE, audioSession.get("enable_speech_emotion"));
+        assertEquals(Map.of("type", "server_vad", "silence_duration_ms", 1200), audioSession.get("turn_detection"));
     }
 
     private static AiApiKeyService fakeApiKeyService(Map<String, String> namedKeys) {

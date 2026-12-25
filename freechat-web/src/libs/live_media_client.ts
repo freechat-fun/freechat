@@ -138,11 +138,20 @@ export class LiveMediaClient {
   private screenSharing = false;
   private disposed = false;
 
-  // OpenAI WebRTC state
+  // OpenAI / DashScope WebRTC state
   private pc: RTCPeerConnection | null = null;
   private dataChannel: RTCDataChannel | null = null;
   private remoteAudioEl: HTMLAudioElement | null = null;
   private disconnectGraceTimer: number | null = null;
+  private dashScopeChannels: Set<RTCDataChannel> = new Set();
+  private dashScopeEventChannel: RTCDataChannel | null = null;
+  private dashScopeAudioSender: RTCRtpSender | null = null;
+  private dashScopeVideoSender: RTCRtpSender | null = null;
+  private dashScopeSessionCreated = false;
+  private dashScopeUpdateSent = false;
+  private dashScopeMediaStarted = false;
+  private dashScopeSessionConfig: Record<string, unknown> | null = null;
+  private dashScopeAssistantTextById: Map<string, string> = new Map();
 
   // Google Gemini WebSocket + Audio state
   private geminiWs: WebSocket | null = null;
@@ -254,10 +263,14 @@ export class LiveMediaClient {
     }
 
     try {
-      const wantsOpenAiOffer = this.providerHint !== 'google_ai';
+      const wantsDashScopeOffer = this.providerHint === 'dash_scope';
+      const wantsOpenAiOffer =
+        !wantsDashScopeOffer && this.providerHint !== 'google_ai';
       let offerSdp: string | undefined;
 
-      if (wantsOpenAiOffer) {
+      if (wantsDashScopeOffer) {
+        offerSdp = await this.prepareDashScopePeerConnection(mode === 'video');
+      } else if (wantsOpenAiOffer) {
         offerSdp = await this.prepareOpenAiPeerConnection(mode === 'video');
       }
 
@@ -273,6 +286,15 @@ export class LiveMediaClient {
       if (admission.provider === 'google_ai') {
         this.teardownPeerConnection();
         await this.connectGeminiWebSocket(admission);
+      } else if (admission.provider === 'dash_scope') {
+        if (!this.pc) {
+          this.emitError(
+            'LIVE_CONNECT_FAILED',
+            'WebRTC peer connection was not initialized for DashScope Live.'
+          );
+          return;
+        }
+        await this.finalizeDashScopeWebRtc(admission);
       } else if (admission.provider === 'open_ai') {
         if (!this.pc) {
           // Provider hint was wrong; reconnect cleanly with SDP
@@ -348,6 +370,371 @@ export class LiveMediaClient {
     }
 
     return (await resp.json()) as LiveAdmissionResponse;
+  }
+
+  private async prepareDashScopePeerConnection(
+    includeVideoTrack: boolean
+  ): Promise<string> {
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    this.pc = pc;
+    this.dashScopeChannels.clear();
+    this.dashScopeEventChannel = null;
+    this.dashScopeAudioSender = null;
+    this.dashScopeVideoSender = null;
+    this.dashScopeSessionCreated = false;
+    this.dashScopeUpdateSent = false;
+    this.dashScopeMediaStarted = false;
+    this.dashScopeSessionConfig = null;
+    this.dashScopeAssistantTextById.clear();
+
+    const audioEl = document.createElement('audio');
+    audioEl.autoplay = true;
+    audioEl.setAttribute('playsinline', 'true');
+    this.remoteAudioEl = audioEl;
+    const remoteAudioStream = new MediaStream();
+
+    pc.ontrack = (event) => {
+      if (this.disposed) return;
+      if (event.track.kind === 'audio') {
+        remoteAudioStream.addTrack(event.track);
+        audioEl.srcObject = remoteAudioStream;
+        void audioEl.play().catch(() => {});
+      }
+    };
+
+    pc.onconnectionstatechange = () => {
+      if (this.disposed) return;
+      if (pc.connectionState === 'connected') {
+        if (this.disconnectGraceTimer !== null) {
+          window.clearTimeout(this.disconnectGraceTimer);
+          this.disconnectGraceTimer = null;
+        }
+        this.tryInitializeDashScopeModel();
+      } else if (pc.connectionState === 'disconnected') {
+        this.setPhase('reconnecting');
+        if (this.disconnectGraceTimer === null) {
+          this.disconnectGraceTimer = window.setTimeout(() => {
+            this.disconnectGraceTimer = null;
+            if (
+              !this.disposed &&
+              this.pc &&
+              (this.pc.connectionState === 'disconnected' ||
+                this.pc.connectionState === 'failed')
+            ) {
+              this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
+            }
+          }, 8000);
+        }
+      } else if (pc.connectionState === 'failed') {
+        if (this.disconnectGraceTimer !== null) {
+          window.clearTimeout(this.disconnectGraceTimer);
+          this.disconnectGraceTimer = null;
+        }
+        this.emitError('LIVE_DISCONNECTED', 'WebRTC connection was lost.');
+      }
+    };
+
+    // DashScope WebRTC requires transceivers negotiated first, with tracks attached only after session.updated.
+    const audioTransceiver = pc.addTransceiver('audio', {
+      direction: 'sendrecv',
+    });
+    this.dashScopeAudioSender = audioTransceiver.sender;
+    if (includeVideoTrack) {
+      const videoTransceiver = pc.addTransceiver('video', {
+        direction: 'sendonly',
+      });
+      this.dashScopeVideoSender = videoTransceiver.sender;
+    }
+
+    // Listen for server-created DataChannel (DashScope pushes events on "txt") as well as client channel.
+    pc.ondatachannel = ({ channel }) => this.bindDashScopeDataChannel(channel);
+    const clientChannel = pc.createDataChannel('oai-events');
+    this.dataChannel = clientChannel;
+    this.bindDashScopeDataChannel(clientChannel);
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    await new Promise<void>((resolve) => {
+      if (pc.iceGatheringState === 'complete') {
+        resolve();
+        return;
+      }
+      const timer = window.setTimeout(resolve, 4000);
+      pc.onicegatheringstatechange = () => {
+        if (pc.iceGatheringState === 'complete') {
+          window.clearTimeout(timer);
+          resolve();
+        }
+      };
+    });
+
+    return pc.localDescription?.sdp || offer.sdp || '';
+  }
+
+  private bindDashScopeDataChannel(channel: RTCDataChannel): void {
+    this.dashScopeChannels.add(channel);
+    channel.onopen = () => {
+      if (this.disposed) return;
+      if (!this.dashScopeEventChannel) {
+        this.dashScopeEventChannel = channel;
+      }
+      this.tryInitializeDashScopeModel();
+    };
+    channel.onmessage = ({ data }) => {
+      if (this.disposed || typeof data !== 'string') return;
+      this.handleDashScopeDataChannelMessage(data, channel);
+    };
+    channel.onclose = () => {
+      this.dashScopeChannels.delete(channel);
+      if (channel === this.dashScopeEventChannel) {
+        this.dashScopeEventChannel = null;
+      }
+    };
+    if (channel.readyState === 'open') {
+      if (!this.dashScopeEventChannel) {
+        this.dashScopeEventChannel = channel;
+      }
+      this.tryInitializeDashScopeModel();
+    }
+  }
+
+  private async finalizeDashScopeWebRtc(
+    admission: LiveAdmissionResponse
+  ): Promise<void> {
+    if (!this.pc || !admission.answerSdp) {
+      throw {
+        code: 'LIVE_PROTOCOL_UNSUPPORTED',
+        message: 'Missing WebRTC SDP answer from DashScope.',
+      };
+    }
+    this.dashScopeSessionConfig = admission.sessionConfig ?? {};
+    const normalizedAnswer =
+      admission.answerSdp.trim().replace(/\r?\n/g, '\r\n') + '\r\n';
+    await this.pc.setRemoteDescription({
+      type: 'answer',
+      sdp: normalizedAnswer,
+    });
+    this.tryInitializeDashScopeModel();
+  }
+
+  private tryInitializeDashScopeModel(): void {
+    if (
+      this.disposed ||
+      this.dashScopeUpdateSent ||
+      !this.dashScopeSessionCreated ||
+      !this.dashScopeSessionConfig ||
+      !this.pc ||
+      this.pc.connectionState !== 'connected'
+    ) {
+      return;
+    }
+    const channel =
+      this.dashScopeEventChannel?.readyState === 'open'
+        ? this.dashScopeEventChannel
+        : Array.from(this.dashScopeChannels).find(
+            (ch) => ch.readyState === 'open'
+          );
+    if (!channel) {
+      return;
+    }
+    this.dashScopeEventChannel = channel;
+    this.dashScopeUpdateSent = true;
+    try {
+      channel.send(
+        JSON.stringify({
+          event_id: randomId('evt'),
+          type: 'session.update',
+          session: this.dashScopeSessionConfig,
+        })
+      );
+    } catch {
+      this.dashScopeUpdateSent = false;
+    }
+  }
+
+  private async startSendingDashScopeMedia(): Promise<void> {
+    if (this.disposed || this.dashScopeMediaStarted) {
+      return;
+    }
+    this.dashScopeMediaStarted = true;
+    const audioTrack = this.localStream?.getAudioTracks()[0] ?? null;
+    if (audioTrack && this.dashScopeAudioSender) {
+      audioTrack.enabled = !this.muted;
+      await this.dashScopeAudioSender.replaceTrack(audioTrack).catch(() => {});
+    }
+    if (this.videoEnabled && this.dashScopeVideoSender) {
+      const videoTrack = this.localStream?.getVideoTracks()[0] ?? null;
+      if (videoTrack) {
+        await this.dashScopeVideoSender.replaceTrack(videoTrack).catch(() => {});
+      }
+    }
+    if (!this.disposed) {
+      this.setPhase('connected');
+    }
+  }
+
+  private sendDashScopeEvent(payload: Record<string, unknown>): void {
+    const channel =
+      this.dashScopeEventChannel?.readyState === 'open'
+        ? this.dashScopeEventChannel
+        : Array.from(this.dashScopeChannels).find(
+            (ch) => ch.readyState === 'open'
+          );
+    if (channel && channel.readyState === 'open') {
+      try {
+        channel.send(
+          JSON.stringify({
+            event_id: randomId('evt'),
+            ...payload,
+          })
+        );
+      } catch {
+        // Best-effort
+      }
+    }
+  }
+
+  private handleDashScopeDataChannelMessage(
+    raw: string,
+    channel: RTCDataChannel
+  ): void {
+    try {
+      const msg = JSON.parse(raw) as Record<string, unknown>;
+      const type = String(msg.type || '');
+      const eventId = msg.event_id ? String(msg.event_id) : undefined;
+      if (type === 'session.created') {
+        this.dashScopeSessionCreated = true;
+        this.dashScopeEventChannel = channel;
+        this.tryInitializeDashScopeModel();
+      } else if (type === 'session.updated') {
+        void this.startSendingDashScopeMedia();
+      } else if (type === 'error') {
+        const errObj = msg.error as
+          | { code?: string; message?: string }
+          | undefined;
+        const errMsg =
+          errObj?.message ||
+          (typeof msg.message === 'string'
+            ? msg.message
+            : 'DashScope realtime session error');
+        this.emitError(errObj?.code || 'LIVE_PROVIDER_ERROR', errMsg);
+      } else if (
+        type === 'conversation.item.input_audio_transcription.delta'
+      ) {
+        // DashScope sends cumulative preview fields: text (confirmed prefix) + stash (provisional suffix),
+        // keyed by item_id — must replace in-place rather than append.
+        const itemId = msg.item_id ? String(msg.item_id) : '';
+        const hasCumulativeFields =
+          typeof msg.text === 'string' || typeof msg.stash === 'string';
+        if (hasCumulativeFields) {
+          const preview = `${typeof msg.text === 'string' ? msg.text : ''}${
+            typeof msg.stash === 'string' ? msg.stash : ''
+          }`.trim();
+          if (preview) {
+            const captionId = itemId
+              ? `ds_u_${itemId}`
+              : (this.activeUserCaptionId ?? randomId('cap_u'));
+            this.activeUserCaptionId = captionId;
+            this.activeUserCaptionText = preview;
+            this.callbacks.onCaption?.({
+              id: captionId,
+              role: 'user',
+              text: preview,
+              timestamp: Date.now(),
+            });
+          }
+        } else if (typeof msg.delta === 'string' && msg.delta) {
+          this.appendStreamingCaption('user', msg.delta, eventId);
+        }
+      } else if (
+        type === 'conversation.item.input_audio_transcription.completed'
+      ) {
+        const transcript = String(msg.transcript || '').trim();
+        if (transcript) {
+          const itemId = msg.item_id ? String(msg.item_id) : '';
+          const captionId = itemId
+            ? `ds_u_${itemId}`
+            : (this.activeUserCaptionId ?? randomId('cap_u'));
+          this.callbacks.onCaption?.({
+            id: captionId,
+            role: 'user',
+            text: transcript,
+            timestamp: Date.now(),
+          });
+          if (this.activeUserCaptionId === captionId) {
+            this.activeUserCaptionId = null;
+            this.activeUserCaptionText = '';
+          }
+        }
+      } else if (
+        type === 'response.audio_transcript.delta' ||
+        type === 'response.text.delta'
+      ) {
+        const delta = String(msg.delta || '');
+        if (delta) {
+          const itemId = msg.item_id
+            ? String(msg.item_id)
+            : msg.response_id
+              ? String(msg.response_id)
+              : '';
+          if (itemId) {
+            if (eventId && this.seenTranscriptEventIds.has(eventId)) {
+              return;
+            }
+            if (eventId) {
+              this.seenTranscriptEventIds.add(eventId);
+            }
+            const captionId = `ds_a_${itemId}`;
+            const nextText =
+              (this.dashScopeAssistantTextById.get(captionId) ?? '') + delta;
+            this.dashScopeAssistantTextById.set(captionId, nextText);
+            this.callbacks.onAssistantSpeaking?.(true);
+            this.callbacks.onCaption?.({
+              id: captionId,
+              role: 'assistant',
+              text: nextText,
+              timestamp: Date.now(),
+            });
+          } else {
+            this.appendStreamingCaption('assistant', delta, eventId);
+          }
+        }
+      } else if (
+        type === 'response.audio_transcript.done' ||
+        type === 'response.text.done'
+      ) {
+        const finalText = String(msg.transcript || msg.text || '').trim();
+        const itemId = msg.item_id
+          ? String(msg.item_id)
+          : msg.response_id
+            ? String(msg.response_id)
+            : '';
+        if (finalText && itemId) {
+          const captionId = `ds_a_${itemId}`;
+          this.dashScopeAssistantTextById.set(captionId, finalText);
+          this.callbacks.onCaption?.({
+            id: captionId,
+            role: 'assistant',
+            text: finalText,
+            timestamp: Date.now(),
+          });
+        }
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
+        this.callbacks.onAssistantSpeaking?.(false);
+      } else if (type === 'response.audio.done' || type === 'response.done') {
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
+        this.callbacks.onAssistantSpeaking?.(false);
+      } else if (type === 'input_audio_buffer.speech_started') {
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
+        this.callbacks.onAssistantSpeaking?.(false);
+      }
+    } catch {
+      // Ignore malformed data channel frame
+    }
   }
 
   private async prepareOpenAiPeerConnection(
@@ -1023,6 +1410,8 @@ export class LiveMediaClient {
           ? 'playback.stop'
           : 'response.cancel',
       });
+    } else if (this.admission?.provider === 'dash_scope') {
+      this.sendDashScopeEvent({ type: 'response.cancel' });
     }
     this.callbacks.onAssistantSpeaking?.(false);
     await this.sendControl('stopPlayback').catch(() => {});
@@ -1057,9 +1446,9 @@ export class LiveMediaClient {
       this.videoEnabled = true;
 
       if (this.pc) {
-        const videoSender = this.pc
-          .getSenders()
-          .find((s) => s.track?.kind === 'video');
+        const videoSender =
+          this.dashScopeVideoSender ??
+          this.pc.getSenders().find((s) => s.track?.kind === 'video');
         if (videoSender) {
           await videoSender.replaceTrack(newVideoTrack);
         }
@@ -1077,6 +1466,9 @@ export class LiveMediaClient {
       return true;
     } else {
       this.videoEnabled = false;
+      if (this.dashScopeVideoSender && !this.screenSharing) {
+        await this.dashScopeVideoSender.replaceTrack(null).catch(() => {});
+      }
       this.localStream?.getVideoTracks().forEach((track) => {
         track.stop();
         this.localStream?.removeTrack(track);
@@ -1111,9 +1503,9 @@ export class LiveMediaClient {
     this.localStream.addTrack(newVideoTrack);
 
     if (this.pc) {
-      const videoSender = this.pc
-        .getSenders()
-        .find((s) => s.track?.kind === 'video');
+      const videoSender =
+        this.dashScopeVideoSender ??
+        this.pc.getSenders().find((s) => s.track?.kind === 'video');
       if (videoSender) {
         await videoSender.replaceTrack(newVideoTrack);
       }
@@ -1143,9 +1535,9 @@ export class LiveMediaClient {
           void this.setScreenShareEnabled(false).catch(() => {});
         };
         if (this.pc) {
-          const videoSender = this.pc
-            .getSenders()
-            .find((s) => s.track?.kind === 'video');
+          const videoSender =
+            this.dashScopeVideoSender ??
+            this.pc.getSenders().find((s) => s.track?.kind === 'video');
           if (videoSender) {
             await videoSender.replaceTrack(screenTrack);
           }
@@ -1171,9 +1563,9 @@ export class LiveMediaClient {
       }
       const cameraTrack = this.localStream?.getVideoTracks()[0] ?? null;
       if (this.pc) {
-        const videoSender = this.pc
-          .getSenders()
-          .find((s) => s.track?.kind === 'video');
+        const videoSender =
+          this.dashScopeVideoSender ??
+          this.pc.getSenders().find((s) => s.track?.kind === 'video');
         if (videoSender) {
           await videoSender.replaceTrack(cameraTrack);
         }
@@ -1202,6 +1594,22 @@ export class LiveMediaClient {
       window.clearTimeout(this.disconnectGraceTimer);
       this.disconnectGraceTimer = null;
     }
+    this.dashScopeChannels.forEach((ch) => {
+      try {
+        ch.close();
+      } catch {
+        // ignore
+      }
+    });
+    this.dashScopeChannels.clear();
+    this.dashScopeEventChannel = null;
+    this.dashScopeAudioSender = null;
+    this.dashScopeVideoSender = null;
+    this.dashScopeSessionCreated = false;
+    this.dashScopeUpdateSent = false;
+    this.dashScopeMediaStarted = false;
+    this.dashScopeSessionConfig = null;
+    this.dashScopeAssistantTextById.clear();
     try {
       this.dataChannel?.close();
     } catch {

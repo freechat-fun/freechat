@@ -191,12 +191,22 @@ export default function LiveModelSettings({
         <TextField
           size="small"
           label={t('Custom Base URL (HTTPS)')}
-          placeholder={capability?.defaultBaseUrl ?? 'https://api.openai.com/v1'}
+          placeholder={
+            capability?.provider === 'dash_scope'
+              ? 'https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com'
+              : (capability?.defaultBaseUrl ?? 'https://api.openai.com/v1')
+          }
           value={baseUrl}
           onChange={(event) => setBaseUrl(event.target.value)}
-          helperText={t(
-            'Optional. Must be an HTTPS endpoint on the platform allowlist.'
-          )}
+          helperText={
+            capability?.provider === 'dash_scope'
+              ? t(
+                  'Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.'
+                )
+              : t(
+                  'Optional. Must be an HTTPS endpoint on the platform allowlist.'
+                )
+          }
           fullWidth
         />
       </Stack>

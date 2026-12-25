@@ -2,6 +2,7 @@ package fun.freechat.service.chat.live;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 
@@ -53,10 +54,20 @@ public interface LiveProviderAdapter {
 
     /** Short-lived connection material returned to the browser; MUST NEVER contain long-lived API keys (L01). */
     record ClientConnectionMaterial(
-            String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive, String wsUrl) {
+            String answerSdp,
+            String ephemeralToken,
+            Instant expiresAt,
+            boolean sidebandActive,
+            String wsUrl,
+            Map<String, Object> sessionConfig) {
         public ClientConnectionMaterial(
                 String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive) {
-            this(answerSdp, ephemeralToken, expiresAt, sidebandActive, null);
+            this(answerSdp, ephemeralToken, expiresAt, sidebandActive, null, null);
+        }
+
+        public ClientConnectionMaterial(
+                String answerSdp, String ephemeralToken, Instant expiresAt, boolean sidebandActive, String wsUrl) {
+            this(answerSdp, ephemeralToken, expiresAt, sidebandActive, wsUrl, null);
         }
     }
 

@@ -1,6 +1,7 @@
 package fun.freechat.api.dto;
 
 import fun.freechat.model.ChatContext;
+import fun.freechat.service.chat.ChatContextExtUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -18,9 +19,10 @@ public class ChatUpdateDTO extends ChatCreateDTO {
     private LocalDateTime gmtRead;
 
     public ChatContext toChatContext(String chatId) {
+        String mergedExt = ChatContextExtUtils.withImageApiKey(getExt(), getImageApiKeyName(), getImageApiKeyValue());
         return new ChatContext()
                 .withChatId(chatId)
-                .withExt(getExt())
+                .withExt(mergedExt)
                 .withAbout(getAbout())
                 .withBackendId(getBackendId())
                 .withCharacterNickname(getCharacterNickname())

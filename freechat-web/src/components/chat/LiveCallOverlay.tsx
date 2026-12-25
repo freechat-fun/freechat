@@ -372,7 +372,9 @@ export default function LiveCallOverlay({
                   borderColor: 'rgba(255,255,255,0.28)',
                 }}
                 label={
-                  admission.billingMode === 'CHATTER_BYOK' ? 'BYOK' : 'Trial'
+                  admission.billingMode === 'CHATTER_BYOK'
+                    ? t('BYOK')
+                    : t('Trial')
                 }
               />
             </Stack>

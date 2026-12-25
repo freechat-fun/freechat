@@ -9,8 +9,13 @@ import java.util.List;
  * {@code HarnessRuntimeConfig}).
  */
 public class LiveProperties {
-    private List<String> allowedProviders = new ArrayList<>(List.of("open_ai", "google_ai"));
-    private List<String> allowedHosts = new ArrayList<>(List.of("api.openai.com", "generativelanguage.googleapis.com"));
+    private List<String> allowedProviders = new ArrayList<>(List.of("open_ai", "google_ai", "dash_scope"));
+    private List<String> allowedHosts = new ArrayList<>(List.of(
+            "api.openai.com",
+            "generativelanguage.googleapis.com",
+            "dashscope.aliyuncs.com",
+            "dashscope-intl.aliyuncs.com",
+            "*.maas.aliyuncs.com"));
     private Duration maxDuration = Duration.ofMinutes(15);
     private Duration creatorTrialMaxDuration = Duration.ofMinutes(5);
     private Duration closeTimeout = Duration.ofSeconds(30);

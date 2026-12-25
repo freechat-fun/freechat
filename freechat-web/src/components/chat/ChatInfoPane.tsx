@@ -35,6 +35,8 @@ type ChatInfoPaneProps = {
   onApiKeyChanged?: (key: string) => void;
   liveApiKeyValue?: string;
   onLiveApiKeyChanged?: (key: string) => void;
+  imageApiKeyValue?: string;
+  onImageApiKeyChanged?: (key: string) => void;
   onSave?: (
     userNickname: string,
     userProfile: string,
@@ -54,6 +56,8 @@ export default function ChatInfoPane(props: ChatInfoPaneProps) {
     onApiKeyChanged,
     liveApiKeyValue,
     onLiveApiKeyChanged,
+    imageApiKeyValue,
+    onImageApiKeyChanged,
     onSave,
   } = props;
 
@@ -133,6 +137,8 @@ export default function ChatInfoPane(props: ChatInfoPaneProps) {
         setApiKeyValue={onApiKeyChanged}
         liveApiKeyValue={liveApiKeyValue}
         setLiveApiKeyValue={onLiveApiKeyChanged}
+        imageApiKeyValue={imageApiKeyValue}
+        setImageApiKeyValue={onImageApiKeyChanged}
       />
 
       <Divider sx={{ my: 2 }}>

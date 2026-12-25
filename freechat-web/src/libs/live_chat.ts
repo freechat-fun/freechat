@@ -56,6 +56,17 @@ export interface LiveChatSessionFields {
   isCustomizedLiveApiKeyEnabled?: boolean;
 }
 
+export interface ImageChatContextFields {
+  imageApiKeyName?: string;
+  imageApiKeyValue?: string;
+}
+
+export interface ImageChatSessionFields {
+  isImageEnabled?: boolean;
+  imageProvider?: string;
+  isCustomizedImageApiKeyEnabled?: boolean;
+}
+
 export interface LiveMemoryUsageFields {
   liveUsageSeconds?: number | string;
 }
@@ -75,6 +86,7 @@ export interface LiveAdmissionResponse {
   answerSdp?: string;
   ephemeralToken?: string;
   wsUrl?: string;
+  sessionConfig?: Record<string, unknown>;
   tokenExpiresAt?: string;
   sidebandActive: boolean;
   reused: boolean;
@@ -168,7 +180,8 @@ export function parseLiveParams(raw?: string): LiveParamsConfig {
 
 export function formatLiveUsageLabel(
   context?: LiveChatContextFields,
-  memoryUsage?: LiveMemoryUsageFields
+  memoryUsage?: LiveMemoryUsageFields,
+  unit = 'min'
 ): string {
   if (
     context?.liveApiKeyName ||
@@ -181,7 +194,7 @@ export function formatLiveUsageLabel(
   const usedSeconds = Number(memoryUsage?.liveUsageSeconds ?? 0);
   const usedMinutes = Math.round((usedSeconds / 60) * 10) / 10;
   const quotaMinutes = Math.round((context.liveQuota / 60) * 10) / 10;
-  return `${usedMinutes}/${quotaMinutes} min`;
+  return `${usedMinutes}/${quotaMinutes} ${unit}`;
 }
 
 export async function fetchLiveCapabilities(

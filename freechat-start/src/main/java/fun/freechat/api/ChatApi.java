@@ -321,6 +321,10 @@ public class ChatApi {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No backend found.");
         }
 
+        String mergedExt = fun.freechat.service.chat.ChatContextExtUtils.withImageApiKey(
+                chatCreateParams.getExt(),
+                chatCreateParams.getImageApiKeyName(),
+                chatCreateParams.getImageApiKeyValue());
         String chatId = chatService.start(
                 AccountUtils.currentUser(),
                 chatCreateParams.getUserNickname(),
@@ -330,7 +334,7 @@ public class ChatApi {
                 backendId,
                 chatCreateParams.getApiKeyName(),
                 chatCreateParams.getApiKeyValue(),
-                chatCreateParams.getExt());
+                mergedExt);
         if (StringUtils.isBlank(chatId)) {
             throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "Failed to start a chat.");
         }
@@ -426,6 +430,17 @@ public class ChatApi {
                                     .map(ModelProvider::of)
                                     .map(ModelProvider::hasPublicEndpoint)
                                     .orElse(Boolean.FALSE);
+                    String imageProvider = backend.map(CharacterBackend::getImageModelId)
+                            .map(InfoUtils::toAiModelInfo)
+                            .map(AiModelInfo::getProvider)
+                            .filter(p -> !"unknown".equalsIgnoreCase(p))
+                            .orElse(null);
+                    boolean isImageEnabled = StringUtils.isNotBlank(imageProvider);
+                    boolean isCustomizedImageApiKeyEnabled = isImageEnabled
+                            && Optional.ofNullable(imageProvider)
+                                    .map(ModelProvider::of)
+                                    .map(ModelProvider::hasPublicEndpoint)
+                                    .orElse(Boolean.FALSE);
                     return ChatSessionDTO.from(
                             chatInfo,
                             provider,
@@ -437,7 +452,10 @@ public class ChatApi {
                             liveProvider,
                             isLiveEnabled && liveParams.videoInputAllowed(),
                             isLiveEnabled && liveParams.screenShareAllowed(),
-                            isCustomizedLiveApiKeyEnabled);
+                            isCustomizedLiveApiKeyEnabled,
+                            isImageEnabled,
+                            imageProvider,
+                            isCustomizedImageApiKeyEnabled);
                 })
                 .filter(Objects::nonNull)
                 .toList();

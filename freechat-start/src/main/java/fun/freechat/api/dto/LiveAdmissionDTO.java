@@ -4,6 +4,7 @@ import fun.freechat.service.chat.live.LiveCoordinator;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +32,7 @@ public class LiveAdmissionDTO {
     private String answerSdp;
     private String ephemeralToken;
     private String wsUrl;
+    private Map<String, Object> sessionConfig;
     private Instant tokenExpiresAt;
     private boolean sidebandActive;
     private boolean reused;
@@ -52,6 +54,7 @@ public class LiveAdmissionDTO {
                 .answerSdp(material == null ? null : material.answerSdp())
                 .ephemeralToken(material == null ? null : material.ephemeralToken())
                 .wsUrl(material == null ? null : material.wsUrl())
+                .sessionConfig(material == null ? null : material.sessionConfig())
                 .tokenExpiresAt(material == null ? null : material.expiresAt())
                 .sidebandActive(material != null && material.sidebandActive())
                 .reused(result.reused())

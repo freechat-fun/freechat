@@ -12,6 +12,7 @@ import fun.freechat.model.ChatContext;
 import fun.freechat.service.cache.LongPeriodCache;
 import fun.freechat.service.cache.LongPeriodCacheEvict;
 import fun.freechat.service.character.CharacterService;
+import fun.freechat.service.chat.ChatContextExtUtils;
 import fun.freechat.service.chat.ChatContextService;
 import fun.freechat.service.chat.memory.MemoryLifecycleRepository;
 import fun.freechat.service.common.EncryptionService;
@@ -66,12 +67,18 @@ public class ChatContextServiceImpl implements ChatContextService {
         String id = IdUtils.newId();
         String origApiKeyValue = context.getApiKeyValue();
         String origLiveApiKeyValue = context.getLiveApiKeyValue();
+        String origExt = context.getExt();
         int rows = chatContextMapper.insertSelective(context.withApiKeyValue(encryptionService.encrypt(origApiKeyValue))
                 .withLiveApiKeyValue(encryptionService.encrypt(origLiveApiKeyValue))
+                .withExt(ChatContextExtUtils.encryptImageApiKey(origExt, encryptionService))
                 .withGmtCreate(now)
                 .withGmtModified(now)
                 .withChatId(id));
-        return rows > 0 ? context.withApiKeyValue(origApiKeyValue).withLiveApiKeyValue(origLiveApiKeyValue) : null;
+        return rows > 0
+                ? context.withApiKeyValue(origApiKeyValue)
+                        .withLiveApiKeyValue(origLiveApiKeyValue)
+                        .withExt(origExt)
+                : null;
     }
 
     @Override
@@ -83,18 +90,29 @@ public class ChatContextServiceImpl implements ChatContextService {
     public boolean update(ChatContext context) {
         String origApiKeyValue = context.getApiKeyValue();
         String origLiveApiKeyValue = context.getLiveApiKeyValue();
+        String origExt = context.getExt();
         var lock = queueManager.coordinationLock(context.getChatId());
         lock.lock(); // Watchdog lease; queued callers reenter on the owning thread. Never drain here.
         try {
+            String persistedExt = origExt;
+            if (origExt != null) {
+                String existingExt = chatContextMapper
+                        .selectByPrimaryKey(context.getChatId())
+                        .map(ChatContext::getExt)
+                        .orElse(null);
+                persistedExt = ChatContextExtUtils.mergeAndEncryptForUpdate(existingExt, origExt, encryptionService);
+            }
             boolean updated =
                     lifecycle.updateContext(context.withApiKeyValue(encryptionService.encrypt(origApiKeyValue))
                             .withLiveApiKeyValue(encryptionService.encrypt(origLiveApiKeyValue))
+                            .withExt(persistedExt)
                             .withGmtModified(LocalDateTime.now()));
             evictContextCaches(context.getChatId());
             return updated;
         } finally {
             context.setApiKeyValue(origApiKeyValue);
             context.setLiveApiKeyValue(origLiveApiKeyValue);
+            context.setExt(origExt);
             lock.unlock();
         }
     }
@@ -140,7 +158,8 @@ public class ChatContextServiceImpl implements ChatContextService {
         return chatContextMapper
                 .selectByPrimaryKey(chatId)
                 .map(context -> context.withApiKeyValue(encryptionService.decrypt(context.getApiKeyValue()))
-                        .withLiveApiKeyValue(encryptionService.decrypt(context.getLiveApiKeyValue())))
+                        .withLiveApiKeyValue(encryptionService.decrypt(context.getLiveApiKeyValue()))
+                        .withExt(ChatContextExtUtils.decryptImageApiKey(context.getExt(), encryptionService)))
                 .orElse(null);
     }
 
@@ -155,6 +174,7 @@ public class ChatContextServiceImpl implements ChatContextService {
                 .peek(context -> {
                     context.setApiKeyValue(encryptionService.decrypt(context.getApiKeyValue()));
                     context.setLiveApiKeyValue(encryptionService.decrypt(context.getLiveApiKeyValue()));
+                    context.setExt(ChatContextExtUtils.decryptImageApiKey(context.getExt(), encryptionService));
                 })
                 .toList();
     }

@@ -68,6 +68,7 @@ import fun.freechat.service.ai.AiApiKeyService;
 import fun.freechat.service.ai.AiModelInfo;
 import fun.freechat.service.ai.CloseableAiApiKey;
 import fun.freechat.service.character.CharacterService;
+import fun.freechat.service.chat.ChatContextExtUtils;
 import fun.freechat.service.chat.ChatContextService;
 import fun.freechat.service.chat.ChatMemoryService;
 import fun.freechat.service.chat.ChatSession;
@@ -221,15 +222,32 @@ public class ChatSessionServiceImpl implements ChatSessionService {
             CharacterBackend backend,
             ModelProvider imageProvider,
             ModelProvider chatProvider) {
+        // Tier 1: Chatter dedicated Image BYOK (isolated from text-chat & Live keys)
+        if (context != null) {
+            String chatterImageKeyName = ChatContextExtUtils.getImageApiKeyName(context.getExt());
+            if (StringUtils.isNotBlank(chatterImageKeyName) && StringUtils.isNotBlank(context.getUserId())) {
+                return aiApiKeyService.use(context.getUserId(), chatterImageKeyName);
+            }
+            String chatterImageKeyValue = ChatContextExtUtils.getImageApiKeyValue(context.getExt());
+            if (StringUtils.isNotBlank(chatterImageKeyValue)) {
+                return aiApiKeyService.use(chatterImageKeyValue);
+            }
+        }
+        // Tier 2: Creator dedicated Image key
         if (StringUtils.isNotBlank(backend.getImageApiKeyName())) {
             return aiApiKeyService.use(ownerId, backend.getImageApiKeyName());
         }
         if (StringUtils.isNotBlank(backend.getImageApiKeyValue())) {
             return aiApiKeyService.use(backend.getImageApiKeyValue());
         }
-        // Only inherit main chat credentials when the image model shares the exact same provider.
-        if (imageProvider == chatProvider) {
-            return getCloseableAiApiKeyForChatModel(context, ownerId, promptTask);
+        // Tier 3: Creator main chat credentials ONLY when imageProvider == chatProvider
+        if (imageProvider == chatProvider && promptTask != null) {
+            if (StringUtils.isNotBlank(promptTask.getApiKeyName())) {
+                return aiApiKeyService.use(ownerId, promptTask.getApiKeyName());
+            }
+            if (StringUtils.isNotBlank(promptTask.getApiKeyValue())) {
+                return aiApiKeyService.use(promptTask.getApiKeyValue());
+            }
         }
         return null;
     }
