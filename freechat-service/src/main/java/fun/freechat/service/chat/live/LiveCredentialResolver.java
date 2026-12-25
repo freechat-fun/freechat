@@ -13,21 +13,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * 4-tier Live credential resolution with strict same-provider isolation (§13 / L11):
+ * Live credential resolution with strict isolation from chatter text-chat keys (§13 / L11):
  * <ol>
  *   <li>Chatter dedicated Live BYOK ({@code chat_context.live_api_key_*}) -> {@link LiveBillingMode#CHATTER_BYOK}</li>
- *   <li>Chatter main chat BYOK ({@code chat_context.api_key_*}) ONLY IF {@code liveProvider == chatProvider} -> {@link LiveBillingMode#CHATTER_BYOK}</li>
  *   <li>Creator dedicated Live key ({@code character_backend.live_api_key_*}) -> {@link LiveBillingMode#CREATOR_QUOTA}</li>
  *   <li>Creator main chat key ({@code prompt_task.api_key_*}) ONLY IF {@code liveProvider == chatProvider} -> {@link LiveBillingMode#CREATOR_QUOTA}</li>
  * </ol>
- * Cross-provider key inheritance is strictly forbidden.
+ * Chatter text-chat keys ({@code chat_context.api_key_*}) are intentionally never inherited by Live sessions
+ * because Live has its own dedicated credential setting and may target a different provider or region.
  */
 @Service
 public class LiveCredentialResolver {
 
     public enum CredentialTier {
         CHATTER_DEDICATED_LIVE,
-        CHATTER_INHERITED_CHAT,
         CREATOR_DEDICATED_LIVE,
         CREATOR_INHERITED_CHAT
     }
@@ -103,7 +102,7 @@ public class LiveCredentialResolver {
         }
         boolean sameProvider = chatProvider != null && liveProvider.equalsIgnoreCase(chatProvider);
 
-        // Tier 1: Chatter dedicated Live BYOK (works across different providers!)
+        // Tier 1: Chatter dedicated Live BYOK (strictly isolated from chatter's text-chat API key)
         CloseableAiApiKey tier1 =
                 resolveKey(chatContext.getUserId(), chatContext.getLiveApiKeyName(), chatContext.getLiveApiKeyValue());
         if (tier1 != null) {
@@ -111,31 +110,21 @@ public class LiveCredentialResolver {
                     LiveBillingMode.CHATTER_BYOK, CredentialTier.CHATTER_DEDICATED_LIVE, liveProvider, tier1);
         }
 
-        // Tier 2: Chatter main chat BYOK — ONLY when liveProvider == chatProvider
-        if (sameProvider) {
-            CloseableAiApiKey tier2 =
-                    resolveKey(chatContext.getUserId(), chatContext.getApiKeyName(), chatContext.getApiKeyValue());
-            if (tier2 != null) {
-                return new ResolvedLiveCredential(
-                        LiveBillingMode.CHATTER_BYOK, CredentialTier.CHATTER_INHERITED_CHAT, liveProvider, tier2);
-            }
-        }
-
-        // Tier 3: Creator dedicated Live key
-        CloseableAiApiKey tier3 =
+        // Tier 2: Creator dedicated Live key
+        CloseableAiApiKey tier2 =
                 resolveKey(characterOwnerUserId, backend.getLiveApiKeyName(), backend.getLiveApiKeyValue());
-        if (tier3 != null) {
+        if (tier2 != null) {
             return new ResolvedLiveCredential(
-                    LiveBillingMode.CREATOR_QUOTA, CredentialTier.CREATOR_DEDICATED_LIVE, liveProvider, tier3);
+                    LiveBillingMode.CREATOR_QUOTA, CredentialTier.CREATOR_DEDICATED_LIVE, liveProvider, tier2);
         }
 
-        // Tier 4: Creator main chat key — ONLY when liveProvider == chatProvider
+        // Tier 3: Creator main chat key — ONLY when liveProvider == chatProvider and creator didn't set a Live key
         if (sameProvider && chatPromptTask != null) {
-            CloseableAiApiKey tier4 =
+            CloseableAiApiKey tier3 =
                     resolveKey(characterOwnerUserId, chatPromptTask.getApiKeyName(), chatPromptTask.getApiKeyValue());
-            if (tier4 != null) {
+            if (tier3 != null) {
                 return new ResolvedLiveCredential(
-                        LiveBillingMode.CREATOR_QUOTA, CredentialTier.CREATOR_INHERITED_CHAT, liveProvider, tier4);
+                        LiveBillingMode.CREATOR_QUOTA, CredentialTier.CREATOR_INHERITED_CHAT, liveProvider, tier3);
             }
         }
 

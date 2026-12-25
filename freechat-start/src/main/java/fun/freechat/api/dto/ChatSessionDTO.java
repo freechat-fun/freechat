@@ -63,6 +63,15 @@ public class ChatSessionDTO {
     @Schema(description = "Whether chatter can supply their own Live API Key (BYOK)")
     private Boolean isCustomizedLiveApiKeyEnabled;
 
+    @Schema(description = "Enable image generation model or not")
+    private Boolean isImageEnabled;
+
+    @Schema(description = "Image generation model provider (read-only; never exposes secrets)")
+    private String imageProvider;
+
+    @Schema(description = "Whether chatter can supply their own Image API Key (BYOK)")
+    private Boolean isCustomizedImageApiKeyEnabled;
+
     public static ChatSessionDTO from(
             Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
             String provider,
@@ -81,6 +90,9 @@ public class ChatSessionDTO {
                 null,
                 false,
                 false,
+                false,
+                false,
+                null,
                 false);
     }
 
@@ -96,6 +108,38 @@ public class ChatSessionDTO {
             Boolean liveVideoEnabled,
             Boolean liveScreenEnabled,
             Boolean isCustomizedLiveApiKeyEnabled) {
+        return from(
+                chatItem,
+                provider,
+                proactiveChatWaitingTime,
+                senderStatus,
+                isDebugEnabled,
+                isCustomizedApiKeyEnabled,
+                isLiveEnabled,
+                liveProvider,
+                liveVideoEnabled,
+                liveScreenEnabled,
+                isCustomizedLiveApiKeyEnabled,
+                false,
+                null,
+                false);
+    }
+
+    public static ChatSessionDTO from(
+            Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
+            String provider,
+            Integer proactiveChatWaitingTime,
+            String senderStatus,
+            Boolean isDebugEnabled,
+            Boolean isCustomizedApiKeyEnabled,
+            Boolean isLiveEnabled,
+            String liveProvider,
+            Boolean liveVideoEnabled,
+            Boolean liveScreenEnabled,
+            Boolean isCustomizedLiveApiKeyEnabled,
+            Boolean isImageEnabled,
+            String imageProvider,
+            Boolean isCustomizedImageApiKeyEnabled) {
         if (chatItem == null || chatItem.getLeft() == null) {
             return null;
         }
@@ -119,6 +163,9 @@ public class ChatSessionDTO {
                 .liveVideoEnabled(liveVideoEnabled)
                 .liveScreenEnabled(liveScreenEnabled)
                 .isCustomizedLiveApiKeyEnabled(isCustomizedLiveApiKeyEnabled)
+                .isImageEnabled(isImageEnabled)
+                .imageProvider(imageProvider)
+                .isCustomizedImageApiKeyEnabled(isCustomizedImageApiKeyEnabled)
                 .build();
     }
 }

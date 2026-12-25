@@ -67,6 +67,7 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         return switch (provider) {
             case "open_ai" -> openOpenAiSession(command, listener);
             case "google_ai" -> openGoogleGeminiSession(command, listener);
+            case "dash_scope" -> openDashScopeSession(command, listener);
             default ->
                 throw LiveException.protocolUnsupported("Unsupported realtime Live provider: " + command.provider());
         };
@@ -305,6 +306,94 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
 
         String providerSessionId = "gemini_" + command.liveId();
         return new GoogleGeminiEphemeralConnection(providerSessionId, ephemeralToken, expireTime, wsUrl, listener);
+    }
+
+    private SidebandConnection openDashScopeSession(SessionCreateCommand command, SidebandEventListener listener) {
+        if (StringUtils.isBlank(command.offerSdp())) {
+            throw LiveException.badRequest("LIVE_OFFER_SDP_REQUIRED", "offerSdp is required for DashScope WebRTC Live");
+        }
+        String endpointUrl = resolveDashScopeWebRtcUrl(command.baseUrl(), command.modelName());
+        String answerSdp;
+        Instant expiresAt = Instant.now().plusSeconds(900);
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(endpointUrl))
+                    .timeout(REQUEST_TIMEOUT)
+                    .header("Authorization", "Bearer " + command.apiKeySecret())
+                    .header("Content-Type", "application/sdp")
+                    .POST(HttpRequest.BodyPublishers.ofString(command.offerSdp(), StandardCharsets.UTF_8))
+                    .build();
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
+                String prefix = "DashScope WebRTC handshake failed";
+                if (endpointUrl.contains("://dashscope.aliyuncs.com/")
+                        || endpointUrl.contains("://dashscope-intl.aliyuncs.com/")) {
+                    prefix += " (configure your regional Bailian workspace endpoint such as"
+                            + " https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com in Custom Base URL)";
+                }
+                throw toProviderException(prefix, resp.statusCode(), resp.body());
+            }
+            answerSdp = normalizeSdp(resp.body());
+            if (StringUtils.isBlank(answerSdp) || !answerSdp.startsWith("v=0")) {
+                throw new LiveException(
+                        502, "LIVE_PROVIDER_ERROR", "DashScope WebRTC response did not contain a valid SDP answer");
+            }
+        } catch (LiveException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new LiveException(
+                    502, "LIVE_CONNECT_FAILED", "DashScope WebRTC handshake failed: " + ex.getMessage());
+        }
+
+        Map<String, Object> sessionConfig = buildDashScopeSessionConfig(command);
+        String providerSessionId = "dashscope_" + command.liveId();
+        return new DashScopeWebRtcConnection(providerSessionId, answerSdp, expiresAt, sessionConfig, listener);
+    }
+
+    static String resolveDashScopeWebRtcUrl(String baseUrl, String modelName) {
+        String root = trimTrailingSlash(StringUtils.defaultIfBlank(baseUrl, "https://dashscope.aliyuncs.com"));
+        String lower = root.toLowerCase(Locale.ROOT);
+        if (lower.contains("/webrtc/realtime")) {
+            if (lower.contains("model=")) {
+                return root;
+            }
+            return root + (root.contains("?") ? "&" : "?") + "model=" + urlEncode(modelName);
+        }
+        if (lower.endsWith("/api/v1")) {
+            return root + "/webrtc/realtime?model=" + urlEncode(modelName);
+        }
+        return root + "/api/v1/webrtc/realtime?model=" + urlEncode(modelName);
+    }
+
+    static Map<String, Object> buildDashScopeSessionConfig(SessionCreateCommand command) {
+        boolean isAudioOnly = command.modelName() != null
+                && command.modelName().toLowerCase(Locale.ROOT).startsWith("qwen-audio");
+        Map<String, Object> session = new LinkedHashMap<>();
+        session.put("modalities", isAudioOnly ? List.of("audio", "text") : List.of("text", "audio"));
+        String defaultVoice = isAudioOnly ? "longanqian_v3.1" : "Tina";
+        session.put("voice", StringUtils.defaultIfBlank(command.voice(), defaultVoice));
+        if (StringUtils.isNotBlank(command.instructionsSeed())) {
+            session.put("instructions", command.instructionsSeed());
+        }
+        int silenceMs =
+                switch (StringUtils.defaultString(command.speechEagerness())
+                        .trim()
+                        .toLowerCase(Locale.ROOT)) {
+                    case "low" -> 1200;
+                    case "high" -> 450;
+                    default -> 800;
+                };
+        session.put("turn_detection", Map.of("type", "server_vad", "silence_duration_ms", silenceMs));
+        if (isAudioOnly) {
+            session.put("enable_speech_emotion", true);
+        }
+        return session;
+    }
+
+    private static String normalizeSdp(String rawSdp) {
+        if (StringUtils.isBlank(rawSdp)) {
+            return "";
+        }
+        return rawSdp.trim().replace("\r\n", "\n").replace("\r", "\n").replace("\n", "\r\n") + "\r\n";
     }
 
     private static boolean isOpenAiGptLiveModel(String modelName) {
@@ -702,6 +791,67 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         @Override
         public void stopPlayback() {
             // Browser handles instant playback interruption on the direct Gemini WebSocket.
+        }
+
+        @Override
+        public void sendClose(String reason) {
+            if (closed.compareAndSet(false, true)) {
+                listener.onSessionClosed(elapsedSeconds(), StringUtils.defaultIfBlank(reason, "USER_CLOSED"));
+            }
+        }
+
+        @Override
+        public void close() {
+            sendClose("CLOSED");
+        }
+    }
+
+    private static final class DashScopeWebRtcConnection implements SidebandConnection {
+        private final String providerSessionId;
+        private final ClientConnectionMaterial material;
+        private final SidebandEventListener listener;
+        private final Instant openedAt = Instant.now();
+        private final AtomicBoolean closed = new AtomicBoolean(false);
+
+        DashScopeWebRtcConnection(
+                String providerSessionId,
+                String answerSdp,
+                Instant expiresAt,
+                Map<String, Object> sessionConfig,
+                SidebandEventListener listener) {
+            this.providerSessionId = providerSessionId;
+            this.material = new ClientConnectionMaterial(answerSdp, null, expiresAt, false, null, sessionConfig);
+            this.listener = listener;
+        }
+
+        private BigDecimal elapsedSeconds() {
+            long ms = Math.max(0L, Duration.between(openedAt, Instant.now()).toMillis());
+            return BigDecimal.valueOf(ms).divide(BigDecimal.valueOf(1000L), 3, RoundingMode.HALF_UP);
+        }
+
+        @Override
+        public String providerSessionId() {
+            return providerSessionId;
+        }
+
+        @Override
+        public boolean isSidebandActive() {
+            return false;
+        }
+
+        @Override
+        public ClientConnectionMaterial clientMaterial() {
+            return material;
+        }
+
+        @Override
+        public AppendResult append(AppendKind kind, String text, int estimatedTokens) {
+            return new AppendResult(false, null, "LIVE_NO_SIDEBAND");
+        }
+
+        @Override
+        public void stopPlayback() {
+            // Browser handles instant playback interruption via response.cancel over the WebRTC DataChannel.
         }
 
         @Override

@@ -4,6 +4,7 @@ import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.ChatContext;
+import fun.freechat.service.chat.ChatContextExtUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -62,6 +63,12 @@ public class ChatContextDTO extends TraceableDTO {
     @Schema(description = "Live quota type: seconds | none")
     private String liveQuotaType;
 
+    @Schema(description = "Image model API-KEY name for chatter BYOK")
+    private String imageApiKeyName;
+
+    @Schema(description = "Masked Image model API-KEY value for chatter BYOK")
+    private String imageApiKeyValue;
+
     @Schema(description = "Extra info for this session")
     private String ext;
 
@@ -73,6 +80,10 @@ public class ChatContextDTO extends TraceableDTO {
         ChatContextDTO dto = CommonUtils.convert(chatContext, ChatContextDTO.class);
         if (dto != null) {
             dto.setLiveApiKeyValue(fun.freechat.service.util.InfoUtils.desensitize(chatContext.getLiveApiKeyValue()));
+            dto.setImageApiKeyName(ChatContextExtUtils.getImageApiKeyName(chatContext.getExt()));
+            dto.setImageApiKeyValue(fun.freechat.service.util.InfoUtils.desensitize(
+                    ChatContextExtUtils.getImageApiKeyValue(chatContext.getExt())));
+            dto.setExt(ChatContextExtUtils.stripImageApiKey(chatContext.getExt()));
         }
         return dto;
     }

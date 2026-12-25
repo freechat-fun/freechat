@@ -44,6 +44,12 @@ public class ChatCreateDTO {
     @Schema(description = "Live API-KEY value for chatter BYOK")
     private String liveApiKeyValue;
 
+    @Schema(description = "Image model API-KEY name for chatter BYOK")
+    private String imageApiKeyName;
+
+    @Schema(description = "Image model API-KEY value for chatter BYOK")
+    private String imageApiKeyValue;
+
     @Schema(description = "Extra info for this session")
     private String ext;
 }

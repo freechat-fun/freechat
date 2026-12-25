@@ -43,8 +43,9 @@ export default function Chats() {
   }, [setSearchParams]);
 
   const { t } = useTranslation(['chat']);
-  const { chatApi } = useFreeChatApiContext();
+  const { chatApi, serverUrl } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
+  const apiBase = serverUrl || '';
 
   const [sessions, setSessions] = useState<ChatSessionDTO[]>([]);
   const [selectedChatId, setSelectedChatId] = useState<string | undefined>(
@@ -54,20 +55,71 @@ export default function Chats() {
   const [selectedSession, setSelectedSession] = useState<ChatSessionDTO>();
   const [apiKeyValue, setApiKeyValue] = useState('');
   const [liveApiKeyValue, setLiveApiKeyValue] = useState('');
+  const [imageApiKeyValue, setImageApiKeyValue] = useState('');
   const [memoryUsage, setMemoryUsage] = useState<MemoryUsageDTO>();
   const [fullscreenMode, setFullscreenMode] = useState(false);
 
   const openChatsPane = useRef(!id);
+
+  function loadSessions(): void {
+    if (!chatApi) {
+      return;
+    }
+    Promise.all([
+      chatApi.listChats(),
+      fetch(`${apiBase}/api/v3/chat`, { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : []))
+        .catch(() => []),
+    ])
+      .then(([sdkSessions, rawSessions]) => {
+        const rawByChatId = new Map<string, Record<string, unknown>>();
+        if (Array.isArray(rawSessions)) {
+          for (const raw of rawSessions) {
+            const cid = (raw?.context as { chatId?: string } | undefined)?.chatId;
+            if (cid) {
+              rawByChatId.set(cid, raw as Record<string, unknown>);
+            }
+          }
+        }
+        const merged = sdkSessions.map((s) => {
+          const cid = s.context?.chatId;
+          const raw = cid ? rawByChatId.get(cid) : undefined;
+          if (!raw) {
+            return s;
+          }
+          const rawCtx = raw.context as
+            | { imageApiKeyName?: string; imageApiKeyValue?: string }
+            | undefined;
+          const enriched = Object.assign(s, {
+            isImageEnabled: raw.isImageEnabled as boolean | undefined,
+            imageProvider: raw.imageProvider as string | undefined,
+            isCustomizedImageApiKeyEnabled: raw.isCustomizedImageApiKeyEnabled as
+              | boolean
+              | undefined,
+          });
+          if (enriched.context && rawCtx) {
+            Object.assign(enriched.context, {
+              imageApiKeyName: rawCtx.imageApiKeyName,
+              imageApiKeyValue: rawCtx.imageApiKeyValue,
+            });
+          }
+          return enriched;
+        });
+        setSessions(merged);
+      })
+      .catch(handleError);
+  }
 
   useEffect(() => {
     const newSelectedSession = sessions.find(
       (session) => session.context?.chatId === selectedChatId
     );
     setApiKeyValue(newSelectedSession?.context?.apiKeyValue ?? '');
-    const liveCtx = newSelectedSession?.context as
-      | { liveApiKeyValue?: string }
+    const extCtx = newSelectedSession?.context as
+      | { liveApiKeyValue?: string; imageApiKeyValue?: string }
       | undefined;
-    setLiveApiKeyValue(liveCtx?.liveApiKeyValue ?? '');
+    setLiveApiKeyValue(extCtx?.liveApiKeyValue ?? '');
+    setImageApiKeyValue(extCtx?.imageApiKeyValue ?? '');
     setSelectedSession(newSelectedSession);
     if (selectedChatId) {
       chatApi?.getMemoryUsage(selectedChatId).then(setMemoryUsage);
@@ -75,8 +127,9 @@ export default function Chats() {
   }, [chatApi, selectedChatId, sessions]);
 
   useEffect(() => {
-    chatApi?.listChats().then(setSessions).catch(handleError);
-  }, [chatApi, handleError]);
+    loadSessions();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatApi, serverUrl, handleError]);
 
   useEffect(() => {
     if (!sessions || sessions.length === 0) {
@@ -135,6 +188,33 @@ export default function Chats() {
       setLiveApiKeyValue(key);
       setSelectedSession(newSelectedSession);
     });
+  }
+
+  function handleImageApiKeyChanged(key: string): void {
+    if (!selectedChatId) {
+      return;
+    }
+
+    fetch(`${apiBase}/api/v3/chat/${selectedChatId}`, {
+      method: 'PUT',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageApiKeyValue: key }),
+    })
+      .then((r) => (r.ok ? r.json() : false))
+      .then((resp) => {
+        if (!resp || !selectedSession?.context) {
+          return;
+        }
+        const context = {
+          ...selectedSession.context,
+          imageApiKeyValue: key,
+        };
+        const newSelectedSession = { ...selectedSession, context };
+        setImageApiKeyValue(key);
+        setSelectedSession(newSelectedSession);
+      })
+      .catch(handleError);
   }
 
   function handleChatUpdate(
@@ -218,7 +298,7 @@ export default function Chats() {
     if (chatId) {
       chatApi
         ?.deleteChat(chatId)
-        .then(() => chatApi?.listChats().then(setSessions).catch(handleError))
+        .then(() => loadSessions())
         .finally(() => setChatIdDeleted(null))
         .catch(handleError);
     }
@@ -322,6 +402,8 @@ export default function Chats() {
           onApiKeyChanged={handleApiKeyChanged}
           liveApiKeyValue={liveApiKeyValue}
           onLiveApiKeyChanged={handleLiveApiKeyChanged}
+          imageApiKeyValue={imageApiKeyValue}
+          onImageApiKeyChanged={handleImageApiKeyChanged}
           onSave={handleChatUpdate}
         />
       </Box>

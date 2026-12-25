@@ -118,9 +118,13 @@ chat:
     allowedProviders:
       - open_ai
       - google_ai
+      - dash_scope
     allowedHosts:
       - api.openai.com
       - generativelanguage.googleapis.com
+      - dashscope.aliyuncs.com
+      - dashscope-intl.aliyuncs.com
+      - "*.maas.aliyuncs.com"
     maxDuration: PT15M
     creatorTrialMaxDuration: PT5M
     closeTimeout: PT30S
