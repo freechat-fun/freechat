@@ -34,10 +34,10 @@
 ### PC 端页面
 #### 主页
 ![Home Page Snapshot](https://freechat.fun/img/snapshot_w1.jpg)
-#### 视频聊天视图
-![Development View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)
 #### 普通聊天视图
-![Chat View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)
+![Chat View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)
+#### 视频聊天视图
+![Live View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)
 
 ### 移动端页面
 ![Chat Snapshot 1](https://freechat.fun/img/snapshot_m1.jpg) ![Chat Snapshot 2](https://freechat.fun/img/snapshot_m2.jpg)<br />
