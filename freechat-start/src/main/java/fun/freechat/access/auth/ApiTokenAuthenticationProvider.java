@@ -124,7 +124,11 @@ public class ApiTokenAuthenticationProvider implements AuthenticationProvider, A
     private Set<String> resolveTokensFromHeader(HttpServletRequest request) {
         String tokenValue;
         if (StringUtils.isBlank(headerName)) {
-            tokenValue = StringUtils.removeStart(request.getHeader(AUTHORIZATION), "Bearer ");
+            String authHeader = request.getHeader(AUTHORIZATION);
+            if (StringUtils.startsWithIgnoreCase(authHeader, "Basic ")) {
+                return null;
+            }
+            tokenValue = StringUtils.removeStart(authHeader, "Bearer ");
         } else {
             tokenValue = request.getHeader(headerName);
         }

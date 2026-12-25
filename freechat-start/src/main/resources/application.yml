@@ -1,6 +1,6 @@
 app:
   homeUrl: http://localhost
-  accelerationDomain: localhost
+  accelerationDomain: ""
   logging:
     home: ${APP_HOME}/logs
     level: info
@@ -40,7 +40,7 @@ auth:
     bizAdminUri: /api/v2/biz/admin/**,/api/v3/biz/admin/**
     apiUri: /api/**
     privateUri: /private/**
-    publicUri: /,/undefined,/error,/w,/w/docs,/privacy-policy,/s/**,/public/**,/api/v2/public/**,/api/v3/public/**,/assets/**,/css/**,/js/**,/img/**,/logo/**,/favicon.ico,/baidu*.html,/robots.txt,/sitemap.xml
+    publicUri: /,/undefined,/error,/w,/w/docs,/privacy-policy,/s/**,/public/**,/api/v2/public/**,/api/v3/public/**,/assets/**,/css/**,/js/**,/img/**,/logo/**,/favicon.ico,/manifest.json,/sw.js,/baidu*.html,/robots.txt,/sitemap.xml
   token:
     limits: 5
     prefix: fc-
@@ -164,6 +164,8 @@ management:
       showDetails: always
   server:
     port: 8081
+server:
+  forward-headers-strategy: native
 spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
