@@ -16,7 +16,7 @@
     </modules>
 
     <properties>
-        <revision>3.0.0-alpha</revision>
+        <revision>3.0.0-beta</revision>
         <maven.compiler.release>25</maven.compiler.release>
         <maven.compiler.source>25</maven.compiler.source>
         <maven.compiler.target>25</maven.compiler.target>
