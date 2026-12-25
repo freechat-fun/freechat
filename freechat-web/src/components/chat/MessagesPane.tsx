@@ -4,11 +4,13 @@ import {
   Alert,
   Box,
   Button,
+  IconButton,
   Stack,
   useTheme,
   SxProps,
   Theme,
 } from '@mui/material';
+import { CallRounded, VideocamRounded } from '@mui/icons-material';
 import {
   AvatarWithStatus,
   ChatBubble,
@@ -403,22 +405,79 @@ function MessagesPaneSession(props: MessagesPaneProps) {
         setEnableBackground={setEnableBackground}
         setDebugMode={setDebugMode}
         setFullscreenMode={setFullscreenMode}
-        onStartLiveCall={(callMode) => {
-          setLiveCallMode(callMode);
-          setLiveCallOpen(true);
-        }}
       />
       <Box
         sx={{
+          position: 'relative',
           display: 'flex',
           flex: 1,
           minHeight: 0,
-          px: 2,
-          py: 3,
-          overflowY: 'scroll',
-          flexDirection: 'column-reverse',
+          flexDirection: 'column',
         }}
       >
+        {session?.isLiveEnabled && (
+          <Stack
+            spacing={0.5}
+            sx={{
+              display: 'flex',
+              position: 'absolute',
+              left: { xs: 8, sm: 12 },
+              top: { xs: 12, sm: 16 },
+              zIndex: 10,
+              p: 0.5,
+              borderRadius: '999px',
+              backgroundColor:
+                theme.palette.mode === 'dark'
+                  ? 'rgba(18, 22, 32, 0.78)'
+                  : 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
+              border: '1px solid',
+              borderColor: 'divider',
+              boxShadow: 3,
+            }}
+          >
+            <IconButton
+              size="small"
+              disabled={!!messageToSend}
+              color="primary"
+              title={t('Voice call')}
+              aria-label="Voice call"
+              onClick={() => {
+                setLiveCallMode('audio');
+                setLiveCallOpen(true);
+              }}
+            >
+              <CallRounded fontSize="small" />
+            </IconButton>
+            {session?.liveVideoEnabled && (
+              <IconButton
+                size="small"
+                disabled={!!messageToSend}
+                color="primary"
+                title={t('Video call')}
+                aria-label="Video call"
+                onClick={() => {
+                  setLiveCallMode('video');
+                  setLiveCallOpen(true);
+                }}
+              >
+                <VideocamRounded fontSize="small" />
+              </IconButton>
+            )}
+          </Stack>
+        )}
+        <Box
+          sx={{
+            display: 'flex',
+            flex: 1,
+            minHeight: 0,
+            px: 2,
+            py: 3,
+            overflowY: 'scroll',
+            flexDirection: 'column-reverse',
+          }}
+        >
         <Stack spacing={2} sx={{ justifyContent: 'flex-end' }}>
           {getDisplayMessages().map((record, index) => {
             const message = record.message as ChatMessageDTO;
@@ -473,6 +532,7 @@ function MessagesPaneSession(props: MessagesPaneProps) {
             </Alert>
           )}
         </Stack>
+        </Box>
       </Box>
 
       {/* input message */}

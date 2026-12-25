@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import {
   ArrowBackIosNewRounded,
-  CallRounded,
   CheckRounded,
   DeleteForeverRounded,
   FiberManualRecordRounded,
@@ -21,7 +20,6 @@ import {
   FullscreenRounded,
   InfoRounded,
   MoreVertRounded,
-  VideocamRounded,
 } from '@mui/icons-material';
 import { ChatSessionDTO } from 'freechat-sdk';
 import {
@@ -47,7 +45,6 @@ type MessagesPaneHeaderProps = {
   setEnableBackground?: (enabled: boolean) => void;
   setDebugMode?: (debugMode: boolean) => void;
   setFullscreenMode?: (fullscreenMode: boolean) => void;
-  onStartLiveCall?: (mode: 'audio' | 'video') => void;
   onClearHistory?: (chatId: string) => void;
 };
 
@@ -63,7 +60,6 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
     setEnableBackground,
     setDebugMode,
     setFullscreenMode,
-    onStartLiveCall,
     onClearHistory,
   } = props;
   const { t } = useTranslation('chat');
@@ -94,7 +90,7 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
         borderBottom: '1px solid',
         borderColor: 'divider',
         justifyContent: 'space-between',
-        py: { xs: 2, md: 2 },
+        py: { xs: 1.25, sm: 2 },
         px: { xs: 1, md: 2 },
       }}
     >
@@ -115,7 +111,11 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
         </IconButton>
         <Avatar
           src={sender?.avatar}
-          sx={{ width: 56, height: 56, flexShrink: 0 }}
+          sx={{
+            width: { xs: 42, sm: 56 },
+            height: { xs: 42, sm: 56 },
+            flexShrink: 0,
+          }}
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
@@ -169,26 +169,6 @@ export default function MessagesPaneHeader(props: MessagesPaneHeaderProps) {
         direction="row"
         sx={{ alignItems: 'center', flexShrink: 0 }}
       >
-        {session?.isLiveEnabled && (
-          <IconButton
-            disabled={disabled}
-            color="primary"
-            aria-label="Voice call"
-            onClick={() => onStartLiveCall?.('audio')}
-          >
-            <CallRounded />
-          </IconButton>
-        )}
-        {session?.isLiveEnabled && session?.liveVideoEnabled && (
-          <IconButton
-            disabled={disabled}
-            color="primary"
-            aria-label="Video call"
-            onClick={() => onStartLiveCall?.('video')}
-          >
-            <VideocamRounded />
-          </IconButton>
-        )}
         {session?.isDebugEnabled && (
           <FlexBox sx={{ gap: 0 }}>
             <Typography variant="body2">{t('Debug')}</Typography>
