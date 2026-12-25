@@ -1185,8 +1185,10 @@ public class LiveCoordinator {
         }
     }
 
+    private final java.util.concurrent.atomic.AtomicLong liveMetaSeq = new java.util.concurrent.atomic.AtomicLong(0L);
+
     private void publishLiveMetaEvent(ActiveRuntime runtime, String eventType, Map<String, Object> payload) {
-        long seq = System.currentTimeMillis();
+        long seq = liveMetaSeq.incrementAndGet();
         RunEventEnvelope envelope = new RunEventEnvelope(
                 RunEventEnvelope.VERSION,
                 eventType,
@@ -1558,6 +1560,23 @@ public class LiveCoordinator {
         @Override
         public void onTranscriptDelta(String eventId, String direction, long startMs, long endMs, String deltaText) {
             transcriptAssembler.appendDelta(liveId, eventId, direction, startMs, endMs, deltaText);
+            ActiveRuntime runtime = activeRuntimes.get(liveId);
+            if (runtime != null && StringUtils.isNotEmpty(deltaText)) {
+                boolean isAssistant = "out".equalsIgnoreCase(direction)
+                        || "output".equalsIgnoreCase(direction)
+                        || "assistant".equalsIgnoreCase(direction)
+                        || "model".equalsIgnoreCase(direction);
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("liveId", liveId);
+                if (StringUtils.isNotBlank(eventId)) {
+                    payload.put("eventId", eventId);
+                }
+                payload.put("role", isAssistant ? "assistant" : "user");
+                payload.put("delta", deltaText);
+                payload.put("startMs", startMs);
+                payload.put("endMs", endMs);
+                publishLiveMetaEvent(runtime, "live.transcript", payload);
+            }
         }
 
         @Override

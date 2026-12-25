@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -141,6 +142,28 @@ class HarnessC6LiveUnitTest {
                 && !storedBySeq.get(1L).getTextRef().isBlank());
         assertTrue(storedBySeq.get(2L).getTextRef() != null
                 && !storedBySeq.get(2L).getTextRef().isBlank());
+    }
+
+    @Test
+    void transcriptAssemblerSeparatesUserAndAssistantDirections() {
+        AtomicInteger sqlBatchWrites = new AtomicInteger(0);
+        Map<Long, ChatLiveSegment> storedBySeq = new LinkedHashMap<>();
+        ChatLiveCoordinationMapper fakeMapper = fakeSegmentMapperWithMap(storedBySeq, sqlBatchWrites);
+
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-25T00:00:00Z"));
+        LiveProperties props = new LiveProperties();
+        TranscriptAssembler assembler = new TranscriptAssembler(fakeMapper, null, props, clock);
+        assembler.registerSession("live-dir", "chat-dir", "run-dir");
+
+        assembler.appendDelta("live-dir", "evt-1", "user", 100L, 200L, "Hello");
+        assembler.appendDelta("live-dir", "evt-2", "assistant", 220L, 400L, "Hey, good morning.");
+        assembler.closeAndFlush("live-dir");
+
+        assertEquals(2, storedBySeq.size());
+        assertEquals("in", storedBySeq.get(1L).getDirection());
+        assertEquals("Hello", storedBySeq.get(1L).getTextRef());
+        assertEquals("out", storedBySeq.get(2L).getDirection());
+        assertEquals("Hey, good morning.", storedBySeq.get(2L).getTextRef());
     }
 
     @Test
