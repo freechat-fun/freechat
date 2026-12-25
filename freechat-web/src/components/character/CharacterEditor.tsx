@@ -502,7 +502,14 @@ export default function CharacterEditor({ id }: CharacterEditorProps) {
       if (backendId) {
         characterApi
           ?.updateCharacterBackend(backendId, req)
-          .then(() => {
+          .then((updated) => {
+            if (!updated) {
+              handleError({
+                code: 500,
+                message: t('Failed to update character backend'),
+              });
+              return;
+            }
             if (redirectToChatPrompt && req.chatPromptTaskId) {
               saveAndNavigate(req.chatPromptTaskId, redirectHash);
             } else {

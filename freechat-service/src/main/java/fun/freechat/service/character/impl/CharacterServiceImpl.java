@@ -911,6 +911,13 @@ public class CharacterServiceImpl implements CharacterService {
         }
     }
 
+    private static String normalizeJsonParam(String value) {
+        if (value == null) {
+            return null;
+        }
+        return StringUtils.isBlank(value) ? "{}" : value;
+    }
+
     @Override
     @LongPeriodCacheEvict(keyBy = DEFAULT_BACKEND_CACHE_KEY_SPEL_PREFIX + "#p0.characterUid")
     public String addBackend(CharacterBackend characterBackend) {
@@ -928,6 +935,9 @@ public class CharacterServiceImpl implements CharacterService {
             int rows = characterBackendMapper.insertSelective(characterBackend
                     .withGmtCreate(now)
                     .withGmtModified(now)
+                    .withModerationParams(normalizeJsonParam(characterBackend.getModerationParams()))
+                    .withImageParams(normalizeJsonParam(characterBackend.getImageParams()))
+                    .withLiveParams(normalizeJsonParam(characterBackend.getLiveParams()))
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
                     .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))
@@ -992,6 +1002,9 @@ public class CharacterServiceImpl implements CharacterService {
             rows = characterBackendMapper.updateByPrimaryKeySelective(characterBackend
                     .withGmtModified(now)
                     .withCharacterUid(null)
+                    .withModerationParams(normalizeJsonParam(characterBackend.getModerationParams()))
+                    .withImageParams(normalizeJsonParam(characterBackend.getImageParams()))
+                    .withLiveParams(normalizeJsonParam(characterBackend.getLiveParams()))
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
                     .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))

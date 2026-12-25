@@ -356,7 +356,7 @@ const CharacterBackendSettings = forwardRef<
     editBackend.imageParams =
       enableImageGen && Object.keys(imageParams).length > 0
         ? JSON.stringify(imageParams)
-        : '';
+        : '{}';
 
     const { modelId, ...modelParameters } = parameters;
 
