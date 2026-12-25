@@ -262,6 +262,11 @@ export default function LiveCallOverlay({
       }}
       fullWidth
       maxWidth="sm"
+      sx={{
+        '& .MuiDialog-container': {
+          alignItems: { xs: 'flex-start', sm: 'center' },
+        },
+      }}
       slotProps={{
         paper: {
           sx: {
@@ -269,20 +274,21 @@ export default function LiveCallOverlay({
             color: '#f5f7fa',
             borderRadius: { xs: 0, sm: 3 },
             overflow: 'hidden',
-            minHeight: { xs: '100dvh', sm: '34rem' },
+            height: { xs: 'var(--App-height-xs)', sm: 'auto' },
+            minHeight: { xs: 'var(--App-height-xs)', sm: '34rem' },
             m: { xs: 0, sm: 2 },
             width: { xs: '100%', sm: undefined },
-            maxHeight: { xs: '100dvh', sm: '90vh' },
+            maxHeight: { xs: 'var(--App-height-xs)', sm: '90vh' },
           },
         },
       }}
     >
       <DialogContent
         sx={{
-          p: 2.5,
+          p: { xs: 2, sm: 2.5 },
           display: 'flex',
           flexDirection: 'column',
-          gap: 2,
+          gap: { xs: 1.5, sm: 2 },
           height: '100%',
         }}
       >
@@ -374,7 +380,7 @@ export default function LiveCallOverlay({
         <Box
           sx={{
             flex: 1,
-            minHeight: '14rem',
+            minHeight: { xs: '10rem', sm: '14rem' },
             position: 'relative',
             borderRadius: 2.5,
             overflow: 'hidden',
