@@ -34,10 +34,10 @@ To connect another messaging service, see the [channel plugin developer guide](d
 ### On PC
 #### Home Page
 ![Home Page Snapshot](https://freechat.fun/img/snapshot_w1.jpg)
-#### Live View
-![Development View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)
 #### Chat View
-![Chat View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)
+![Chat View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)
+#### Live View
+![Live View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)
 
 ### On Mobile
 ![Chat Snapshot 1](https://freechat.fun/img/snapshot_m1.jpg) ![Chat Snapshot 2](https://freechat.fun/img/snapshot_m2.jpg)<br />
