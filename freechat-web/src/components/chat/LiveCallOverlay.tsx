@@ -268,9 +268,30 @@ export default function LiveCallOverlay({
         },
       }}
       slotProps={{
+        backdrop: {
+          sx: {
+            backgroundColor: hasVideoTrack
+              ? 'rgba(0, 0, 0, 0.22)'
+              : 'rgba(0, 0, 0, 0.10)',
+          },
+        },
         paper: {
           sx: {
-            bgcolor: '#0f1419',
+            bgcolor: hasVideoTrack
+              ? 'rgba(10, 14, 22, 0.36)'
+              : 'rgba(10, 14, 22, 0.24)',
+            backgroundImage: 'none',
+            backdropFilter: hasVideoTrack
+              ? 'blur(12px) saturate(120%)'
+              : 'blur(10px) saturate(125%)',
+            WebkitBackdropFilter: hasVideoTrack
+              ? 'blur(12px) saturate(120%)'
+              : 'blur(10px) saturate(125%)',
+            border: { xs: 'none', sm: '1px solid rgba(255, 255, 255, 0.18)' },
+            boxShadow: {
+              xs: 'none',
+              sm: '0 12px 40px rgba(0, 0, 0, 0.28)',
+            },
             color: '#f5f7fa',
             borderRadius: { xs: 0, sm: 3 },
             overflow: 'hidden',
@@ -298,7 +319,14 @@ export default function LiveCallOverlay({
           sx={{ justifyContent: 'space-between', alignItems: 'center' }}
         >
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-            <Typography variant="h6" noWrap sx={{ color: '#fff' }}>
+            <Typography
+              variant="h6"
+              noWrap
+              sx={{
+                color: '#fff',
+                textShadow: '0 1px 4px rgba(0, 0, 0, 0.55)',
+              }}
+            >
               {nickname}
             </Typography>
             <Chip
@@ -328,13 +356,21 @@ export default function LiveCallOverlay({
               <Chip
                 size="small"
                 variant="outlined"
-                sx={{ color: 'rgba(255,255,255,0.8)', borderColor: 'rgba(255,255,255,0.25)' }}
+                sx={{
+                  color: 'rgba(255,255,255,0.9)',
+                  bgcolor: 'rgba(10, 14, 22, 0.28)',
+                  borderColor: 'rgba(255,255,255,0.28)',
+                }}
                 label={admission.provider}
               />
               <Chip
                 size="small"
                 variant="outlined"
-                sx={{ color: 'rgba(255,255,255,0.8)', borderColor: 'rgba(255,255,255,0.25)' }}
+                sx={{
+                  color: 'rgba(255,255,255,0.9)',
+                  bgcolor: 'rgba(10, 14, 22, 0.28)',
+                  borderColor: 'rgba(255,255,255,0.28)',
+                }}
                 label={
                   admission.billingMode === 'CHATTER_BYOK' ? 'BYOK' : 'Trial'
                 }
@@ -384,12 +420,15 @@ export default function LiveCallOverlay({
             position: 'relative',
             borderRadius: 2.5,
             overflow: 'hidden',
-            bgcolor: 'rgba(255,255,255,0.05)',
+            bgcolor: hasVideoTrack ? 'rgba(0, 0, 0, 0.16)' : 'transparent',
+            border: hasVideoTrack
+              ? '1px solid rgba(255, 255, 255, 0.14)'
+              : 'none',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            p: 2,
+            p: hasVideoTrack ? 1.5 : 2,
           }}
         >
           {hasVideoTrack ? (
@@ -434,12 +473,24 @@ export default function LiveCallOverlay({
               {phase === 'connecting' ? (
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                   <CircularProgress size={18} color="inherit" />
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)' }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'rgba(255,255,255,0.9)',
+                      textShadow: '0 1px 4px rgba(0, 0, 0, 0.6)',
+                    }}
+                  >
                     {t('Connecting realtime audio...')}
                   </Typography>
                 </Stack>
               ) : (
-                <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)' }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'rgba(255,255,255,0.9)',
+                    textShadow: '0 1px 4px rgba(0, 0, 0, 0.6)',
+                  }}
+                >
                   {assistantSpeaking
                     ? t('Speaking...')
                     : muted
@@ -458,15 +509,26 @@ export default function LiveCallOverlay({
           <Paper
             variant="outlined"
             sx={{
-              bgcolor: 'rgba(255,255,255,0.06)',
-              borderColor: 'rgba(255,255,255,0.12)',
-              p: 1.25,
-              maxHeight: '7.5rem',
-              overflowY: 'auto',
+              bgcolor: hasVideoTrack
+                ? 'rgba(10, 14, 22, 0.34)'
+                : 'rgba(10, 14, 22, 0.22)',
+              backgroundImage: 'none',
+              backdropFilter: hasVideoTrack ? 'blur(10px)' : 'blur(8px)',
+              WebkitBackdropFilter: hasVideoTrack ? 'blur(10px)' : 'blur(8px)',
+              borderColor: 'rgba(255, 255, 255, 0.16)',
+              py: 1.25,
+              px: 1.5,
+              overflow: 'hidden',
               borderRadius: 2,
             }}
           >
-            <Stack spacing={0.5}>
+            <Stack
+              spacing={0.5}
+              sx={{
+                maxHeight: '6.5rem',
+                overflowY: 'auto',
+              }}
+            >
               {captions.map((cap) => (
                 <Typography
                   key={cap.id}
@@ -475,7 +537,8 @@ export default function LiveCallOverlay({
                     color:
                       cap.role === 'user'
                         ? '#90caf9'
-                        : 'rgba(255,255,255,0.92)',
+                        : 'rgba(255,255,255,0.95)',
+                    textShadow: '0 1px 3px rgba(0, 0, 0, 0.55)',
                   }}
                 >
                   <strong>
@@ -505,10 +568,13 @@ export default function LiveCallOverlay({
               disabled={phase !== 'connected'}
               onClick={() => void handleToggleMute()}
               sx={{
-                bgcolor: muted ? '#ed6c02' : 'rgba(255,255,255,0.14)',
+                bgcolor: muted ? '#ed6c02' : 'rgba(10, 14, 22, 0.36)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
                 color: '#fff',
                 '&:hover': {
-                  bgcolor: muted ? '#e65100' : 'rgba(255,255,255,0.24)',
+                  bgcolor: muted ? '#e65100' : 'rgba(10, 14, 22, 0.52)',
                 },
               }}
             >
@@ -521,9 +587,12 @@ export default function LiveCallOverlay({
               disabled={phase !== 'connected'}
               onClick={() => void handleStopPlayback()}
               sx={{
-                bgcolor: 'rgba(255,255,255,0.14)',
+                bgcolor: 'rgba(10, 14, 22, 0.36)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
                 color: '#fff',
-                '&:hover': { bgcolor: 'rgba(255,255,255,0.24)' },
+                '&:hover': { bgcolor: 'rgba(10, 14, 22, 0.52)' },
               }}
             >
               <StopCircleRounded />
@@ -536,10 +605,13 @@ export default function LiveCallOverlay({
                 disabled={phase !== 'connected'}
                 onClick={() => void handleToggleVideo()}
                 sx={{
-                  bgcolor: videoOn ? '#1976d2' : 'rgba(255,255,255,0.14)',
+                  bgcolor: videoOn ? '#1976d2' : 'rgba(10, 14, 22, 0.36)',
+                  border: '1px solid rgba(255, 255, 255, 0.22)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
                   color: '#fff',
                   '&:hover': {
-                    bgcolor: videoOn ? '#1565c0' : 'rgba(255,255,255,0.24)',
+                    bgcolor: videoOn ? '#1565c0' : 'rgba(10, 14, 22, 0.52)',
                   },
                 }}
               >
@@ -554,9 +626,12 @@ export default function LiveCallOverlay({
                 disabled={phase !== 'connected'}
                 onClick={() => void handleFlipCamera()}
                 sx={{
-                  bgcolor: 'rgba(255,255,255,0.14)',
+                  bgcolor: 'rgba(10, 14, 22, 0.36)',
+                  border: '1px solid rgba(255, 255, 255, 0.22)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
                   color: '#fff',
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.24)' },
+                  '&:hover': { bgcolor: 'rgba(10, 14, 22, 0.52)' },
                 }}
               >
                 <CameraswitchRounded />
@@ -572,10 +647,13 @@ export default function LiveCallOverlay({
                 disabled={phase !== 'connected'}
                 onClick={() => void handleToggleScreen()}
                 sx={{
-                  bgcolor: screenOn ? '#1976d2' : 'rgba(255,255,255,0.14)',
+                  bgcolor: screenOn ? '#1976d2' : 'rgba(10, 14, 22, 0.36)',
+                  border: '1px solid rgba(255, 255, 255, 0.22)',
+                  backdropFilter: 'blur(8px)',
+                  WebkitBackdropFilter: 'blur(8px)',
                   color: '#fff',
                   '&:hover': {
-                    bgcolor: screenOn ? '#1565c0' : 'rgba(255,255,255,0.24)',
+                    bgcolor: screenOn ? '#1565c0' : 'rgba(10, 14, 22, 0.52)',
                   },
                 }}
               >
