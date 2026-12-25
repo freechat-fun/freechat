@@ -47,8 +47,16 @@ import {
   TinyInput,
 } from '..';
 import { HelpIcon } from '../icon';
-import { enabledApiKey, extractModelProvider } from '../../libs/template_utils';
-import { providers as modelProviders } from '../../configs/model-providers-config';
+import {
+  enabledApiKey,
+  extractModelName,
+  extractModelProvider,
+} from '../../libs/template_utils';
+import {
+  defaultImageModels,
+  imageModelPresets,
+  providers as modelProviders,
+} from '../../configs/model-providers-config';
 import {
   AiApiKeySettings,
   DashScopeSettings,
@@ -56,6 +64,10 @@ import {
   OllamaSettings,
   OpenAiSettings,
 } from '../prompt';
+import ImageModelSettings, {
+  ImageParamsConfig,
+  parseImageParams,
+} from './ImageModelSettings';
 import LiveModelSettings from './LiveModelSettings';
 import {
   LiveBackendFields,
@@ -119,9 +131,29 @@ const CharacterBackendSettings = forwardRef<
   const [apiKeyName, setApiKeyName] = useState('');
   const [apiKeyValue, setApiKeyValue] = useState('');
   const [apiKeyNames, setApiKeyNames] = useState<string[]>([]);
-  const [imageModelId, setImageModelId] = useState<string | undefined>(backend?.imageModelId ?? '');
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [parameters, setParameters] = useState<{ [key: string]: any }>({});
+
+  const [enableImageGen, setEnableImageGen] = useState(
+    Boolean(backend?.imageModelId)
+  );
+  const [imageModelId, setImageModelId] = useState(
+    backend?.imageModelId ?? imageModelPresets[0].modelId
+  );
+  const [imageApiKeyName, setImageApiKeyName] = useState(
+    backend?.imageApiKeyName ?? ''
+  );
+  const [imageApiKeyValue, setImageApiKeyValue] = useState(
+    backend?.imageApiKeyValue ?? ''
+  );
+  const [imageApiKeyNames, setImageApiKeyNames] = useState<string[]>([]);
+  const [imageParams, setImageParams] = useState<ImageParamsConfig>(() =>
+    parseImageParams(backend?.imageParams)
+  );
+  const [openImageApiKeySetting, setOpenImageApiKeySetting] = useState(false);
+  const [openImageModelSetting, setOpenImageModelSetting] = useState(false);
+
+  const imageProvider = extractModelProvider(imageModelId) ?? 'dash_scope';
 
   const [modelSetting, setModelSetting] = useState(false);
   const [openApiKeySetting, setOpenApiKeySetting] = useState(false);
@@ -190,6 +222,22 @@ const CharacterBackendSettings = forwardRef<
   }, [aiServiceApi, liveProvider]);
 
   useEffect(() => {
+    if (!imageProvider) {
+      return;
+    }
+    aiServiceApi
+      ?.listAiApiKeys(imageProvider)
+      .then((resp) =>
+        setImageApiKeyNames(
+          resp
+            .filter((key) => !!key.name && key.enabled)
+            .map((key) => key.name as string)
+        )
+      )
+      .catch(() => setImageApiKeyNames([]));
+  }, [aiServiceApi, imageProvider]);
+
+  useEffect(() => {
     setInitQuota(backend?.initQuota ?? 0);
     setQuotaType(
       backend?.quotaType === 'tokens' ? backend?.quotaType : 'messages'
@@ -200,7 +248,11 @@ const CharacterBackendSettings = forwardRef<
     setEnableAlbumTool(backend?.enableAlbumTool ?? false);
     setTgBotToken(backend?.tgBotToken ?? '');
     setEnableTelegramBot(!!backend?.tgBotToken);
-    setImageModelId(backend?.imageModelId ?? '');
+    setEnableImageGen(Boolean(backend?.imageModelId));
+    setImageModelId(backend?.imageModelId || imageModelPresets[0].modelId);
+    setImageApiKeyName(backend?.imageApiKeyName ?? '');
+    setImageApiKeyValue(backend?.imageApiKeyValue ?? '');
+    setImageParams(parseImageParams(backend?.imageParams));
     const liveFields = backend as (CharacterBackendDetailsDTO & LiveBackendFields) | undefined;
     const isLiveEnabled = Boolean(liveFields?.enableLive);
     setEnableLive(isLiveEnabled);
@@ -240,8 +292,8 @@ const CharacterBackendSettings = forwardRef<
     setProvider(extractModelProvider(promptTask?.modelId) ?? 'open_ai');
     setApiKeyName(promptTask?.apiKeyName ?? '');
     setApiKeyValue(promptTask?.apiKeyValue ?? '');
-    setParameters({ ...promptTask?.params, modelId: promptTask?.modelId, imageModelId: imageModelId });
-  }, [promptTask, imageModelId]);
+    setParameters({ ...promptTask?.params, modelId: promptTask?.modelId });
+  }, [promptTask]);
 
   function handleModelProviderSelectChange(
     _event: React.SyntheticEvent | null,
@@ -298,11 +350,15 @@ const CharacterBackendSettings = forwardRef<
       ? Math.max(0, liveInitQuotaMinutes) * 60
       : 0;
 
-    const { modelId, imageModelId, ...modelParameters } = parameters;
+    editBackend.imageModelId = enableImageGen ? imageModelId || '' : '';
+    editBackend.imageApiKeyName = enableImageGen ? imageApiKeyName || '' : '';
+    editBackend.imageApiKeyValue = enableImageGen ? imageApiKeyValue || '' : '';
+    editBackend.imageParams =
+      enableImageGen && Object.keys(imageParams).length > 0
+        ? JSON.stringify(imageParams)
+        : '';
 
-    if (imageModelId) {
-      editBackend.imageModelId = imageModelId;
-    }
+    const { modelId, ...modelParameters } = parameters;
 
     const editPromptTask = new PromptTaskDTO();
     editPromptTask.apiKeyName = apiKeyName;
@@ -730,11 +786,119 @@ const CharacterBackendSettings = forwardRef<
         <OptionCard>
           <DynamicFlexBox>
             <Typography variant="body2">
+              {t('Image Generation')}
+            </Typography>
+            <OptionTooltip
+              title={t(
+                'Generate or edit character photos dynamically during chat (used by Album Tool).'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <Switch
+              checked={enableImageGen}
+              sx={{ ml: 'auto' }}
+              onChange={() => {
+                const next = !enableImageGen;
+                setEnableImageGen(next);
+                if (next) {
+                  if (!imageModelId) {
+                    const preferred =
+                      defaultImageModels[
+                        provider as keyof typeof defaultImageModels
+                      ] ?? imageModelPresets[0].modelId;
+                    setImageModelId(preferred);
+                  }
+                  if (!enableAlbumTool) {
+                    setEnableAlbumTool(true);
+                  }
+                }
+              }}
+            />
+          </DynamicFlexBox>
+
+          <GridBox sx={{ mt: 2 }}>
+            <Typography variant="body2">{t('Image Model')}</Typography>
+            <FormControl
+              sx={{ flex: 1 }}
+              size="small"
+              disabled={!enableImageGen}
+            >
+              <Select
+                value={imageModelId}
+                displayEmpty
+                onChange={(event: SelectChangeEvent) => {
+                  const nextModelId = event.target.value;
+                  const prevProvider = extractModelProvider(imageModelId);
+                  const nextProvider = extractModelProvider(nextModelId);
+                  setImageModelId(nextModelId);
+                  if (prevProvider !== nextProvider) {
+                    setImageApiKeyName('');
+                    setImageApiKeyValue('');
+                    setImageParams({});
+                  }
+                }}
+              >
+                {imageModelPresets.map((preset) => (
+                  <MenuItem key={preset.modelId} value={preset.modelId}>
+                    {preset.name} ({preset.provider})
+                  </MenuItem>
+                ))}
+                {imageModelId &&
+                  !imageModelPresets.some(
+                    (preset) => preset.modelId === imageModelId
+                  ) && (
+                    <MenuItem value={imageModelId}>
+                      {extractModelName(imageModelId)} ({imageProvider})
+                    </MenuItem>
+                  )}
+              </Select>
+              {imageProvider === provider && (
+                <FormHelperText>
+                  {t(
+                    'Same provider as chat model: leave Image API Key blank to inherit main key.'
+                  )}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            <Typography variant="body2"> </Typography>
+            <DynamicFlexBox sx={{ mt: 1, justifyContent: 'space-between' }}>
+              <Button
+                size="small"
+                variant="outlined"
+                color={
+                  imageApiKeyName ||
+                  imageApiKeyValue ||
+                  imageProvider === provider
+                    ? 'inherit'
+                    : 'error'
+                }
+                disabled={!enableImageGen}
+                startIcon={<KeyRounded />}
+                onClick={() => setOpenImageApiKeySetting(true)}
+              >
+                {t('API Key')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={!enableImageGen || !imageModelId}
+                startIcon={<TuneRounded />}
+                onClick={() => setOpenImageModelSetting(true)}
+              >
+                {t('button:Tune')}
+              </Button>
+            </DynamicFlexBox>
+          </GridBox>
+
+          <DynamicFlexBox sx={{ mt: 2 }}>
+            <Typography variant="body2">
               {t('Enable Album Tool')}
             </Typography>
             <OptionTooltip
               title={t(
-                'If the user wants to see photos during a chat, select one from the album to display.'
+                'If the user wants to see photos during a chat, select one from the album or generate one dynamically.'
               )}
             >
               <HelpIcon />
@@ -858,6 +1022,29 @@ const CharacterBackendSettings = forwardRef<
         open={modelSetting && provider === 'ollama'}
         onClose={handleModelSettings}
         defaultParameters={parameters}
+      />
+      <AiApiKeySettings
+        defaultKeyName={imageApiKeyName}
+        defaultKeyValue={imageApiKeyValue}
+        keyNames={imageApiKeyNames}
+        open={openImageApiKeySetting}
+        onClose={() => setOpenImageApiKeySetting(false)}
+        onConfirm={(keyName, keyValue) => {
+          setImageApiKeyName(keyName ?? '');
+          setImageApiKeyValue(keyValue ?? '');
+          setOpenImageApiKeySetting(false);
+        }}
+      />
+      <ImageModelSettings
+        open={openImageModelSetting}
+        modelId={imageModelId}
+        defaultParams={imageParams}
+        onClose={() => setOpenImageModelSetting(false)}
+        onConfirm={(nextModelId, nextParams) => {
+          setImageModelId(nextModelId);
+          setImageParams(nextParams);
+          setOpenImageModelSetting(false);
+        }}
       />
       <AiApiKeySettings
         defaultKeyName={liveApiKeyName}

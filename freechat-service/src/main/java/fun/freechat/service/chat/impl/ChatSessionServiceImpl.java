@@ -3,10 +3,12 @@ package fun.freechat.service.chat.impl;
 import static dev.langchain4j.internal.Utils.getOrDefault;
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
 import static fun.freechat.service.ai.AiModelFactory.createGoogleAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createGoogleAiImageChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createGoogleAiStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createOpenAiImageChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiModerationModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createQwenChatModel;
@@ -31,7 +33,6 @@ import static fun.freechat.service.util.ChannelUtils.isValidChannelUser;
 import static fun.freechat.util.ByteUtils.isTrue;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import dev.langchain4j.community.model.dashscope.QwenChatModel;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
@@ -213,9 +214,59 @@ public class ChatSessionServiceImpl implements ChatSessionService {
     }
 
     private CloseableAiApiKey getCloseableAiApiKeyForImageModel(
-            ChatContext context, String userId, PromptTask promptTask, CharacterBackend backend) {
-        return getCloseableAiApiKey(
-                context, userId, promptTask, backend.getImageApiKeyName(), backend.getImageApiKeyValue());
+            ChatContext context,
+            String ownerId,
+            PromptTask promptTask,
+            CharacterBackend backend,
+            ModelProvider imageProvider,
+            ModelProvider chatProvider) {
+        if (StringUtils.isNotBlank(backend.getImageApiKeyName())) {
+            return aiApiKeyService.use(ownerId, backend.getImageApiKeyName());
+        }
+        if (StringUtils.isNotBlank(backend.getImageApiKeyValue())) {
+            return aiApiKeyService.use(backend.getImageApiKeyValue());
+        }
+        // Only inherit main chat credentials when the image model shares the exact same provider.
+        if (imageProvider == chatProvider) {
+            return getCloseableAiApiKeyForChatModel(context, ownerId, promptTask);
+        }
+        return null;
+    }
+
+    private ChatModel buildImageChatModel(
+            ChatContext context,
+            String ownerId,
+            PromptTask promptTask,
+            CharacterBackend backend,
+            AiModelInfo imageModelInfo,
+            ModelProvider chatProvider)
+            throws IOException {
+        if (imageModelInfo == null || StringUtils.isBlank(imageModelInfo.getName())) {
+            return null;
+        }
+        ModelProvider specialProvider = getOrDefault(ModelProvider.of(imageModelInfo.getProvider()), chatProvider);
+        Map<String, Object> specialParameters = StringUtils.isNotBlank(backend.getImageParams())
+                ? InfoUtils.defaultMapper().readValue(backend.getImageParams(), new TypeReference<>() {})
+                : Collections.emptyMap();
+        try (var apiKeyClient = getCloseableAiApiKeyForImageModel(
+                context, ownerId, promptTask, backend, specialProvider, chatProvider)) {
+            if (apiKeyClient == null || StringUtils.isBlank(apiKeyClient.token())) {
+                log.warn(
+                        "No valid API key configured for image model {} (provider={}); falling back to local album",
+                        imageModelInfo.getModelId(),
+                        specialProvider);
+                return null;
+            }
+            return switch (specialProvider) {
+                case DASH_SCOPE ->
+                    createQwenImageModel(apiKeyClient.token(), imageModelInfo.getName(), specialParameters);
+                case OPEN_AI ->
+                    createOpenAiImageChatModel(apiKeyClient.token(), imageModelInfo.getName(), specialParameters);
+                case GOOGLE_AI ->
+                    createGoogleAiImageChatModel(apiKeyClient.token(), imageModelInfo.getName(), specialParameters);
+                default -> throw new NotImplementedException("Unsupported image provider: " + specialProvider);
+            };
+        }
     }
 
     @Override
@@ -295,21 +346,8 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                 }
             }
 
-            QwenChatModel imageChatModel = null;
-            if (imageModelInfo != null) {
-                ModelProvider specialProvider = getOrDefault(ModelProvider.of(imageModelInfo.getProvider()), provider);
-                Map<String, Object> specialParameters = StringUtils.isNotBlank(backend.getImageParams())
-                        ? InfoUtils.defaultMapper().readValue(backend.getImageParams(), new TypeReference<>() {})
-                        : Collections.emptyMap();
-                try (var apiKeyClient = getCloseableAiApiKeyForImageModel(context, ownerId, promptTask, backend)) {
-                    switch (specialProvider) {
-                        case DASH_SCOPE ->
-                            imageChatModel = createQwenImageModel(
-                                    apiKeyClient.token(), imageModelInfo.getName(), specialParameters);
-                        default -> throw new NotImplementedException("Not implemented.");
-                    }
-                }
-            }
+            ChatModel imageChatModel =
+                    buildImageChatModel(context, ownerId, promptTask, backend, imageModelInfo, provider);
 
             ModerationModel moderationModel = null;
             if (moderationModelInfo != null) {
@@ -581,21 +619,8 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                 }
             }
 
-            QwenChatModel imageChatModel = null;
-            if (imageModelInfo != null) {
-                ModelProvider specialProvider = getOrDefault(ModelProvider.of(imageModelInfo.getProvider()), provider);
-                Map<String, Object> specialParameters = StringUtils.isNotBlank(backend.getImageParams())
-                        ? InfoUtils.defaultMapper().readValue(backend.getImageParams(), new TypeReference<>() {})
-                        : Collections.emptyMap();
-                try (var apiKeyClient = getCloseableAiApiKeyForImageModel(context, ownerId, promptTask, backend)) {
-                    switch (specialProvider) {
-                        case DASH_SCOPE ->
-                            imageChatModel = createQwenImageModel(
-                                    apiKeyClient.token(), imageModelInfo.getName(), specialParameters);
-                        default -> throw new NotImplementedException("Not implemented.");
-                    }
-                }
-            }
+            ChatModel imageChatModel =
+                    buildImageChatModel(context, ownerId, promptTask, backend, imageModelInfo, provider);
 
             ModerationModel moderationModel = null;
             if (moderationModelInfo != null) {

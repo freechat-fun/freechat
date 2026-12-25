@@ -36,7 +36,90 @@ const defaultBaseURLs = {
 };
 
 const defaultImageModels = {
-  dash_scope: '[dash_scope]qwen-image-2.0|multimodal',
+  dash_scope: '[dash_scope]qwen-image-3.0|multimodal',
+  open_ai: '[open_ai]gpt-image-2.6-flare|text2image',
+  google_ai: '[google_ai]gemini-nano-banana-3|text2image',
 };
 
-export { providers, defaultModels, defaultBaseURLs, defaultImageModels };
+const imageModelPresets = [
+  {
+    modelId: '[dash_scope]qwen-image-3.0|multimodal',
+    provider: 'dash_scope',
+    name: 'qwen-image-3.0',
+    type: 'multimodal',
+  },
+  {
+    modelId: '[dash_scope]qwen-image-3.0-pro|multimodal',
+    provider: 'dash_scope',
+    name: 'qwen-image-3.0-pro',
+    type: 'multimodal',
+  },
+  {
+    modelId: '[dash_scope]qwen-image-2.1-pro|multimodal',
+    provider: 'dash_scope',
+    name: 'qwen-image-2.1-pro',
+    type: 'multimodal',
+  },
+  {
+    modelId: '[dash_scope]qwen-image-2.1-turbo|multimodal',
+    provider: 'dash_scope',
+    name: 'qwen-image-2.1-turbo',
+    type: 'multimodal',
+  },
+  {
+    modelId: '[open_ai]gpt-image-2.6-sunburst|text2image',
+    provider: 'open_ai',
+    name: 'gpt-image-2.6-sunburst',
+    type: 'text2image',
+  },
+  {
+    modelId: '[open_ai]gpt-image-2.6-flare|text2image',
+    provider: 'open_ai',
+    name: 'gpt-image-2.6-flare',
+    type: 'text2image',
+  },
+  {
+    modelId: '[open_ai]gpt-image-2.5-sunburst|text2image',
+    provider: 'open_ai',
+    name: 'gpt-image-2.5-sunburst',
+    type: 'text2image',
+  },
+  {
+    modelId: '[open_ai]gpt-image-2.5-flare|text2image',
+    provider: 'open_ai',
+    name: 'gpt-image-2.5-flare',
+    type: 'text2image',
+  },
+  {
+    modelId: '[google_ai]gemini-nano-banana-3|text2image',
+    provider: 'google_ai',
+    name: 'gemini-nano-banana-3',
+    type: 'text2image',
+  },
+  {
+    modelId: '[google_ai]gemini-3-pro-image|text2image',
+    provider: 'google_ai',
+    name: 'gemini-3-pro-image',
+    type: 'text2image',
+  },
+  {
+    modelId: '[google_ai]gemini-3.1-flash-image|text2image',
+    provider: 'google_ai',
+    name: 'gemini-3.1-flash-image',
+    type: 'text2image',
+  },
+  {
+    modelId: '[google_ai]gemini-3.1-flash-lite-image|text2image',
+    provider: 'google_ai',
+    name: 'gemini-3.1-flash-lite-image',
+    type: 'text2image',
+  },
+];
+
+export {
+  providers,
+  defaultModels,
+  defaultBaseURLs,
+  defaultImageModels,
+  imageModelPresets,
+};
