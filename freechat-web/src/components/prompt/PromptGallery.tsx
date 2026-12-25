@@ -44,7 +44,7 @@ import {
   SxProps,
   Theme,
 } from '@mui/material';
-import { ShareRounded, VisibilityRounded } from '@mui/icons-material';
+import { VisibilityRounded } from '@mui/icons-material';
 import { getDateLabel } from '../../libs/date_utils';
 
 type RecordCardProps = {
@@ -184,12 +184,6 @@ const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
               variant="outlined"
               icon={<VisibilityRounded />}
               label={record.viewCount}
-            />
-            <Chip
-              size="small"
-              variant="outlined"
-              icon={<ShareRounded />}
-              label={record.referCount}
             />
           </FlexBox>
         </Box>

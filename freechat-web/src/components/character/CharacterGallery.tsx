@@ -49,7 +49,6 @@ import {
   CallRounded,
   Face3Outlined,
   FaceOutlined,
-  ShareRounded,
   Telegram,
   VideocamRounded,
   VisibilityRounded,
@@ -228,12 +227,6 @@ const RecordCard = forwardRef<HTMLDivElement, RecordCardProps>((props, ref) => {
               variant="outlined"
               icon={<VisibilityRounded />}
               label={record.viewCount}
-            />
-            <Chip
-              size="small"
-              variant="outlined"
-              icon={<ShareRounded />}
-              label={record.referCount}
             />
             {record.isLiveEnabled && (
               <IconButton
