@@ -1,6 +1,5 @@
 package fun.freechat.service.chat.harness;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageSerializer;
 import fun.freechat.model.ChatRunEventRecord;
@@ -24,6 +23,7 @@ import java.util.function.Consumer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Coordinates durable foreground runs across admission (TX1), asynchronous execution, tiered event

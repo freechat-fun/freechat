@@ -1,8 +1,5 @@
 package fun.freechat.web;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.*;
 import fun.freechat.service.cache.LongPeriodCache;
 import fun.freechat.util.HttpUtils;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,6 +28,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.*;
 
 @Controller
 @Slf4j
@@ -38,7 +40,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class DocController {
     private static final String DEFAULT_API_DOCS = "/public/openapi/v3/api-docs/g-all";
     private static final List<String> RENDERERS = List.of("explorer", "redoc", "swagger-ui");
-    private static final ObjectMapper API_DOCS_MAPPER = new ObjectMapper();
+    private static final ObjectMapper API_DOCS_MAPPER = JsonMapper.builder().build();
     private static final Pattern JSON_INDEX_PATTERN = Pattern.compile("\\[(\\d+)\\]");
 
     @GetMapping("/public/docs/api/switch")
@@ -115,7 +117,7 @@ public class DocController {
             }
             apiDocs = rootNode.toString();
 
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             log.warn("Failed to load {}", localizedDocPath, e);
         }
         return apiDocs;
@@ -125,7 +127,7 @@ public class DocController {
         Object propertyValue = property.getValue();
         // type-safe mapping
         return switch (value.getNodeType()) {
-            case STRING -> TextNode.valueOf(propertyValue.toString());
+            case STRING -> StringNode.valueOf(propertyValue.toString());
             case BOOLEAN -> {
                 if (propertyValue instanceof Boolean booleanValue) {
                     yield BooleanNode.valueOf(booleanValue);

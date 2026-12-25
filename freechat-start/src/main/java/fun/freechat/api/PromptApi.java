@@ -1,6 +1,5 @@
 package fun.freechat.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.api.dto.*;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.api.util.PromptUtils;
@@ -33,6 +32,7 @@ import org.springframework.security.access.prepost.PreFilter;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
 
 /**
  * @deprecated Replaced by {@link fun.freechat.api.v3.PromptApi}. Scheduled for removal in v3.1.
@@ -541,7 +541,7 @@ public class PromptApi {
                 PromptFormat format = PromptFormat.of(promptTemplate.getFormat());
                 ChatPromptContent applied = promptService.apply(chatTemplate.toChatPromptContent(), variables, format);
                 return InfoUtils.defaultMapper().writeValueAsString(ChatPromptContentDTO.from(applied));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
         } else {

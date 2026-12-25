@@ -2,8 +2,6 @@ package fun.freechat.service.util;
 
 import static fun.freechat.service.util.InfoUtils.defaultMapper;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.data.message.*;
 import fun.freechat.service.enums.ChatVar;
 import fun.freechat.service.enums.PromptType;
@@ -18,6 +16,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
 @Slf4j
 public class PromptUtils {
@@ -58,7 +58,7 @@ public class PromptUtils {
             case CUSTOM -> {
                 try {
                     yield defaultMapper().writeValueAsString(((CustomMessage) message).attributes());
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.warn("Failed to serialize {}", ((CustomMessage) message).attributes(), e);
                     yield "";
                 }
@@ -98,7 +98,7 @@ public class PromptUtils {
                     }
                 }
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Failed to parse draft: {}", draft);
         }
         return template;

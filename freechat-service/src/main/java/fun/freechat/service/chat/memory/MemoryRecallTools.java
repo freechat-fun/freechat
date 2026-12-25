@@ -1,7 +1,5 @@
 package fun.freechat.service.chat.memory;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import java.util.ArrayList;
@@ -12,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** One instance per invocation; never register this mutable object as a shared singleton. */
 public final class MemoryRecallTools {
@@ -314,7 +314,7 @@ public final class MemoryRecallTools {
         String json;
         try {
             json = JSON.writeValueAsString(value);
-        } catch (JsonProcessingException ignored) {
+        } catch (JacksonException ignored) {
             throw new IllegalStateException("Memory result serialization failed");
         }
         int bytes = MemoryBounds.bytes(json);

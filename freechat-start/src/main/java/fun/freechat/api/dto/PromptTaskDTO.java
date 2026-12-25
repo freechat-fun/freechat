@@ -2,8 +2,6 @@ package fun.freechat.api.dto;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.nimbusds.oauth2.sdk.util.MapUtils;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.api.util.PromptUtils;
@@ -20,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 @Schema(description = "Prompt task information")
 @Data
@@ -56,7 +56,7 @@ public class PromptTaskDTO {
         if (MapUtils.isNotEmpty(params)) {
             try {
                 task.setParams(InfoUtils.defaultMapper().writeValueAsString(params));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
         }
@@ -69,7 +69,7 @@ public class PromptTaskDTO {
         if (MapUtils.isNotEmpty(promptRef.getVariables())) {
             try {
                 variables = InfoUtils.defaultMapper().writeValueAsString(promptRef.getVariables());
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
         }
@@ -93,7 +93,7 @@ public class PromptTaskDTO {
             if (StringUtils.isNotBlank(task.getVariables())) {
                 try {
                     variables = InfoUtils.defaultMapper().readValue(task.getVariables(), new TypeReference<>() {});
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.error("Failed to parse prompt variables: {}", task.getVariables(), e);
                 }
             }
@@ -109,7 +109,7 @@ public class PromptTaskDTO {
                 Map<String, Object> params =
                         InfoUtils.defaultMapper().readValue(task.getParams(), new TypeReference<>() {});
                 dto.setParams(params);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 log.error("Failed to parse model params: {}", task.getParams(), e);
             }
         }

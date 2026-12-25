@@ -3,7 +3,6 @@ package fun.freechat;
 import static fun.freechat.util.TestCommonUtils.MYSQL_IMAGE;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import dev.langchain4j.data.embedding.Embedding;
@@ -76,6 +75,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Real isolated SQL plus immutable, exact in-memory vectors; no provider, Spring application, or memory files. */
 @Testcontainers

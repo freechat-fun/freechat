@@ -2,13 +2,6 @@ package fun.freechat.service.connectors;
 
 import static fun.freechat.service.connectors.ConnectorException.Code.*;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
@@ -19,6 +12,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Bounded, payload-free validation before invoking any LC parser or logging path. */
 final class ConnectorMcpMessages {
@@ -39,7 +40,7 @@ final class ConnectorMcpMessages {
             "content-language",
             "connection",
             "host");
-    private static final ObjectMapper JSON = new ObjectMapper(JsonFactory.builder()
+    private static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
                     .streamReadConstraints(StreamReadConstraints.builder()
                             .maxNestingDepth(48)
                             .maxStringLength(MESSAGE_BYTES)
@@ -47,7 +48,8 @@ final class ConnectorMcpMessages {
                             .build())
                     .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                     .build())
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .build();
 
     private ConnectorMcpMessages() {}
 
@@ -209,7 +211,7 @@ final class ConnectorMcpMessages {
             if (schema && (node.has("allOf") || node.has("x-mcp-header"))) {
                 throw unavailable();
             }
-            node.elements().forEachRemaining(child -> validateTree(child, depth + 1, nodes, schema));
+            node.forEach(child -> validateTree(child, depth + 1, nodes, schema));
         } else if (node.isArray()) {
             node.forEach(child -> validateTree(child, depth + 1, nodes, schema));
         }
@@ -335,7 +337,7 @@ final class ConnectorMcpMessages {
                 }
             }
         } else if (node.isObject()) {
-            node.fields().forEachRemaining(field -> {
+            node.properties().forEach(field -> {
                 for (String secret : secrets) {
                     if (!secret.isEmpty() && field.getKey().contains(secret)) {
                         throw unavailable();

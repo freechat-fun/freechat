@@ -2,8 +2,6 @@ package fun.freechat.service.plugin.impl;
 
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.model.PluginInfo;
 import fun.freechat.service.ai.tool.ToolParameters;
 import fun.freechat.service.ai.tool.ToolProperties;
@@ -31,6 +29,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @Slf4j
@@ -196,9 +197,10 @@ public class OpenAIToolSpecFormatter implements PluginToolSpecFormatService {
         return allParameters;
     }
 
-    private String convertOpenApiV3(String apiInfo, String manifestInfo)
-            throws JsonProcessingException, NullPointerException {
-        ObjectMapper stringMapper = new ObjectMapper().setSerializationInclusion(NON_NULL);
+    private String convertOpenApiV3(String apiInfo, String manifestInfo) throws JacksonException, NullPointerException {
+        ObjectMapper stringMapper = JsonMapper.builder()
+                .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(NON_NULL))
+                .build();
         String openApiDesc = null;
         if (StringUtils.isNotBlank(manifestInfo)) {
             //noinspection rawtypes

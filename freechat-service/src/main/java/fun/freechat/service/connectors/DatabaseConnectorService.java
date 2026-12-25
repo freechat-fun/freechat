@@ -4,10 +4,6 @@ import static fun.freechat.mapper.ConnectorInfoDynamicSqlSupport.connectorInfo;
 import static fun.freechat.service.connectors.ConnectorException.Code.*;
 import static org.mybatis.dynamic.sql.SqlBuilder.isEqualTo;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.mapper.ConnectorInfoMapper;
 import fun.freechat.mapper.UserDynamicSqlSupport;
 import fun.freechat.mapper.UserMapper;
@@ -29,6 +25,11 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Owner-row locks coordinate quotas across replicas; no operation performs network I/O. */
 @Service
@@ -36,7 +37,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class DatabaseConnectorService implements ConnectorService {
     private static final int MAX_CONNECTORS = 32;
     private static final String ENVELOPE = "connector-header:v1:";
-    private static final ObjectMapper JSON = new ObjectMapper().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .build();
     private final ConnectorInfoMapper connectors;
     private final UserMapper users;
     private final EncryptionService encryption;
@@ -369,7 +372,7 @@ public class DatabaseConnectorService implements ConnectorService {
                 throw unavailable();
             }
             return node;
-        } catch (JsonProcessingException ignored) {
+        } catch (JacksonException ignored) {
             throw unavailable();
         }
     }
@@ -377,7 +380,7 @@ public class DatabaseConnectorService implements ConnectorService {
     private static String json(Object value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (JsonProcessingException ignored) {
+        } catch (JacksonException ignored) {
             throw unavailable();
         }
     }

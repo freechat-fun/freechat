@@ -4,8 +4,6 @@ import static fun.freechat.util.TestCommonUtils.MYSQL_IMAGE;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mockStatic;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import dev.langchain4j.data.embedding.Embedding;
@@ -80,6 +78,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Exercises the public coordinator against real SQL, without application bootstrap or paid providers. */
 @Testcontainers
@@ -95,7 +95,7 @@ class MemoryConsolidatorIT {
     private static final String MODEL = "deterministic-consolidator";
     private static final Runnable GUARD = () -> {};
     private static final TokenUsage USAGE = new TokenUsage(7, 9);
-    private static final ObjectMapper JSON = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static HikariDataSource dataSource;
     private static JdbcTemplate sql;
     private static ChatMemoryStateMapper states;

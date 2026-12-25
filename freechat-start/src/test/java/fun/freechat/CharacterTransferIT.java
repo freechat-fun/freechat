@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import static org.mybatis.dynamic.sql.SqlBuilder.isEqualTo;
 import static org.springframework.test.util.ReflectionTestUtils.*;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import fun.freechat.api.dto.*;
@@ -63,6 +62,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Isolated MySQL and local files only; no application context, external providers, or real credentials. */
 @Testcontainers

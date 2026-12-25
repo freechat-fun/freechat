@@ -1495,13 +1495,8 @@ class MemoryPrivacyLoggingTest {
                 assertEquals(2, attempts.get());
             }
             case SSE_DECODER ->
-                ServerSentEventListenerUtils.ignoringExceptions(() -> {
-                    try {
-                        InfoUtils.defaultMapper().readTree("{\"content\": " + PAYLOAD + "}");
-                    } catch (IOException failure) {
-                        sneaky(failure);
-                    }
-                });
+                ServerSentEventListenerUtils.ignoringExceptions(
+                        () -> InfoUtils.defaultMapper().readTree("{\"content\": " + PAYLOAD + "}"));
             case DASHSCOPE_WEBSOCKET -> {
                 var client = new OkHttpWebSocketClient(new OkHttpClient(), false);
                 client.onMessage(

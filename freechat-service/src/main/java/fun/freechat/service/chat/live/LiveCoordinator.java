@@ -3,7 +3,6 @@ package fun.freechat.service.chat.live;
 import static fun.freechat.service.enums.ChatVar.*;
 import static fun.freechat.util.ByteUtils.isTrue;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.UserMessage;
@@ -80,6 +79,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.type.TypeReference;
 
 /**
  * Coordinates realtime voice/video Live sessions, 4-tier credential resolution, O(1) creator trial quota &

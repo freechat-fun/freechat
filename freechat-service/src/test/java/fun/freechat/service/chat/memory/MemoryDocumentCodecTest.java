@@ -7,8 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.segment.TextSegment;
 import fun.freechat.service.enums.EmbeddingStoreType;
@@ -23,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 class MemoryDocumentCodecTest {
     private static final String ID = UUID.randomUUID().toString();
@@ -255,13 +255,9 @@ class MemoryDocumentCodecTest {
 
     private void assertInvalidJson(Consumer<ObjectNode> mutation) {
         TextSegment segment = codec.encode(summary());
-        try {
-            ObjectNode root = (ObjectNode) new ObjectMapper().readTree(segment.text());
-            mutation.accept(root);
-            assertRejected(segment, root.toString());
-        } catch (java.io.IOException error) {
-            throw new AssertionError(error);
-        }
+        ObjectNode root = (ObjectNode) new ObjectMapper().readTree(segment.text());
+        mutation.accept(root);
+        assertRejected(segment, root.toString());
     }
 
     private void assertRejected(TextSegment original, String json) {

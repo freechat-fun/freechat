@@ -2,7 +2,6 @@ package fun.freechat.service.tools.workspace;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.tools.ToolArguments;
 import fun.freechat.service.tools.ToolContext;
 import fun.freechat.service.tools.ToolDefinition;
@@ -22,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
 
 @Timeout(20)
 class IsolatedWorkspaceRuntimeTest {

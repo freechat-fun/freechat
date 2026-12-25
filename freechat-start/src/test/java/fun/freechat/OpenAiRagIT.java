@@ -10,7 +10,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.api.dto.*;
 import fun.freechat.service.enums.ModelProvider;
 import fun.freechat.service.enums.SourceType;
@@ -29,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.MediaType;
+import tools.jackson.core.JacksonException;
 
 @EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
 class OpenAiRagIT extends AbstractIntegrationTest {
@@ -50,7 +50,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
     }
 
     @BeforeEach
-    public void setUp() throws JsonProcessingException {
+    public void setUp() throws JacksonException {
         Pair<String, String> ownerAndToken = TestAccountUtils.createUserAndToken(OpenAiRagIT.class.getName());
         userId = ownerAndToken.getLeft();
         userToken = ownerAndToken.getRight();
@@ -241,7 +241,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
     }
 
     private void should_chat_with_document(String modelId, String question, List<String> expected)
-            throws JsonProcessingException {
+            throws JacksonException {
         String promptTaskId = TestPromptUtils.createChatPromptTask(promptId, modelId, apiKeyFor(modelId));
         String backend1 = TestCharacterUtils.createCharacterBackend(characterUid, promptTaskId);
         String chatId1 = TestChatUtils.createChat(userId, backend1);
@@ -275,7 +275,7 @@ class OpenAiRagIT extends AbstractIntegrationTest {
     @ParameterizedTest
     @MethodSource
     public void should_pass_all_tests(String modelId, String doc, String question, String lang, List<String> expected)
-            throws InterruptedException, JsonProcessingException {
+            throws InterruptedException, JacksonException {
         setUpCharacterForLang(lang);
 
         should_upload_document(doc);

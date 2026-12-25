@@ -1,11 +1,6 @@
 package fun.freechat.web;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
 import fun.freechat.access.user.SysUserDetails;
 import fun.freechat.annotation.Secret;
 import fun.freechat.annotation.Trace;
@@ -52,6 +47,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 @Controller
 @RequestMapping("/public/test")
@@ -62,15 +64,16 @@ public class TestController {
     private static final String RESULT = "result";
 
     private ObjectMapper createObjectMapper() {
-        return new ObjectMapper()
-                .findAndRegisterModules()
+        return JsonMapper.builder()
+                .findAndAddModules()
                 .configure(SerializationFeature.INDENT_OUTPUT, true)
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+                .configure(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS, false)
                 .configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false)
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                .setTimeZone(TimeZone.getTimeZone("GMT"))
-                .setSerializationInclusion(JsonInclude.Include.NON_NULL)
-                .setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
+                .defaultTimeZone(TimeZone.getTimeZone("GMT"))
+                .changeDefaultPropertyInclusion(incl -> incl.withValueInclusion(JsonInclude.Include.NON_NULL))
+                .defaultDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"))
+                .build();
     }
 
     /*==== trace ====*/
@@ -324,7 +327,7 @@ public class TestController {
                     .append(objectMapper.writeValueAsString(userDetails))
                     .append("\n");
             model.addAttribute(RESULT, result.toString());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             model.addAttribute(RESULT, e.getMessage());
         } finally {
             userDetailsManager.deleteUser(testUser.getUsername());
@@ -352,7 +355,7 @@ public class TestController {
             } else {
                 model.addAttribute(RESULT, "anonymous");
             }
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             model.addAttribute(RESULT, e.getMessage());
         }
 
@@ -392,7 +395,7 @@ public class TestController {
                 try {
                     JsonNode json = objectMapper.readTree(body);
                     requestInfo.put("body", json);
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     requestInfo.put("body", body);
                 }
             }
@@ -402,21 +405,23 @@ public class TestController {
 
         try {
             model.addAttribute(RESULT, objectMapper.writeValueAsString(requestInfo));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             model.addAttribute(RESULT, e.getMessage());
         }
         return TEST_PAGE;
     }
 
-    private String tinyJson(String json) throws JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper().configure(SerializationFeature.INDENT_OUTPUT, false);
+    private String tinyJson(String json) throws JacksonException {
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .configure(SerializationFeature.INDENT_OUTPUT, false)
+                .build();
         Object obj = objectMapper.readValue(json, Object.class);
         return objectMapper.writeValueAsString(obj);
     }
 
     @GetMapping("/plugin/demo/.well-known/ai-plugin.json")
     @ResponseBody
-    public String pluginManifest() throws JsonProcessingException {
+    public String pluginManifest() throws JacksonException {
         return tinyJson("""
                 {
                     "schema_version": "v1",
@@ -442,7 +447,7 @@ public class TestController {
 
     @GetMapping("/plugin/demo/.well-known/api-docs.json")
     @ResponseBody
-    public String pluginApi() throws JsonProcessingException {
+    public String pluginApi() throws JacksonException {
         return tinyJson("""
                 {
                     "openapi": "3.0.1",

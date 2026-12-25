@@ -2,7 +2,6 @@ package fun.freechat.service.tools.builtin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.model.chat.request.json.JsonIntegerSchema;
 import dev.langchain4j.model.chat.request.json.JsonStringSchema;
 import fun.freechat.service.tools.BuiltinTool;
@@ -30,6 +29,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
 
 @Timeout(10)
 class RoleplayToolsTest {
@@ -524,8 +524,7 @@ class RoleplayToolsTest {
         assertTrue(raw.length() < 4096);
         JsonNode result = ToolArguments.JSON.readTree(raw);
         assertTrue(result.isObject());
-        Set<String> fields = new HashSet<>();
-        result.fieldNames().forEachRemaining(fields::add);
+        Set<String> fields = new HashSet<>(result.propertyNames());
         switch (tool.definition().name()) {
             case "get_current_time" -> {
                 assertEquals(

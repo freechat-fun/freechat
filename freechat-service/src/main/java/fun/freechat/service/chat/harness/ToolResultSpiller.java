@@ -1,11 +1,11 @@
 package fun.freechat.service.chat.harness;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.service.chat.prompt.PromptCompiler;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Dual byte + estimated-token budget guard & {@link RunArtifactStore} spiller for oversized task tool

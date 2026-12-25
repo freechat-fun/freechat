@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.network;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.StringReader;
@@ -8,6 +7,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /** Parses provider tool evidence, never treating message annotations or model-authored links as sources. */
 final class WebSearchResponse {

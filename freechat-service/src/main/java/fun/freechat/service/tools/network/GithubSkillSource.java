@@ -11,15 +11,8 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_NOT_A
 import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_UNAVAILABLE;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_UNSUPPORTED_CONTENT;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.service.skills.SkillBundleValidator;
 import fun.freechat.service.skills.SkillException;
-import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
@@ -38,6 +31,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Read-only GitHub snapshots. Web refs support branch names (including slashes) and full commit SHAs, not tags. */
 final class GithubSkillSource {
@@ -46,14 +47,15 @@ final class GithubSkillSource {
     private static final int MAX_TREE_ENTRIES = 4096;
     private static final int MAX_REF_LENGTH = 255;
     private static final Set<String> JSON_TYPES = Set.of("application/json", "application/vnd.github+json");
-    private static final ObjectMapper JSON = new ObjectMapper(JsonFactory.builder()
-            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
-            .streamReadConstraints(StreamReadConstraints.builder()
-                    .maxNestingDepth(16)
-                    .maxStringLength(MAX_TREE_BYTES)
-                    .maxNumberLength(20)
+    private static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
+                    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                    .streamReadConstraints(StreamReadConstraints.builder()
+                            .maxNestingDepth(16)
+                            .maxStringLength(MAX_TREE_BYTES)
+                            .maxNumberLength(20)
+                            .build())
                     .build())
-            .build());
+            .build();
 
     SkillSourceBundle fetch(URI source, SkillSourceReader reader) {
         try {
@@ -450,7 +452,7 @@ final class GithubSkillSource {
                 throw new SkillException(SKILL_SOURCE_UNAVAILABLE);
             }
             return parsed;
-        } catch (IOException ignored) {
+        } catch (JacksonException ignored) {
             throw new SkillException(SKILL_SOURCE_UNAVAILABLE);
         }
     }

@@ -1,6 +1,5 @@
 package fun.freechat.api.dto;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.PromptInfo;
@@ -15,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
 
 @Schema(description = "Request data for updating prompt information")
 @Data
@@ -29,7 +29,7 @@ public class PromptUpdateDTO extends PromptCreateDTO {
                 promptInfo.setTemplate(InfoUtils.defaultMapper()
                         .writeValueAsString(getChatTemplate().toChatPromptContent()));
                 promptInfo.setType(PromptType.CHAT.text());
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
         }

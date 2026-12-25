@@ -9,7 +9,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.Appender;
 import ch.qos.logback.core.read.ListAppender;
 import com.alibaba.dashscope.protocol.ApiServiceOption;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import dev.langchain4j.community.model.dashscope.QwenChatModel;
 import dev.langchain4j.data.message.AiMessage;
@@ -69,6 +68,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockMakers;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.ObjectMapper;
 
 class MemoryModelResolverTest {
     private static final ObjectMapper JSON = new ObjectMapper();

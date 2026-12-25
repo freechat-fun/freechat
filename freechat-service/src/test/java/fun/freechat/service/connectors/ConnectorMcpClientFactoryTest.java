@@ -7,8 +7,6 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -44,6 +42,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.LoggerFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Timeout(15)
 class ConnectorMcpClientFactoryTest {
@@ -526,9 +526,10 @@ class ConnectorMcpClientFactoryTest {
                         Thread.currentThread().interrupt();
                     }
                 } else if (!request.has("method")) {
-                    if (request.path("id").asLong() == 901 || request.path("id").asLong() == 903)
+                    if (request.path("id").asLong(0L) == 901
+                            || request.path("id").asLong(0L) == 903)
                         assertEquals(-32601, request.path("error").path("code").asInt());
-                    if (request.path("id").asLong() == 902)
+                    if (request.path("id").asLong(0L) == 902)
                         assertTrue(request.path("result").path("roots").isEmpty());
                     if ("ping-text".equals(request.path("id").asText()))
                         assertEquals("{}", request.path("result").toString());

@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.workspace;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.tools.ToolArguments;
 import fun.freechat.service.tools.ToolContext;
 import fun.freechat.service.tools.ToolDefinition;
@@ -26,6 +25,7 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
+import tools.jackson.databind.JsonNode;
 
 /** Requires an externally isolated, exclusively bound worker; never register in the service JVM. */
 public final class IsolatedWorkspaceRuntime implements ToolRuntime, AutoCloseable {

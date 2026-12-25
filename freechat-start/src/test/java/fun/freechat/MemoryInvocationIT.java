@@ -3,9 +3,6 @@ package fun.freechat;
 import static fun.freechat.util.TestCommonUtils.MYSQL_IMAGE;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
@@ -95,6 +92,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Invocation contract over real isolated SQL; every provider/vector dependency is an in-process fake. */
 @Testcontainers
@@ -109,7 +109,7 @@ class MemoryInvocationIT {
     private static final String FINGERPRINT = MemoryDocumentCodec.hash("invocation-baseline");
     private static final String MODEL = "deterministic-invocation";
     private static final TokenUsage USAGE = new TokenUsage(7, 11);
-    private static final ObjectMapper JSON = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final ObjectMapper JSON = JsonMapper.builder().build();
     private static HikariDataSource dataSource;
     private static JdbcTemplate sql;
     private static ChatHistoryMapper histories;

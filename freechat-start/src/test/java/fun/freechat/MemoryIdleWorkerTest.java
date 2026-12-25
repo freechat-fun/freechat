@@ -69,9 +69,8 @@ class MemoryIdleWorkerTest {
     private static final String TOKEN = "00000000-0000-0000-0000-000000000001";
     private static final String PRIVATE = "private-provider-source-and-credential";
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 9, 12, 10, 0);
-    private static final com.fasterxml.jackson.databind.ObjectMapper JSON =
-            new com.fasterxml.jackson.databind.ObjectMapper()
-                    .registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+    private static final tools.jackson.databind.ObjectMapper JSON =
+            tools.jackson.databind.json.JsonMapper.builder().build();
     private final Fixture f = new Fixture();
 
     @AfterEach

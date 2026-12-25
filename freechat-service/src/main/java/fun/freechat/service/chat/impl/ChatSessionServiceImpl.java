@@ -32,7 +32,6 @@ import static fun.freechat.service.util.CacheUtils.LONG_PERIOD_CACHE_NAME;
 import static fun.freechat.service.util.ChannelUtils.isValidChannelUser;
 import static fun.freechat.util.ByteUtils.isTrue;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.SystemMessage;
@@ -113,6 +112,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 @Service
 @Slf4j
@@ -755,7 +756,11 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                     .variables(variables)
                     .retriever(retrievalAugmentor)
                     .build();
-        } catch (NotImplementedException | NoSuchElementException | NullPointerException | IOException e) {
+        } catch (NotImplementedException
+                | NoSuchElementException
+                | NullPointerException
+                | JacksonException
+                | IOException e) {
             log.warn("Failed to build chat session of {}", chatId);
             return null;
         }

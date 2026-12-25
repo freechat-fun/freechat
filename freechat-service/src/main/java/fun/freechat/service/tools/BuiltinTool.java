@@ -1,6 +1,6 @@
 package fun.freechat.service.tools;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 public interface BuiltinTool {
     ToolDefinition definition();

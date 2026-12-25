@@ -4,7 +4,6 @@ import static fun.freechat.util.TestCommonUtils.parametersFor;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.model.PromptInfo;
 import fun.freechat.model.PromptTask;
 import fun.freechat.model.User;
@@ -22,6 +21,7 @@ import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
 
 @Component
 @Slf4j
@@ -45,7 +45,7 @@ public class TestPromptUtils implements ApplicationContextAware {
         return promptInfo.getPromptId();
     }
 
-    public static Long createChatPrompt(String userId, ChatPromptContent promptContent) throws JsonProcessingException {
+    public static Long createChatPrompt(String userId, ChatPromptContent promptContent) throws JacksonException {
         String template = InfoUtils.defaultMapper().writeValueAsString(promptContent);
         PromptInfo promptInfo = new PromptInfo()
                 .withVersion(0)
@@ -60,8 +60,7 @@ public class TestPromptUtils implements ApplicationContextAware {
         return promptInfo.getPromptId();
     }
 
-    public static String createChatPromptTask(Long promptId, String modelId, String apiKey)
-            throws JsonProcessingException {
+    public static String createChatPromptTask(Long promptId, String modelId, String apiKey) throws JacksonException {
         String params = InfoUtils.defaultMapper().writeValueAsString(parametersFor(modelId));
         PromptTask task = new PromptTask()
                 .withApiKeyValue(apiKey)

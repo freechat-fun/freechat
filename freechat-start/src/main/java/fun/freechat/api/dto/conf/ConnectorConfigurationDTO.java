@@ -1,7 +1,6 @@
 package fun.freechat.api.dto.conf;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.connectors.ConnectorConfiguration;
 import fun.freechat.service.connectors.ConnectorException;
 import fun.freechat.service.connectors.ConnectorService;
@@ -11,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 @Schema(
         description =

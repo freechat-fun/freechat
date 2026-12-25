@@ -11,8 +11,6 @@ import static org.mybatis.dynamic.sql.SqlBuilder.or;
 import static org.mybatis.dynamic.sql.SqlBuilder.select;
 import static org.mybatis.dynamic.sql.SqlBuilder.selectDistinct;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.Content;
@@ -75,6 +73,8 @@ import org.mybatis.dynamic.sql.select.SelectModel;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 @Service
 @Slf4j
@@ -911,7 +911,7 @@ public class PromptServiceImpl implements PromptService {
                     }
                     variables.put(input.getKey(), value);
                 }
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 log.warn("Failed to parse inputs from prompt {}", promptId);
             }
         }
@@ -926,7 +926,7 @@ public class PromptServiceImpl implements PromptService {
                         InfoUtils.defaultMapper().readValue(promptTemplate, ChatPromptContent.class);
                 ChatPromptContent applied = apply(promptContent, variables, format);
                 return Pair.of(InfoUtils.defaultMapper().writeValueAsString(applied), type);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new RuntimeException(e);
             }
         } else {

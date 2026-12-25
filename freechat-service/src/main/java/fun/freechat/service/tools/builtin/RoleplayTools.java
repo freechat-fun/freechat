@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.builtin;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import fun.freechat.service.tools.BuiltinTool;
@@ -21,6 +20,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.random.RandomGenerator;
+import tools.jackson.databind.JsonNode;
 
 public final class RoleplayTools {
     private static final int MAX_EXPRESSION_LENGTH = 1024;

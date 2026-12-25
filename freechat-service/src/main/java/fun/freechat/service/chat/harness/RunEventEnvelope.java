@@ -4,13 +4,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.model.ChatRunEventRecord;
 import fun.freechat.model.ChatRunRecord;
 import java.time.ZoneOffset;
 import java.util.Objects;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Canonical v2 run event envelope (§12):
@@ -34,7 +35,7 @@ public record RunEventEnvelope(
         @JsonProperty("payload") JsonNode payload) {
 
     public static final int VERSION = 2;
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
     @JsonIgnore
     public String sseId() {
@@ -49,7 +50,7 @@ public record RunEventEnvelope(
     public String toJson() {
         try {
             return MAPPER.writeValueAsString(this);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalStateException("Failed to serialize run event envelope", ex);
         }
     }
@@ -57,7 +58,7 @@ public record RunEventEnvelope(
     public static RunEventEnvelope fromJson(String json) {
         try {
             return MAPPER.readValue(json, RunEventEnvelope.class);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             throw new IllegalArgumentException("Invalid run event envelope JSON", ex);
         }
     }
@@ -117,7 +118,7 @@ public record RunEventEnvelope(
         }
         try {
             return MAPPER.readTree(payloadJson);
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             var fallback = MAPPER.createObjectNode();
             fallback.put("raw", payloadJson);
             return fallback;

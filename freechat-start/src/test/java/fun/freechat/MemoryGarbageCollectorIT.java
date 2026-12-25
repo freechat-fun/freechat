@@ -694,7 +694,7 @@ class MemoryGarbageCollectorIT {
         publication.terminate(scope, prepared.id(), Failure.EXPIRED);
         makeDue(prepared.id());
         ChatMemoryCommit ledger = onlyOperation("SCOPE");
-        var progress = (com.fasterxml.jackson.databind.node.ObjectNode)
+        var progress = (tools.jackson.databind.node.ObjectNode)
                 InfoUtils.defaultMapper().readTree(ledger.getProgress());
         progress.set("version", InfoUtils.defaultMapper().readTree(version));
         sql.update(
@@ -744,7 +744,7 @@ class MemoryGarbageCollectorIT {
         gc.collect(first.id());
         ChatMemoryCommit tombstone = onlyOperation("GC_IDS");
         makeDue(tombstone.getAttemptId());
-        var progress = (com.fasterxml.jackson.databind.node.ObjectNode)
+        var progress = (tools.jackson.databind.node.ObjectNode)
                 InfoUtils.defaultMapper().readTree(tombstone.getProgress());
         progress.set("version", InfoUtils.defaultMapper().readTree(version));
         sql.update(

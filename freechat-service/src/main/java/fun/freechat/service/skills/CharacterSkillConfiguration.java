@@ -1,10 +1,10 @@
 package fun.freechat.service.skills;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import fun.freechat.service.tools.ToolArguments;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 public record CharacterSkillConfiguration(Set<String> enabled) {
     public CharacterSkillConfiguration {

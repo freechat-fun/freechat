@@ -1,15 +1,16 @@
 package fun.freechat.service.ai.message;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.data.message.ChatMessageSerializer;
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 
-public class ChatMessageJacksonSerializer extends JsonSerializer<ChatMessage> {
+public class ChatMessageJacksonSerializer extends ValueSerializer<ChatMessage> {
     @Override
-    public void serialize(ChatMessage message, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+    public void serialize(ChatMessage message, JsonGenerator gen, SerializationContext serializers)
+            throws JacksonException {
         gen.writeString(ChatMessageSerializer.messageToJson(message));
     }
 }
