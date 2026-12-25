@@ -11,20 +11,21 @@
 
 ## 特性
 - 主要使用 Java 并强调**安全性、健壮性、扩展性、可追踪、可维护**。
-- 拥有**账号体系与权限管理**，支持 OAuth2 认证方式。引入了“组织”概念以及相关权限约束功能。
-- 广泛采用分布式技术与缓存，以支持**高并发**访问。
+- 拥有**账号体系与权限管理**，支持 OAuth2 认证方式，引入了“组织”概念以及细粒度权限约束功能。
+- 广泛采用分布式技术、缓存与**持久化 Chat Harness 引擎**，以支持**高并发**访问。
+- 支持多模型服务商生态，涵盖 **OpenAI**、**Google AI（Gemini）**、**阿里云百炼 DashScope（通义千问）** 以及本地 **Ollama** 模型。
 - 提供灵活的角色定制选项，支持直接干预 prompt，支持**为每个角色配置多个后端**。
-- **提供全方位的 Open APIs**，拥有[超过 180 个接口](https://freechat.fun/w/docs)并提供 java/python/typescript sdk。借助这些接口，可轻松构建面向终端用户的系统。
-- 支持**工具，技能**和**连接器（MCP）**。
-- 支持为角色设置 **RAG** (Retrieval Augmented Generation)。
-- 支持角色的**长期记忆，预设记忆**。
+- **提供全方位的 Open APIs（v3）**，拥有[超过 180 个接口](https://freechat.fun/w/docs)并提供 Java/Python/TypeScript SDK。借助这些接口，可轻松构建面向终端用户的系统。
+- 支持**全双工实时语音与视频通话（Live）**，提供实时字幕、摄像头/屏幕共享与随时打断能力，原生接入 **OpenAI Realtime**、**Google Gemini Live** 与 **百炼 DashScope Realtime**。
+- 支持**独立配置的生图模型**（百炼 Qwen-Image、OpenAI GPT-Image、Google Gemini Image），支持角色动态生成图片并回复图文混合消息。
+- 支持**工具、技能（Skills）**和**连接器（MCP）**。
+- 支持为角色设置 **RAG**（Retrieval Augmented Generation）。
+- 支持角色的**长期记忆、预设记忆**。
 - 支持角色唤起**主动聊天**。
-- 支持角色**自动生成图片**，并回复图文混合信息。
-- 支持为角色设置**配额限制**。
+- 支持**多租户配额限制**（文字聊天消息/Token 配额与实时通话试用时长）。
 - 支持角色的**导入和导出**。
 - 支持**角色与角色聊天**。
-- 支持**角色语音**。
-- 支持通过 **Telegram** 与角色聊天。
+- 支持通过 **Telegram**（及自定义消息渠道）与角色聊天。
 - 支持单独**调试与分享 prompt**。
 
 如需接入其他消息服务，请阅读[渠道插件开发指南](docs/channel-plugins.zh-CN.md)。
@@ -54,7 +55,7 @@ flowchart TD
     E --> H(Long Term Memory Settings)
     E --> I(Quota Limit)
     E --> J(Chat/Greeting Prompt Tasks)
-    E --> P(Album/TTS Tools)
+    E --> P(Album / Image / Live)
     E --> L(Moderation Settings)
     J --> M(Model & Parameters)
     J --> N(API Keys)
@@ -226,7 +227,7 @@ npm install freechat-sdk --save
 | ---- | ----
 | Application Framework | [Spring Boot](https://spring.io/projects/spring-boot/)
 | LLM Framework | [LangChain4j](https://docs.langchain4j.dev/)
-| Model Providers | [Ollama](https://ollama.com/), [OpenAI](https://platform.openai.com/), [Azure OpenAI](https://oai.azure.com/), [DashScope(Alibaba)](https://dashscope.aliyun.com/)
+| Model Providers | [Ollama](https://ollama.com/), [OpenAI](https://platform.openai.com/), [Google AI](https://ai.google.dev/), [DashScope(Alibaba)](https://dashscope.aliyun.com/)
 | Channels | [Telegram](https://github.com/rubenlagus/TelegramBots)
 | Database Systems | [MySQL](https://www.mysql.com/), [Redis](https://redis.io/), [Milvus](https://milvus.io/)
 | Monitoring & Alerting | [Kube State Metrics](https://kubernetes.io/docs/concepts/cluster-administration/kube-state-metrics/), [Prometheus](https://prometheus.io/), [Promtail](https://grafana.com/docs/loki/latest/send-data/promtail/), [Loki](https://grafana.com/oss/loki/), [Grafana](https://grafana.com/)
