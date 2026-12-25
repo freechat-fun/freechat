@@ -143,7 +143,14 @@ export function processBackground(
       return;
     }
     const image = new Image();
-    image.crossOrigin = 'Anonymous';
+    try {
+      const resolved = new URL(imageUrl, window.location.href);
+      if (resolved.origin !== window.location.origin) {
+        image.crossOrigin = 'Anonymous';
+      }
+    } catch {
+      image.crossOrigin = 'Anonymous';
+    }
 
     image.onload = () => {
       const canvas = document.createElement('canvas');
