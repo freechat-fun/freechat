@@ -8,8 +8,6 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_UNAVA
 import static fun.freechat.service.skills.SkillException.Code.SKILL_UNSUPPORTED_CONTENT;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.service.skills.SkillBundleValidator;
 import fun.freechat.service.skills.SkillException;
 import fun.freechat.service.skills.SkillException.Code;
@@ -28,6 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Timeout(5)
 class ClawHubSkillSourceTest {
@@ -823,7 +823,7 @@ class ClawHubSkillSourceTest {
     private static String json(Object value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             throw new AssertionError(failure);
         }
     }

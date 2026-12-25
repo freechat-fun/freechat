@@ -8,10 +8,6 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_UNAVA
 import static fun.freechat.service.skills.SkillException.Code.SKILL_UNSUPPORTED_CONTENT;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import fun.freechat.service.skills.SkillException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -30,6 +26,10 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @Timeout(5)
 class GithubSkillSourceTest {

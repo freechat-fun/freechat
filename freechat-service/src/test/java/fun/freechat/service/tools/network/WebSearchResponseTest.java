@@ -3,7 +3,6 @@ package fun.freechat.service.tools.network;
 import static fun.freechat.service.tools.network.NetworkTestSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.tools.ToolArguments;
 import fun.freechat.service.tools.network.WebSearchTool.Provider;
 import java.io.IOException;
@@ -16,6 +15,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
 
 @Timeout(5)
 class WebSearchResponseTest {

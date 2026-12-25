@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.network;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import fun.freechat.service.tools.BuiltinTool;
@@ -12,6 +11,7 @@ import java.net.URI;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import tools.jackson.databind.JsonNode;
 
 public final class WebFetchTool implements BuiltinTool {
     private static final ToolDefinition DEFINITION = new ToolDefinition(

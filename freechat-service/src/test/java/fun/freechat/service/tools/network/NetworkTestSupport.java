@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.network;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.tools.ToolArguments;
 import fun.freechat.service.tools.ToolContext;
 import java.io.ByteArrayInputStream;
@@ -24,6 +23,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.SSLSession;
+import tools.jackson.databind.JsonNode;
 
 final class NetworkTestSupport {
     private NetworkTestSupport() {}

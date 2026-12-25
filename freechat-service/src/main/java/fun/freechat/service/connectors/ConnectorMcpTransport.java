@@ -3,7 +3,6 @@ package fun.freechat.service.connectors;
 import static fun.freechat.service.connectors.ConnectorException.Code.*;
 import static fun.freechat.service.connectors.ConnectorMcpMessages.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.mcp.client.McpCallContext;
 import dev.langchain4j.mcp.client.transport.McpJson;
 import dev.langchain4j.mcp.client.transport.McpOperationHandler;
@@ -44,6 +43,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import tools.jackson.databind.JsonNode;
 
 // JDK resolves again when connecting; public-address validation is not DNS pinning.
 final class ConnectorMcpTransport implements McpTransport {

@@ -7,16 +7,8 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_NOT_A
 import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_UNAVAILABLE;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_UNSUPPORTED_CONTENT;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import fun.freechat.service.skills.SkillBundleValidator;
 import fun.freechat.service.skills.SkillException;
-import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -35,6 +27,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Reads only hosted, version-pinned ClawHub manifests; never follows provider links or downloads archives. */
 final class ClawHubSkillSource {
@@ -222,8 +222,8 @@ final class ClawHubSkillSource {
             if (!paths.add(SkillBundleValidator.pathKey(path))) {
                 throw new SkillException(SKILL_INVALID_FORMAT);
             }
-            for (var names = entry.fieldNames(); names.hasNext(); ) {
-                if (!FILE_FIELDS.contains(names.next())) {
+            for (String name : entry.propertyNames()) {
+                if (!FILE_FIELDS.contains(name)) {
                     // The hosted API only describes regular files. Unknown link/mode metadata fails closed.
                     throw new SkillException(SKILL_UNSUPPORTED_CONTENT);
                 }
@@ -267,7 +267,7 @@ final class ClawHubSkillSource {
             boundedShape(result, new int[] {2048});
             rejectHandoff(result);
             return result;
-        } catch (IOException ignored) {
+        } catch (JacksonException ignored) {
             throw new SkillException(SKILL_INVALID_FORMAT);
         }
     }

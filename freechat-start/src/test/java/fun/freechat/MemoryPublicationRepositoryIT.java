@@ -1011,8 +1011,8 @@ class MemoryPublicationRepositoryIT {
         MemoryManifest manifest = manifest(Operation.IDLE);
         publication.prepare(snapshot, manifest, MODEL, null);
         var json = InfoUtils.defaultMapper().readTree(attempt(snapshot).getManifest());
-        var entries = (com.fasterxml.jackson.databind.node.ArrayNode) json.get("entries");
-        var first = (com.fasterxml.jackson.databind.node.ObjectNode) entries.get(0);
+        var entries = (tools.jackson.databind.node.ArrayNode) json.get("entries");
+        var first = (tools.jackson.databind.node.ObjectNode) entries.get(0);
         switch (corruption) {
             case "unknown-field" -> first.put("private-source-text", "credential-fixture");
             case "unknown-kind" -> first.put("kind", "UNKNOWN_PRIVATE_KIND");

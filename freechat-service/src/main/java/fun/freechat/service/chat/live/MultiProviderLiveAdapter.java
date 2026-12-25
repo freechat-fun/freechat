@@ -1,7 +1,5 @@
 package fun.freechat.service.chat.live;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.service.util.InfoUtils;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -30,6 +28,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Production realtime transport adapter implementing both:

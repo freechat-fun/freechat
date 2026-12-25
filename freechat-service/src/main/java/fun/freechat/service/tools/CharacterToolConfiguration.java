@@ -1,8 +1,8 @@
 package fun.freechat.service.tools;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import tools.jackson.databind.JsonNode;
 
 public record CharacterToolConfiguration(Set<String> enabled) {
     public static final Set<String> DEFAULTS =

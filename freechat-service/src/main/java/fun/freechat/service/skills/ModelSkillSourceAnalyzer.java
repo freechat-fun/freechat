@@ -4,7 +4,6 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_LIMIT_EXCEED
 import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_AMBIGUOUS;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_SOURCE_ANALYSIS_UNAVAILABLE;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.model.chat.ChatModel;
 import java.net.URI;
 import java.time.Duration;
@@ -17,6 +16,7 @@ import java.util.Set;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /** Selects an index only. The caller derives permitted candidates and independently checks the result. */
 @Component

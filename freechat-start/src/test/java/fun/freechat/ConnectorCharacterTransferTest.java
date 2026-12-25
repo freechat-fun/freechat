@@ -6,8 +6,6 @@ import static org.mockito.Mockito.*;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import fun.freechat.api.dto.CharacterCreateDTO;
 import fun.freechat.api.dto.conf.CharacterConfigurationDTO;
 import fun.freechat.api.dto.conf.ConnectorConfigurationDTO;
@@ -56,6 +54,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 class ConnectorCharacterTransferTest {
     private static final String SOURCE = "a".repeat(32);
@@ -215,8 +215,7 @@ class ConnectorCharacterTransferTest {
         assertEquals(1, archive.path("connectors").size());
         assertEquals(SOURCE, archive.path("connectors").get(0).path("reference").asText());
         for (JsonNode descriptor : archive.path("connectors")) {
-            Set<String> fields = new HashSet<>();
-            descriptor.fieldNames().forEachRemaining(fields::add);
+            Set<String> fields = new HashSet<>(descriptor.propertyNames());
             assertEquals(Set.of("reference", "name", "transport", "url", "timeout", "requiredHeaderNames"), fields);
             assertEquals(
                     "Authorization",

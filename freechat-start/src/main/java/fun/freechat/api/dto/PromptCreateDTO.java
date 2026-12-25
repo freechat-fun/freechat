@@ -2,7 +2,6 @@ package fun.freechat.api.dto;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.PromptInfo;
@@ -23,6 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
 
 @Schema(description = "Request data for creating new prompt information")
 @Data
@@ -87,7 +87,7 @@ public class PromptCreateDTO {
                 promptInfo.setTemplate(InfoUtils.defaultMapper()
                         .writeValueAsString(getChatTemplate().toChatPromptContent()));
                 promptInfo.setType(PromptType.CHAT.text());
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
         } else {
@@ -108,7 +108,7 @@ public class PromptCreateDTO {
                         InfoUtils.defaultMapper().readValue(promptInfo.getTemplate(), ChatPromptContent.class);
                 dto.setChatTemplate(ChatPromptContentDTO.from(promptTemplate));
                 dto.setTemplate(null);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Invalid template: " + promptInfo.getTemplate());
             }

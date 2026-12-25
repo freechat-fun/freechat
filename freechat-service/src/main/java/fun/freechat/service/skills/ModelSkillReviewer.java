@@ -4,7 +4,6 @@ import static fun.freechat.service.skills.SkillException.Code.SKILL_INVALID_FORM
 import static fun.freechat.service.skills.SkillException.Code.SKILL_REVIEW_UNAVAILABLE;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_UNSAFE_INSTRUCTIONS;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.model.chat.ChatModel;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -15,6 +14,7 @@ import java.util.Map;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /** Dedicated management-only review; no chat context, tool service, user credentials or model-selected paths. */
 @Component

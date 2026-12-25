@@ -3,8 +3,6 @@ package fun.freechat.service.skills;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_INVALID_FORMAT;
 import static fun.freechat.service.skills.SkillException.Code.SKILL_STORAGE_UNAVAILABLE;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.service.common.FileStore;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -20,6 +18,11 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Bounded exact-byte I/O. No local paths, moves, compression, directory listing, or recursive deletion. */
 final class SkillRevisionFiles {
@@ -27,8 +30,9 @@ final class SkillRevisionFiles {
     static final int MAX_FILES = SkillBundleValidator.MAX_FILES;
     static final int MAX_FILE_BYTES = SkillBundleValidator.MAX_REFERENCE_BYTES;
     static final int MAX_TOTAL_BYTES = SkillBundleValidator.MAX_TOTAL_BYTES;
-    private static final ObjectMapper JSON =
-            new ObjectMapper().enable(com.fasterxml.jackson.core.JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+    private static final ObjectMapper JSON = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .build();
     private static final TypeReference<TreeMap<String, Entry>> MANIFEST_TYPE = new TypeReference<>() {};
     private final FileStore store;
 
@@ -74,7 +78,7 @@ final class SkillRevisionFiles {
         SkillBundleValidator.validateFilePaths(bytes.keySet());
         try {
             return new Snapshot(Collections.unmodifiableMap(bytes), JSON.writeValueAsString(entries));
-        } catch (IOException ignored) {
+        } catch (JacksonException ignored) {
             throw unavailable();
         }
     }
@@ -211,7 +215,7 @@ final class SkillRevisionFiles {
                 throw unavailable();
             }
             return entries;
-        } catch (IOException | RuntimeException ignored) {
+        } catch (RuntimeException ignored) {
             throw unavailable();
         }
     }

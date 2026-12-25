@@ -3,7 +3,6 @@ package fun.freechat;
 import static fun.freechat.util.TestCommonUtils.MYSQL_IMAGE;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
@@ -62,6 +61,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.JsonNode;
 
 /** Isolated real MySQL; no application context, providers, embeddings, Redis or FileStore. */
 @Testcontainers
@@ -771,8 +771,7 @@ class MemoryHistoryReconcilerIT {
     }
 
     private static void assertMetadataOnly(JsonNode progress) {
-        HashSet<String> keys = new HashSet<>();
-        progress.fieldNames().forEachRemaining(keys::add);
+        HashSet<String> keys = new HashSet<>(progress.propertyNames());
         assertEquals(
                 new HashSet<>(List.of(
                         "pendingTurnId",

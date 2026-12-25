@@ -27,7 +27,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
 import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
@@ -38,6 +38,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.json.JsonMapper;
 
 class ConnectorApiSecurityTest {
     private static final String ID = "a".repeat(32);
@@ -105,7 +106,7 @@ class ConnectorApiSecurityTest {
         assertEquals(ID, api.update(ID, request).getConnectorId());
         api.delete(ID, REVISION);
         verify(service).delete("owner", ID, REVISION);
-        var mapper = new JacksonConfig().objectMapper();
+        var mapper = JacksonConfig.customize(JsonMapper.builder()).build();
         String response = mapper.writeValueAsString(api.get(ID));
         assertTrue(response.contains("headerNames"));
         assertFalse(response.contains("secret-value"));
@@ -179,7 +180,8 @@ class ConnectorApiSecurityTest {
     private MockMvc mvc() {
         return MockMvcBuilders.standaloneSetup(api)
                 .setControllerAdvice(new ConnectorApiErrors())
-                .setMessageConverters(new MappingJackson2HttpMessageConverter(new JacksonConfig().objectMapper()))
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(
+                        JacksonConfig.customize(JsonMapper.builder()).build()))
                 .addFilters(new ConnectorRequestFilter())
                 .build();
     }

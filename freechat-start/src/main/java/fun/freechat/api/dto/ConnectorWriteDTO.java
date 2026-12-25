@@ -2,16 +2,9 @@ package fun.freechat.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import fun.freechat.service.connectors.ConnectorConfiguration;
 import fun.freechat.service.connectors.ConnectorException;
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -21,6 +14,13 @@ import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
 import lombok.Setter;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 @Getter
 @Setter
@@ -77,85 +77,115 @@ public class ConnectorWriteDTO {
     }
 
     /** Reject unknown fields, duplicate keys, and scalar coercions even with the permissive global mapper. */
-    public static class Deserializer extends JsonDeserializer<ConnectorWriteDTO> {
+    public static class Deserializer extends ValueDeserializer<ConnectorWriteDTO> {
         private static final Set<String> FIELDS = Set.of(
                 "name", "transport", "url", "timeout", "headers", "keepHeaderNames", "expectedRevision", "active");
 
         @Override
-        public ConnectorWriteDTO deserialize(JsonParser parser, DeserializationContext context) throws IOException {
+        public ConnectorWriteDTO deserialize(JsonParser parser, DeserializationContext context)
+                throws JacksonException {
             try {
                 return parse(parser);
-            } catch (ConnectorException | IOException ignored) {
+            } catch (ConnectorException | JacksonException ignored) {
                 // Drop parser/provider causes and source locations, which may contain submitted secrets.
-                throw JsonMappingException.from((JsonParser) null, "CONNECTOR_INVALID_CONFIGURATION");
+                throw DatabindException.from((JsonParser) null, "CONNECTOR_INVALID_CONFIGURATION");
             }
         }
 
-        private ConnectorWriteDTO parse(JsonParser parser) throws IOException {
-            parser.enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
-            JsonNode root = parser.getCodec().readTree(parser);
-            if (!root.isObject() || root.properties().stream().anyMatch(entry -> !FIELDS.contains(entry.getKey()))) {
+        private ConnectorWriteDTO parse(JsonParser parser) throws JacksonException {
+            if (parser.currentToken() != JsonToken.START_OBJECT) {
                 throw invalid();
             }
             ConnectorWriteDTO dto = new ConnectorWriteDTO();
-            dto.name = text(root.get("name"));
-            dto.transport = text(root.get("transport"));
-            dto.url = text(root.get("url"));
-            dto.expectedRevision = text(root.get("expectedRevision"));
-            JsonNode timeout = root.get("timeout");
-            if (timeout != null && !timeout.isNull()) {
-                if (!timeout.isIntegralNumber() || !timeout.canConvertToInt()) {
+            Set<String> seenFields = new HashSet<>();
+            while (parser.nextToken() != JsonToken.END_OBJECT) {
+                if (parser.currentToken() != JsonToken.PROPERTY_NAME) {
                     throw invalid();
                 }
-                dto.timeout = timeout.intValue();
-            }
-            JsonNode active = root.get("active");
-            if (active != null) {
-                if (!active.isBoolean()) {
+                String field = parser.currentName();
+                if (!FIELDS.contains(field) || !seenFields.add(field)) {
                     throw invalid();
                 }
-                dto.active = active.booleanValue();
-            }
-            JsonNode headers = root.get("headers");
-            if (headers != null && !headers.isNull()) {
-                if (!headers.isObject() || headers.size() > 16) {
-                    throw invalid();
-                }
-                dto.headers = new LinkedHashMap<>();
-                Set<String> seen = new HashSet<>();
-                for (var entry : headers.properties()) {
-                    if (!entry.getValue().isTextual()
-                            || !seen.add(entry.getKey().toLowerCase(Locale.ROOT))) {
-                        throw invalid();
+                JsonToken token = parser.nextToken();
+                switch (field) {
+                    case "name" -> dto.name = readNullableString(parser, token);
+                    case "transport" -> dto.transport = readNullableString(parser, token);
+                    case "url" -> dto.url = readNullableString(parser, token);
+                    case "expectedRevision" -> dto.expectedRevision = readNullableString(parser, token);
+                    case "timeout" -> {
+                        if (token != JsonToken.VALUE_NULL) {
+                            if (token != JsonToken.VALUE_NUMBER_INT) {
+                                throw invalid();
+                            }
+                            long val = parser.getLongValue();
+                            if (val < Integer.MIN_VALUE || val > Integer.MAX_VALUE) {
+                                throw invalid();
+                            }
+                            dto.timeout = (int) val;
+                        }
                     }
-                    dto.headers.put(entry.getKey(), entry.getValue().textValue());
-                }
-            }
-            JsonNode kept = root.get("keepHeaderNames");
-            if (kept != null && !kept.isNull()) {
-                if (!kept.isArray() || kept.size() > 16) {
-                    throw invalid();
-                }
-                dto.keepHeaderNames = new ArrayList<>();
-                Set<String> seen = new HashSet<>();
-                for (JsonNode name : kept) {
-                    if (!name.isTextual() || !seen.add(name.textValue().toLowerCase(Locale.ROOT))) {
-                        throw invalid();
+                    case "active" -> {
+                        if (token != JsonToken.VALUE_TRUE && token != JsonToken.VALUE_FALSE) {
+                            throw invalid();
+                        }
+                        dto.active = token == JsonToken.VALUE_TRUE;
                     }
-                    dto.keepHeaderNames.add(name.textValue());
+                    case "headers" -> {
+                        if (token != JsonToken.VALUE_NULL) {
+                            if (token != JsonToken.START_OBJECT) {
+                                throw invalid();
+                            }
+                            dto.headers = new LinkedHashMap<>();
+                            Set<String> seen = new HashSet<>();
+                            while (parser.nextToken() != JsonToken.END_OBJECT) {
+                                if (parser.currentToken() != JsonToken.PROPERTY_NAME || dto.headers.size() >= 16) {
+                                    throw invalid();
+                                }
+                                String key = parser.currentName();
+                                if (!seen.add(key.toLowerCase(Locale.ROOT))) {
+                                    throw invalid();
+                                }
+                                if (parser.nextToken() != JsonToken.VALUE_STRING) {
+                                    throw invalid();
+                                }
+                                dto.headers.put(key, parser.getString());
+                            }
+                        }
+                    }
+                    case "keepHeaderNames" -> {
+                        if (token != JsonToken.VALUE_NULL) {
+                            if (token != JsonToken.START_ARRAY) {
+                                throw invalid();
+                            }
+                            dto.keepHeaderNames = new ArrayList<>();
+                            Set<String> seen = new HashSet<>();
+                            JsonToken elem;
+                            while ((elem = parser.nextToken()) != JsonToken.END_ARRAY) {
+                                if (elem != JsonToken.VALUE_STRING || dto.keepHeaderNames.size() >= 16) {
+                                    throw invalid();
+                                }
+                                String name = parser.getString();
+                                if (!seen.add(name.toLowerCase(Locale.ROOT))) {
+                                    throw invalid();
+                                }
+                                dto.keepHeaderNames.add(name);
+                            }
+                        }
+                    }
+                    default -> throw invalid();
                 }
             }
             return dto;
         }
 
-        private static String text(JsonNode value) {
-            if (value == null || value.isNull()) {
+        private static String readNullableString(JsonParser parser, JsonToken token) throws JacksonException {
+            if (token == JsonToken.VALUE_NULL) {
                 return null;
             }
-            if (!value.isTextual()) {
+            if (token != JsonToken.VALUE_STRING) {
                 throw invalid();
             }
-            return value.textValue();
+            return parser.getString();
         }
     }
 }

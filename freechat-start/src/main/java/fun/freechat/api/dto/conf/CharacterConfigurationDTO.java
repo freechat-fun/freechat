@@ -1,9 +1,5 @@
 package fun.freechat.api.dto.conf;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.api.dto.CharacterCreateDTO;
 import fun.freechat.api.dto.RagTaskDTO;
 import fun.freechat.service.util.InfoUtils;
@@ -16,6 +12,10 @@ import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 
 @Schema(description = "Character configuration")
 @Data
@@ -38,7 +38,7 @@ public class CharacterConfigurationDTO {
     public String toJson() {
         try {
             return InfoUtils.defaultMapper().writeValueAsString(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to generate character configuration");
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR, "Failed to generate character configuration!");
@@ -49,7 +49,7 @@ public class CharacterConfigurationDTO {
         try {
             JsonNode root = InfoUtils.defaultMapper()
                     .reader()
-                    .with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+                    .with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
                     .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                     .readTree(json);
             if (root == null || !root.isObject() || !root.path("character").isObject()) {
@@ -72,7 +72,7 @@ public class CharacterConfigurationDTO {
                 }
             }
             return configuration;
-        } catch (JsonProcessingException | IllegalArgumentException | NullPointerException e) {
+        } catch (JacksonException | IllegalArgumentException | NullPointerException e) {
             // Jackson exception messages can contain the imported payload, including hostile credentials.
             log.error("Failed to parse character configuration");
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to parse character configuration!");

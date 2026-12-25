@@ -3,13 +3,17 @@ package fun.freechat;
 import static org.junit.jupiter.api.Assertions.*;
 
 import fun.freechat.api.v3.ChatRunApi;
+import fun.freechat.config.JacksonConfig;
 import fun.freechat.service.chat.harness.QuotaExhaustedException;
 import fun.freechat.service.chat.harness.RunConflictException;
+import fun.freechat.service.chat.harness.RunEventEnvelope;
 import fun.freechat.service.chat.harness.RunForbiddenException;
 import fun.freechat.service.chat.harness.RunGoneException;
 import fun.freechat.service.chat.harness.RunNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Slice C4 unit tests for v3 ChatRunApi cursor parsing and HTTP error status mapping. */
 class ChatRunApiV3Test {
@@ -56,5 +60,17 @@ class ChatRunApiV3Test {
         assertEquals(
                 HttpStatus.BAD_REQUEST,
                 api.handleBadRequest(new IllegalArgumentException("bad")).getStatusCode());
+    }
+
+    @Test
+    void runEventEnvelopeSerializesPayloadNativelyWithJackson3() {
+        var envelope = RunEventEnvelope.ephemeralDelta("live-1", "chat-1", "LIVE", 1L, "live.transcript", 1L, "hello");
+        JsonMapper mapper = JacksonConfig.customize(JsonMapper.builder()).build();
+        String json = mapper.writeValueAsString(envelope);
+        JsonNode root = mapper.readTree(json);
+        assertEquals("live.transcript", root.path("event").asText());
+        assertEquals("hello", root.path("payload").path("delta").asText());
+        assertFalse(root.path("payload").has("nodeType"));
+        assertFalse(root.path("payload").has("empty"));
     }
 }

@@ -1,9 +1,5 @@
 package fun.freechat.api.util;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import fun.freechat.api.dto.*;
 import fun.freechat.api.dto.conf.CharacterConfigurationDTO;
 import fun.freechat.model.PromptTask;
@@ -11,7 +7,6 @@ import fun.freechat.service.enums.ChatVar;
 import fun.freechat.service.skills.CharacterSkillConfiguration;
 import fun.freechat.service.util.InfoUtils;
 import fun.freechat.util.HttpUtils;
-import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -20,6 +15,11 @@ import java.util.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 public final class CharacterTransferUtils {
     public static final int MAX_BACKENDS = 32;
@@ -46,7 +46,7 @@ public final class CharacterTransferUtils {
         if (StringUtils.isBlank(json)) return Map.of();
         try {
             return InfoUtils.defaultMapper().readValue(json, new TypeReference<Map<String, Object>>() {});
-        } catch (IOException | IllegalArgumentException e) {
+        } catch (JacksonException | IllegalArgumentException e) {
             throw invalid();
         }
     }
@@ -54,7 +54,7 @@ public final class CharacterTransferUtils {
     private static String json(Object value) {
         try {
             return InfoUtils.defaultMapper().writeValueAsString(value);
-        } catch (IOException e) {
+        } catch (JacksonException e) {
             throw invalid();
         }
     }
@@ -242,8 +242,7 @@ public final class CharacterTransferUtils {
 
     private static void replace(JsonNode node, Map<String, String> mapping) {
         if (node instanceof ObjectNode object) {
-            var fields = new ArrayList<String>();
-            object.fieldNames().forEachRemaining(fields::add);
+            var fields = new ArrayList<>(object.propertyNames());
             for (String field : fields) {
                 JsonNode value = object.get(field);
                 if (value.isTextual()) object.put(field, replace(value.textValue(), mapping));

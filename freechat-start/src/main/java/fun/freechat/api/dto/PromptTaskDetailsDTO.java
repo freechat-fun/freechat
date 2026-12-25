@@ -1,7 +1,5 @@
 package fun.freechat.api.dto;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.api.util.PromptUtils;
 import fun.freechat.model.PromptTask;
@@ -13,6 +11,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 @Schema(description = "Prompt task detailed information")
 @Slf4j
@@ -69,7 +69,7 @@ public class PromptTaskDetailsDTO extends TraceableDTO {
             if (StringUtils.isNotBlank(task.getVariables())) {
                 try {
                     variables = InfoUtils.defaultMapper().readValue(task.getVariables(), new TypeReference<>() {});
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.error("Failed to parse prompt variables: {}", task.getVariables(), e);
                 }
             }
@@ -85,7 +85,7 @@ public class PromptTaskDetailsDTO extends TraceableDTO {
                 Map<String, Object> params =
                         InfoUtils.defaultMapper().readValue(task.getParams(), new TypeReference<>() {});
                 dto.setParams(params);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 log.error("Failed to parse model params: {}", task.getParams(), e);
             }
         }

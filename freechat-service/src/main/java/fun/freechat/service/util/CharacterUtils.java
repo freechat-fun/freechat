@@ -1,13 +1,13 @@
 package fun.freechat.service.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import fun.freechat.service.character.CharacterInfoDraft;
 import fun.freechat.util.PojoUtils;
 import java.util.Optional;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
 
 @Slf4j
 public class CharacterUtils {
@@ -28,7 +28,7 @@ public class CharacterUtils {
             PojoUtils.mapWhenExists(() -> "chatStyle", draftInfo::setChatStyle, converter);
             PojoUtils.mapWhenExists(() -> "chatExample", draftInfo::setChatExample, converter);
             PojoUtils.mapWhenExists(() -> "ext", draftInfo::setExt, converter);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Failed to parse draft: {}", draft);
         }
         return draftInfo;

@@ -1,9 +1,9 @@
 package fun.freechat.service.tools;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 public final class InProcessToolRuntime implements ToolRuntime {
     private final Map<String, BuiltinTool> tools;

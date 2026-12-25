@@ -1,6 +1,5 @@
 package fun.freechat.service.tools;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.model.chat.request.json.JsonArraySchema;
 import dev.langchain4j.model.chat.request.json.JsonBooleanSchema;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import tools.jackson.databind.JsonNode;
 
 public final class ToolRuntimeBroker {
     private static final Set<String> DOMAIN_TOOLS =
@@ -159,7 +159,7 @@ public final class ToolRuntimeBroker {
                     }
                 }
             }
-            value.fields().forEachRemaining(entry -> {
+            value.properties().forEach(entry -> {
                 JsonSchemaElement property = object.properties().get(entry.getKey());
                 if (property == null) {
                     throw ToolArguments.invalid();

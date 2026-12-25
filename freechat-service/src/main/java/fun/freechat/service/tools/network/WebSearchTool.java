@@ -1,6 +1,5 @@
 package fun.freechat.service.tools.network;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema;
 import fun.freechat.service.ai.AiModelInfo;
@@ -14,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import tools.jackson.databind.JsonNode;
 
 public final class WebSearchTool implements BuiltinTool {
     enum Provider {

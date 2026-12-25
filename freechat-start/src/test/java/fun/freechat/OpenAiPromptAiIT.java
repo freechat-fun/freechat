@@ -10,9 +10,6 @@ import static fun.freechat.util.TestCommonUtils.parametersFor;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fun.freechat.api.dto.*;
 import fun.freechat.service.enums.ModelProvider;
 import fun.freechat.service.enums.PromptFormat;
@@ -35,6 +32,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.http.MediaType;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @EnabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
 class OpenAiPromptAiIT extends AbstractIntegrationTest {
@@ -255,7 +255,7 @@ class OpenAiPromptAiIT extends AbstractIntegrationTest {
                         List<Float> embeddings =
                                 new ObjectMapper().readValue(text.toString(), new TypeReference<>() {});
                         assertThat(embeddings).hasSizeGreaterThan(0);
-                    } catch (JsonProcessingException e) {
+                    } catch (JacksonException e) {
                         throw new RuntimeException(e);
                     }
                 });

@@ -1,6 +1,5 @@
 package fun.freechat.api.v3;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.chat.response.PartialThinking;
 import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
@@ -40,6 +39,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import tools.jackson.core.JacksonException;
 
 @RestController("promptAiApiV3")
 @Tag(name = "Prompt")
@@ -258,7 +258,7 @@ public class PromptAiApi {
                             promptService.apply(chatTemplate.toChatPromptContent(), variables, format);
                     prompt = InfoUtils.defaultMapper().writeValueAsString(promptContent);
                     promptType = PromptType.CHAT;
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
                 }
             }

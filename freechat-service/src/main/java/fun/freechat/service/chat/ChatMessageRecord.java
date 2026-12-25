@@ -3,14 +3,14 @@ package fun.freechat.service.chat;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import dev.langchain4j.data.message.ChatMessage;
 import fun.freechat.service.ai.message.ChatMessageJacksonDeserializer;
 import fun.freechat.service.ai.message.ChatMessageJacksonSerializer;
 import java.time.LocalDateTime;
 import lombok.Builder;
 import lombok.Data;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 @Data
 @Builder

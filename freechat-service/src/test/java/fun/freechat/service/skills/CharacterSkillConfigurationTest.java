@@ -36,7 +36,7 @@ class CharacterSkillConfigurationTest {
         assertEquals(Set.of(ID), CharacterSkillConfiguration.parse(ext).enabled());
         assertTrue(CharacterToolConfiguration.parse(ext).enabled().containsAll(SkillTools.NAMES));
         var selected = ToolArguments.JSON.createObjectNode();
-        selected.setAll((com.fasterxml.jackson.databind.node.ObjectNode) ToolArguments.parse(ext));
+        selected.setAll((tools.jackson.databind.node.ObjectNode) ToolArguments.parse(ext));
         selected.set("tools", ToolArguments.JSON.valueToTree(Map.of("enabled", List.of())));
         assertEquals(
                 Set.of(), CharacterToolConfiguration.parse(selected.toString()).enabled());

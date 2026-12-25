@@ -1,6 +1,5 @@
 package fun.freechat.api.dto;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.api.util.CommonUtils;
 import fun.freechat.model.PromptInfo;
@@ -15,6 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
 
 @Schema(description = "Prompt detailed content")
 @Slf4j
@@ -52,7 +52,7 @@ public class PromptDetailsDTO extends PromptSummaryDTO {
                         InfoUtils.defaultMapper().readValue(info.getTemplate(), ChatPromptContent.class));
                 dto.setChatTemplate(chatPrompt);
                 dto.setTemplate(null);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 log.error("Failed to parse chat prompt: {}", info.getTemplate(), e);
                 dto.setType(PromptType.STRING.text());
             }

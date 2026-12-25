@@ -1,25 +1,23 @@
 package fun.freechat.service.tools;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.core.StreamReadFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.Set;
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public final class ToolArguments {
-    public static final ObjectMapper JSON = JsonMapper.builder()
-            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+    public static final ObjectMapper JSON = JsonMapper.builder(JsonFactory.builder()
+                    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                    .streamReadConstraints(StreamReadConstraints.builder()
+                            .maxNestingDepth(16)
+                            .maxStringLength(131_072)
+                            .maxNumberLength(128)
+                            .build())
+                    .build())
             .build();
-
-    static {
-        JSON.getFactory()
-                .setStreamReadConstraints(StreamReadConstraints.builder()
-                        .maxNestingDepth(16)
-                        .maxStringLength(131_072)
-                        .maxNumberLength(128)
-                        .build());
-    }
 
     private ToolArguments() {}
 
@@ -43,7 +41,7 @@ public final class ToolArguments {
         if (args == null || !args.isObject()) {
             throw invalid();
         }
-        args.fieldNames().forEachRemaining(name -> {
+        args.propertyNames().forEach(name -> {
             if (!allowed.contains(name)) {
                 throw invalid();
             }
