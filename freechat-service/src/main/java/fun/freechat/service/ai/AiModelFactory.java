@@ -8,13 +8,23 @@ import dev.langchain4j.community.model.dashscope.QwenEmbeddingModel;
 import dev.langchain4j.community.model.dashscope.QwenLanguageModel;
 import dev.langchain4j.community.model.dashscope.QwenStreamingChatModel;
 import dev.langchain4j.community.model.dashscope.QwenStreamingLanguageModel;
+import dev.langchain4j.data.image.Image;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.Content;
+import dev.langchain4j.data.message.ImageContent;
+import dev.langchain4j.data.message.TextContent;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiImageModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiStreamingChatModel;
+import dev.langchain4j.model.image.ImageModel;
 import dev.langchain4j.model.ollama.OllamaChatModel;
 import dev.langchain4j.model.ollama.OllamaChatRequestParameters;
 import dev.langchain4j.model.ollama.OllamaEmbeddingModel;
@@ -24,17 +34,27 @@ import dev.langchain4j.model.ollama.OllamaStreamingLanguageModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.openai.OpenAiChatRequestParameters;
 import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
+import dev.langchain4j.model.openai.OpenAiImageModel;
 import dev.langchain4j.model.openai.OpenAiLanguageModel;
 import dev.langchain4j.model.openai.OpenAiModerationModel;
 import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import dev.langchain4j.model.openai.OpenAiStreamingLanguageModel;
+import dev.langchain4j.model.output.Response;
+import fun.freechat.service.common.FileStore;
+import fun.freechat.service.util.StoreUtils;
+import fun.freechat.util.HttpUtils;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import org.apache.commons.lang3.StringUtils;
 
 public class AiModelFactory {
     private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(60L);
@@ -449,13 +469,22 @@ public class AiModelFactory {
     }
 
     public static QwenChatModel createQwenImageModel(String apiKey, String modelName, Map<String, Object> parameters) {
+        String configuredSize = getString(parameters, "size");
+        String resolvedSize;
+        if ("auto".equalsIgnoreCase(configuredSize)) {
+            resolvedSize = null;
+        } else if (StringUtils.isBlank(configuredSize)) {
+            resolvedSize = modelName != null && modelName.startsWith("wan2.7-") ? null : "720*1280";
+        } else {
+            resolvedSize = configuredSize;
+        }
         QwenChatRequestParameters modelParameters = QwenChatRequestParameters.builder()
                 .modelName(modelName)
                 .isMultimodalModel(true)
                 .seed(getInteger(parameters, "seed"))
                 .enableSanitizeMessages(false)
                 .n(getOrDefault(getInteger(parameters, "n"), 1))
-                .size(getOrDefault(getString(parameters, "size"), "720*1280"))
+                .size(resolvedSize)
                 .promptExtend(getOrDefault(getBoolean(parameters, "promptExtend"), true))
                 .negativePrompt(getString(parameters, "negativePrompt"))
                 .build();
@@ -465,6 +494,197 @@ public class AiModelFactory {
                 .baseUrl(getString(parameters, "baseUrl"))
                 .defaultRequestParameters(modelParameters)
                 .build();
+    }
+
+    public static ChatModel createOpenAiImageChatModel(
+            String apiKey, String modelName, Map<String, Object> parameters) {
+        OpenAiImageModel.OpenAiImageModelBuilder builder = OpenAiImageModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .timeout(Duration.ofSeconds(120L))
+                .logRequests(false)
+                .logResponses(false);
+
+        String baseUrl = getString(parameters, "baseUrl");
+        if (StringUtils.isNotBlank(baseUrl)) {
+            builder.baseUrl(baseUrl);
+        }
+        String size = getString(parameters, "size");
+        if (StringUtils.isNotBlank(size) && !"auto".equalsIgnoreCase(size)) {
+            builder.size(size);
+        }
+        String quality = getString(parameters, "quality");
+        if (StringUtils.isNotBlank(quality) && !"auto".equalsIgnoreCase(quality)) {
+            builder.quality(quality);
+        }
+        String background = getString(parameters, "background");
+        if (StringUtils.isNotBlank(background) && !"auto".equalsIgnoreCase(background)) {
+            builder.background(background);
+        }
+        String outputFormat = getString(parameters, "outputFormat");
+        if (StringUtils.isNotBlank(outputFormat)) {
+            builder.outputFormat(outputFormat);
+        }
+        String moderation = getString(parameters, "moderation");
+        if (StringUtils.isNotBlank(moderation) && !"auto".equalsIgnoreCase(moderation)) {
+            builder.moderation(moderation);
+        }
+
+        return adaptImageModelToChatModel(builder.build());
+    }
+
+    public static ChatModel createGoogleAiImageChatModel(
+            String apiKey, String modelName, Map<String, Object> parameters) {
+        GoogleAiGeminiImageModel.GoogleAiGeminiImageModelBuilder builder = GoogleAiGeminiImageModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .timeout(Duration.ofSeconds(120L))
+                .logRequests(false)
+                .logResponses(false);
+
+        String baseUrl = getString(parameters, "baseUrl");
+        if (StringUtils.isNotBlank(baseUrl)) {
+            builder.baseUrl(baseUrl);
+        }
+        String aspectRatio = getString(parameters, "aspectRatio");
+        if (StringUtils.isNotBlank(aspectRatio)) {
+            builder.aspectRatio(aspectRatio);
+        }
+        String imageSize = getString(parameters, "imageSize");
+        if (StringUtils.isNotBlank(imageSize)) {
+            builder.imageSize(imageSize);
+        }
+
+        return adaptImageModelToChatModel(builder.build());
+    }
+
+    public static ChatModel adaptImageModelToChatModel(ImageModel delegate) {
+        return new ImageModelChatModelAdapter(delegate);
+    }
+
+    /**
+     * Adapts LangChain4j {@link ImageModel} (OpenAI {@code gpt-image-*} and Google Gemini {@code gemini-*-image})
+     * to the {@link ChatModel} interface consumed by {@code AlbumTool}, supporting both text-to-image generation
+     * and reference-image face-consistent editing.
+     */
+    private static final class ImageModelChatModelAdapter implements ChatModel {
+        private final ImageModel delegate;
+
+        private ImageModelChatModelAdapter(ImageModel delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public ChatResponse doChat(ChatRequest request) {
+            StringBuilder promptBuilder = new StringBuilder();
+            Image referenceImage = null;
+
+            for (ChatMessage message : request.messages()) {
+                if (message instanceof UserMessage userMessage) {
+                    for (Content content : userMessage.contents()) {
+                        if (content instanceof TextContent textContent && StringUtils.isNotBlank(textContent.text())) {
+                            if (!promptBuilder.isEmpty()) {
+                                promptBuilder.append('\n');
+                            }
+                            promptBuilder.append(textContent.text().trim());
+                        } else if (content instanceof ImageContent imageContent && referenceImage == null) {
+                            referenceImage = resolveReferenceImage(imageContent.image());
+                        }
+                    }
+                }
+            }
+
+            String prompt = promptBuilder.toString();
+            Response<Image> response =
+                    referenceImage != null ? delegate.edit(referenceImage, prompt) : delegate.generate(prompt);
+            Image generated = response == null ? null : response.content();
+            AiMessage aiMessage = generated != null
+                    ? AiMessage.builder()
+                            .text("")
+                            .attributes(Map.of(AiMessage.GENERATED_IMAGES_KEY, List.of(generated)))
+                            .build()
+                    : AiMessage.from("");
+            return ChatResponse.builder()
+                    .aiMessage(aiMessage)
+                    .tokenUsage(response == null ? null : response.tokenUsage())
+                    .build();
+        }
+
+        private static Image resolveReferenceImage(Image source) {
+            if (source == null) {
+                return null;
+            }
+            if (StringUtils.isNotBlank(source.base64Data())) {
+                return source;
+            }
+            URI url = source.url();
+            if (url == null) {
+                return source;
+            }
+            // Try direct local FileStore lookup for /public/image/<base64> URLs first so localhost / private
+            // character photos can be passed cleanly as inline base64 to external OpenAI / Google APIs.
+            String path = url.getPath();
+            if (StringUtils.isNotBlank(path)) {
+                int idx = path.indexOf("/public/image/");
+                if (idx >= 0) {
+                    String encoded = path.substring(idx + "/public/image/".length());
+                    if (StringUtils.isNotBlank(encoded)) {
+                        try {
+                            String subPath = new String(Base64.getUrlDecoder().decode(encoded), StandardCharsets.UTF_8);
+                            FileStore store = StoreUtils.defaultFileStore();
+                            String fullPath = StoreUtils.PUBLIC_DIR + subPath;
+                            if (store != null && store.exists(fullPath)) {
+                                byte[] bytes = store.readBytes(fullPath);
+                                if (bytes != null && bytes.length > 0) {
+                                    return Image.builder()
+                                            .base64Data(Base64.getEncoder().encodeToString(bytes))
+                                            .mimeType(guessImageMimeType(fullPath, bytes))
+                                            .build();
+                                }
+                            }
+                        } catch (IllegalArgumentException | IOException ignored) {
+                            // Fall through to HTTP download
+                        }
+                    }
+                }
+            }
+
+            HttpUtils.DownloadResult downloaded = HttpUtils.download(url.toString());
+            if (downloaded != null && downloaded.content() != null && downloaded.content().length > 0) {
+                String mime = StringUtils.isNotBlank(downloaded.contentType())
+                        ? downloaded.contentType().split(";")[0].trim()
+                        : guessImageMimeType(url.toString(), downloaded.content());
+                return Image.builder()
+                        .base64Data(Base64.getEncoder().encodeToString(downloaded.content()))
+                        .mimeType(mime)
+                        .build();
+            }
+            return source;
+        }
+
+        private static String guessImageMimeType(String name, byte[] bytes) {
+            if (bytes != null && bytes.length >= 4) {
+                if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+                    return "image/png";
+                }
+                if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8) {
+                    return "image/jpeg";
+                }
+                if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F') {
+                    return "image/webp";
+                }
+            }
+            if (name != null) {
+                String lower = name.toLowerCase();
+                if (lower.endsWith(".png")) {
+                    return "image/png";
+                }
+                if (lower.endsWith(".webp")) {
+                    return "image/webp";
+                }
+            }
+            return "image/jpeg";
+        }
     }
 
     public static QwenEmbeddingModel createQwenEmbeddingModel(

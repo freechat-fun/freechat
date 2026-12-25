@@ -15,7 +15,6 @@ import fun.freechat.service.common.ShortLinkService;
 import fun.freechat.util.HttpUtils;
 import fun.freechat.util.IdUtils;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
@@ -36,17 +35,58 @@ public class ImageContentParser {
             @V("homeUrl") String homeUrl,
             @V("shortLinkService") ShortLinkService shortLinkService,
             @V("generatedImage") Result<AiMessage> result) {
-        String url = Optional.ofNullable(result.content())
-                .map(AiMessage::images)
-                .filter(CollectionUtils::isNotEmpty)
-                .map(List::getFirst)
-                .map(Image::url)
-                .map(URI::toString)
-                .map(temporaryUrl -> transferUrl(temporaryUrl, chatId, homeUrl, shortLinkService))
-                .orElse("");
+        Image image = extractFirstImage(result == null ? null : result.content());
+        if (image == null) {
+            return TextContent.from("");
+        }
 
-        // return ImageContent.from(url);
+        String url = "";
+        if (StringUtils.isNotBlank(image.base64Data())) {
+            url = saveBase64Image(image.base64Data(), image.mimeType(), chatId, homeUrl, shortLinkService);
+        } else if (image.url() != null) {
+            url = transferUrl(image.url().toString(), chatId, homeUrl, shortLinkService);
+        }
+
         return TextContent.from(url);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Image extractFirstImage(AiMessage message) {
+        if (message == null) {
+            return null;
+        }
+        if (CollectionUtils.isNotEmpty(message.images())) {
+            return message.images().getFirst();
+        }
+        if (message.attributes() != null
+                && message.attributes().get(AiMessage.GENERATED_IMAGES_KEY) instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof Image img) {
+                    return img;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String saveBase64Image(
+            String base64Data, String mimeType, String chatId, String homeUrl, ShortLinkService shortLinkService) {
+        if (StringUtils.isBlank(base64Data)) {
+            return "";
+        }
+        byte[] content;
+        try {
+            content = Base64.getDecoder().decode(base64Data.trim());
+        } catch (IllegalArgumentException e) {
+            log.warn("Failed to decode generated base64 image for chat {}", chatId, e);
+            return "";
+        }
+        if (content.length == 0) {
+            return "";
+        }
+        String extension =
+                Optional.ofNullable(imageExtensionFromContentType(mimeType)).orElseGet(() -> sniffExtension(content));
+        return persistBytes(content, extension, chatId, homeUrl, shortLinkService, "");
     }
 
     private static String transferUrl(
@@ -66,6 +106,16 @@ public class ImageContentParser {
             return temporaryUrl;
         }
 
+        return persistBytes(downloaded.content(), extension, chatId, homeUrl, shortLinkService, temporaryUrl);
+    }
+
+    private static String persistBytes(
+            byte[] content,
+            String extension,
+            String chatId,
+            String homeUrl,
+            ShortLinkService shortLinkService,
+            String fallbackUrl) {
         String targetDir = PUBLIC_DIR + "chat/files/" + chatId;
         String targetFile = targetDir + "/" + IdUtils.newShortId() + "." + extension;
         FileStore fileStore = defaultFileStore();
@@ -73,7 +123,7 @@ public class ImageContentParser {
             if (!fileStore.exists(targetDir)) {
                 fileStore.createDirectories(targetDir);
             }
-            fileStore.write(targetFile, downloaded.content());
+            fileStore.write(targetFile, content);
             String targetUrl = fileStore.getShareUrl(targetFile, Integer.MAX_VALUE);
             if (StringUtils.isBlank(targetUrl)) {
                 String subPath = targetFile.substring(PUBLIC_DIR.length());
@@ -90,9 +140,24 @@ public class ImageContentParser {
             }
             return targetUrl;
         } catch (IOException e) {
-            log.warn("Failed to save image from {} to {}", temporaryUrl, targetFile, e);
-            return temporaryUrl;
+            log.warn("Failed to save generated image to {}", targetFile, e);
+            return fallbackUrl;
         }
+    }
+
+    private static String sniffExtension(byte[] bytes) {
+        if (bytes != null && bytes.length >= 4) {
+            if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
+                return "png";
+            }
+            if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8) {
+                return "jpg";
+            }
+            if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F') {
+                return "webp";
+            }
+        }
+        return "png";
     }
 
     private static String imageExtensionFromContentType(String contentType) {
