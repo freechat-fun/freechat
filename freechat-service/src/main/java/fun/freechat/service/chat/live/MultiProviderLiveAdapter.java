@@ -604,10 +604,16 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
                             listener.onTranscriptDelta(eventId, "assistant", startMs, endMs, delta);
                         }
                     }
+                    case "conversation.item.input_audio_transcription.delta" -> {
+                        // Ignore partial input transcription deltas; the subsequent `.completed`
+                        // event carries the finalized transcript for the same item_id.
+                    }
                     case "conversation.item.input_audio_transcription.completed" -> {
                         String transcript = msg.path("transcript").asText("");
                         if (StringUtils.isNotBlank(transcript)) {
-                            listener.onTranscriptDelta(eventId, "user", nowMs, nowMs, transcript);
+                            String itemId = msg.path("item_id").asText("");
+                            String dedupId = StringUtils.isNotBlank(itemId) ? "item_completed:" + itemId : eventId;
+                            listener.onTranscriptDelta(dedupId, "user", nowMs, nowMs, transcript);
                         }
                     }
                     case "response.output_audio_transcript.delta", "response.audio_transcript.delta" -> {

@@ -65,20 +65,46 @@ public class LiveCapabilityCatalog {
                     "Marin",
                     List.of("en", "zh-CN", "zh-TW", "ja", "es"),
                     "Female · Clear natural voice (recommended)"),
+            new VoiceOption("coral", "Coral", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright friendly voice"),
+            new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Soft warm voice"),
+            new VoiceOption("sage", "Sage", List.of("en", "zh-CN", "zh-TW"), "Female · Gentle composed voice"),
+            new VoiceOption(
+                    "halo",
+                    "Halo",
+                    List.of("en", "zh-CN", "zh-TW", "ja"),
+                    "Female · Clear natural voice (British accent)"),
+            new VoiceOption(
+                    "pearl",
+                    "Pearl",
+                    List.of("en", "zh-CN", "zh-TW", "ja"),
+                    "Female · Warm natural voice (Australian accent)"),
+            new VoiceOption(
+                    "delta", "Delta", List.of("en", "zh-CN"), "Female · Friendly warm voice (Southern US accent)"),
+            new VoiceOption(
+                    "alloy", "Alloy", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Neutral · Balanced clear voice"),
             new VoiceOption(
                     "cedar",
                     "Cedar",
                     List.of("en", "zh-CN", "zh-TW", "ja", "es"),
                     "Male · Clear natural voice (recommended)"),
-            new VoiceOption("coral", "Coral", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright friendly voice"),
-            new VoiceOption("shimmer", "Shimmer", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Soft warm voice"),
-            new VoiceOption("sage", "Sage", List.of("en", "zh-CN", "zh-TW"), "Female · Gentle composed voice"),
-            new VoiceOption(
-                    "alloy", "Alloy", List.of("en", "zh-CN", "zh-TW", "ja", "es"), "Neutral · Balanced clear voice"),
             new VoiceOption("ash", "Ash", List.of("en", "zh-CN", "zh-TW"), "Male · Clear calm voice"),
             new VoiceOption("ballad", "Ballad", List.of("en", "zh-CN", "zh-TW"), "Male · Warm expressive voice"),
             new VoiceOption("echo", "Echo", List.of("en", "zh-CN"), "Male · Deep steady voice"),
-            new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Male · Dynamic natural voice"));
+            new VoiceOption("verse", "Verse", List.of("en", "zh-CN"), "Male · Dynamic natural voice"),
+            new VoiceOption(
+                    "vesper",
+                    "Vesper",
+                    List.of("en", "zh-CN", "zh-TW", "ja"),
+                    "Male · Clear natural voice (British accent)"),
+            new VoiceOption(
+                    "stone", "Stone", List.of("en", "zh-CN", "zh-TW"), "Male · Grounded natural voice (Irish accent)"),
+            new VoiceOption(
+                    "ripple",
+                    "Ripple",
+                    List.of("en", "zh-CN", "zh-TW"),
+                    "Male · Easy-going natural voice (Australian accent)"),
+            new VoiceOption(
+                    "cinder", "Cinder", List.of("en", "zh-CN"), "Male · Warm steady voice (Southern US accent)"));
 
     private static final List<VoiceOption> GOOGLE_AI_LIVE_VOICES = List.of(
             new VoiceOption(
@@ -86,10 +112,20 @@ public class LiveCapabilityCatalog {
             new VoiceOption("Kore", "Kore", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Firm clear voice"),
             new VoiceOption("Leda", "Leda", List.of("en", "zh-CN", "zh-TW"), "Female · Youthful warm voice"),
             new VoiceOption("Zephyr", "Zephyr", List.of("en", "zh-CN", "zh-TW", "ja"), "Female · Bright natural voice"),
+            new VoiceOption(
+                    "Callirrhoe", "Callirrhoe", List.of("en", "zh-CN", "zh-TW"), "Female · Easy-going relaxed voice"),
+            new VoiceOption("Despina", "Despina", List.of("en", "zh-CN", "zh-TW"), "Female · Smooth expressive voice"),
+            new VoiceOption(
+                    "Vindemiatrix", "Vindemiatrix", List.of("en", "zh-CN", "zh-TW"), "Female · Gentle soft voice"),
+            new VoiceOption("Sulafat", "Sulafat", List.of("en", "zh-CN", "zh-TW"), "Female · Warm engaging voice"),
             new VoiceOption("Puck", "Puck", List.of("en", "zh-CN", "zh-TW", "ja"), "Male · Upbeat lively voice"),
             new VoiceOption("Charon", "Charon", List.of("en", "zh-CN", "zh-TW"), "Male · Calm informative voice"),
             new VoiceOption("Fenrir", "Fenrir", List.of("en", "zh-CN"), "Male · Energetic bold voice"),
-            new VoiceOption("Orus", "Orus", List.of("en", "zh-CN"), "Male · Firm composed voice"));
+            new VoiceOption("Orus", "Orus", List.of("en", "zh-CN"), "Male · Firm composed voice"),
+            new VoiceOption("Enceladus", "Enceladus", List.of("en", "zh-CN", "zh-TW"), "Male · Breathy calm voice"),
+            new VoiceOption("Iapetus", "Iapetus", List.of("en", "zh-CN", "zh-TW"), "Male · Clear steady voice"),
+            new VoiceOption("Algieba", "Algieba", List.of("en", "zh-CN", "zh-TW"), "Male · Smooth warm voice"),
+            new VoiceOption("Achird", "Achird", List.of("en", "zh-CN", "zh-TW"), "Male · Friendly natural voice"));
 
     private static final List<VoiceOption> DASHSCOPE_OMNI_38_VOICES = List.of(
             new VoiceOption(
@@ -113,7 +149,11 @@ public class LiveCapabilityCatalog {
             new VoiceOption("Raymond", "Raymond (林川野)", List.of("zh-CN", "en"), "Male · Clear casual voice"),
             new VoiceOption("Theo Calm", "Theo Calm (予安)", List.of("zh-CN", "en"), "Male · Calm healing voice"),
             new VoiceOption("Andre", "Andre (安德雷)", List.of("zh-CN", "en"), "Male · Deep steady magnetic voice"),
-            new VoiceOption("Aiden", "Aiden (艾登)", List.of("en", "zh-CN"), "Male · Friendly upbeat voice"));
+            new VoiceOption("Aiden", "Aiden (艾登)", List.of("en", "zh-CN"), "Male · Friendly upbeat voice"),
+            new VoiceOption("Ethan", "Ethan (晨煦)", List.of("zh-CN", "en"), "Male · Sunny warm energetic voice"),
+            new VoiceOption("Moon", "Moon (月白)", List.of("zh-CN", "en"), "Male · Bold free-spirited voice"),
+            new VoiceOption("Ryan", "Ryan (甜茶)", List.of("zh-CN", "en"), "Male · Dramatic high-energy voice"),
+            new VoiceOption("Lenn", "Lenn (莱恩)", List.of("zh-CN", "en"), "Male · Composed cool youthful voice"));
 
     private static final List<VoiceOption> DASHSCOPE_AUDIO_31_VOICES = List.of(
             new VoiceOption(
@@ -151,6 +191,11 @@ public class LiveCapabilityCatalog {
             new VoiceOption(
                     "anyuqing_v3.1", "安语晴 (anyuqing_v3.1)", List.of("zh-CN", "en"), "Female · Sweet bright voice"),
             new VoiceOption(
+                    "xuyanchu_v3.1",
+                    "许言初 (xuyanchu_v3.1)",
+                    List.of("zh-CN", "en"),
+                    "Female · Deep magnetic calm voice"),
+            new VoiceOption(
                     "xunanchuan_v3.1",
                     "许南川 (xunanchuan_v3.1)",
                     List.of("zh-CN", "en"),
@@ -160,7 +205,25 @@ public class LiveCapabilityCatalog {
             new VoiceOption(
                     "huozhuoshi_v3.1", "霍拙石 (huozhuoshi_v3.1)", List.of("zh-CN", "en"), "Male · Crisp clear voice"),
             new VoiceOption(
-                    "xuyanchu_v3.1", "许言初 (xuyanchu_v3.1)", List.of("zh-CN", "en"), "Male · Deep magnetic calm voice"));
+                    "longanyang_v3.1",
+                    "龙安洋 (longanyang_v3.1)",
+                    List.of("zh-CN", "en"),
+                    "Male · Cheerful youthful voice"),
+            new VoiceOption(
+                    "longshao_v3.1", "龙邵 (longshao_v3.1)", List.of("zh-CN", "en"), "Male · Energetic positive voice"),
+            new VoiceOption(
+                    "longcheng_v3.1", "龙城 (longcheng_v3.1)", List.of("zh-CN", "en"), "Male · Wise magnetic voice"),
+            new VoiceOption("longshu_v3.1", "龙书 (longshu_v3.1)", List.of("zh-CN", "en"), "Male · Calm magnetic voice"),
+            new VoiceOption(
+                    "longyichen_v3.1",
+                    "龙逸尘 (longyichen_v3.1)",
+                    List.of("zh-CN", "en"),
+                    "Male · Free-spirited energetic voice"),
+            new VoiceOption(
+                    "longlaotie_v3.1",
+                    "龙老铁 (longlaotie_v3.1)",
+                    List.of("zh-CN"),
+                    "Male · Straightforward Northeastern dialect"));
 
     private static final List<String> SPEECH_EAGERNESS = List.of("low", "medium", "high");
 

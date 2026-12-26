@@ -1027,6 +1027,58 @@ export class LiveMediaClient {
     }
   }
 
+  private markTranscriptEventSeen(key?: string): boolean {
+    if (!key) {
+      return false;
+    }
+    if (this.seenTranscriptEventIds.has(key)) {
+      return true;
+    }
+    this.seenTranscriptEventIds.add(key);
+    if (this.seenTranscriptEventIds.size > 500) {
+      const oldest = this.seenTranscriptEventIds.values().next().value;
+      if (oldest !== undefined) {
+        this.seenTranscriptEventIds.delete(oldest);
+      }
+    }
+    return false;
+  }
+
+  private emitFinalUserCaption(
+    transcript: string,
+    itemId?: string,
+    eventId?: string
+  ): void {
+    const clean = transcript.trim();
+    if (!clean) {
+      return;
+    }
+    const dedupKey = itemId ? `item_completed:${itemId}` : eventId;
+    if (
+      (dedupKey && this.seenTranscriptEventIds.has(dedupKey)) ||
+      (eventId && this.seenTranscriptEventIds.has(eventId))
+    ) {
+      return;
+    }
+    this.markTranscriptEventSeen(dedupKey);
+    if (eventId && eventId !== dedupKey) {
+      this.markTranscriptEventSeen(eventId);
+    }
+    if (this.activeAssistantCaptionId) {
+      this.activeAssistantCaptionId = null;
+      this.activeAssistantCaptionText = '';
+      this.callbacks.onAssistantSpeaking?.(false);
+    }
+    this.activeUserCaptionId = null;
+    this.activeUserCaptionText = '';
+    this.callbacks.onCaption?.({
+      id: itemId ? `oai_u_${itemId}` : randomId('cap_u'),
+      role: 'user',
+      text: clean,
+      timestamp: Date.now(),
+    });
+  }
+
   private appendStreamingCaption(
     role: 'user' | 'assistant',
     delta: string,
@@ -1035,17 +1087,8 @@ export class LiveMediaClient {
     if (!delta) {
       return;
     }
-    if (eventId) {
-      if (this.seenTranscriptEventIds.has(eventId)) {
-        return;
-      }
-      this.seenTranscriptEventIds.add(eventId);
-      if (this.seenTranscriptEventIds.size > 500) {
-        const oldest = this.seenTranscriptEventIds.values().next().value;
-        if (oldest !== undefined) {
-          this.seenTranscriptEventIds.delete(oldest);
-        }
-      }
+    if (this.markTranscriptEventSeen(eventId)) {
+      return;
     }
 
     if (role === 'user') {
@@ -1092,13 +1135,12 @@ export class LiveMediaClient {
       const eventId = msg.event_id ? String(msg.event_id) : undefined;
       if (type === 'conversation.item.input_audio_transcription.completed') {
         const transcript = String(msg.transcript || '').trim();
+        const itemId = msg.item_id ? String(msg.item_id) : undefined;
         if (transcript) {
-          this.activeUserCaptionId = null;
-          this.activeUserCaptionText = '';
-          this.appendStreamingCaption('user', transcript, eventId);
-          this.activeUserCaptionId = null;
-          this.activeUserCaptionText = '';
+          this.emitFinalUserCaption(transcript, itemId, eventId);
         }
+      } else if (type === 'conversation.item.input_audio_transcription.delta') {
+        // Ignore partial input deltas; wait for `.completed` to avoid duplicate lines.
       } else if (type === 'session.input_transcript.delta') {
         this.appendStreamingCaption('user', String(msg.delta || ''), eventId);
       } else if (
@@ -1475,8 +1517,14 @@ export class LiveMediaClient {
             const role =
               env.payload?.role === 'user' ? 'user' : 'assistant';
             const delta = String(env.payload?.delta ?? '');
+            const evId = env.payload?.eventId;
             if (delta) {
-              this.appendStreamingCaption(role, delta, env.payload?.eventId);
+              if (role === 'user' && evId?.startsWith('item_completed:')) {
+                const itemId = evId.slice('item_completed:'.length);
+                this.emitFinalUserCaption(delta, itemId, evId);
+              } else {
+                this.appendStreamingCaption(role, delta, evId);
+              }
             }
           } else if (eventType === 'live.quota_warning') {
             this.callbacks.onQuotaWarning?.(

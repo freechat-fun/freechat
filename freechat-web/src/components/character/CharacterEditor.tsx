@@ -1053,19 +1053,19 @@ export default function CharacterEditor({ id }: CharacterEditorProps) {
           <StyledStack
             sx={{ '&:hover, &:focus-within': { transform: 'none' } }}
           >
-            <CharacterDocumentsPane characterUid={recordUid} editMode={true} />
-          </StyledStack>
-          <LinePlaceholder />
-
-          <StyledStack
-            sx={{ '&:hover, &:focus-within': { transform: 'none' } }}
-          >
             <CharacterBackendsPane
               characterUid={recordUid}
               defaultBackends={backends}
               editMode={true}
               onEdit={handleBackendEdit}
             />
+          </StyledStack>
+          <LinePlaceholder />
+
+          <StyledStack
+            sx={{ '&:hover, &:focus-within': { transform: 'none' } }}
+          >
+            <CharacterDocumentsPane characterUid={recordUid} editMode={true} />
           </StyledStack>
           <LinePlaceholder />
 
