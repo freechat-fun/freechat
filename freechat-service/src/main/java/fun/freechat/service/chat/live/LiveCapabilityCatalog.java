@@ -150,8 +150,6 @@ public class LiveCapabilityCatalog {
             new VoiceOption("Theo Calm", "Theo Calm (予安)", List.of("zh-CN", "en"), "Male · Calm healing voice"),
             new VoiceOption("Andre", "Andre (安德雷)", List.of("zh-CN", "en"), "Male · Deep steady magnetic voice"),
             new VoiceOption("Aiden", "Aiden (艾登)", List.of("en", "zh-CN"), "Male · Friendly upbeat voice"),
-            new VoiceOption("Ethan", "Ethan (晨煦)", List.of("zh-CN", "en"), "Male · Sunny warm energetic voice"),
-            new VoiceOption("Moon", "Moon (月白)", List.of("zh-CN", "en"), "Male · Bold free-spirited voice"),
             new VoiceOption("Ryan", "Ryan (甜茶)", List.of("zh-CN", "en"), "Male · Dramatic high-energy voice"),
             new VoiceOption("Lenn", "Lenn (莱恩)", List.of("zh-CN", "en"), "Male · Composed cool youthful voice"));
 
@@ -171,11 +169,6 @@ public class LiveCapabilityCatalog {
                     "龙安欢 (longanhuan_v3.1)",
                     List.of("zh-CN", "en", "ko"),
                     "Female · Cheerful lively voice"),
-            new VoiceOption(
-                    "longfeifei_v3.1",
-                    "龙菲菲 (longfeifei_v3.1)",
-                    List.of("zh-CN", "en"),
-                    "Female · Sweet social companion voice"),
             new VoiceOption(
                     "xieshurou_v3.1",
                     "谢舒柔 (xieshurou_v3.1)",
@@ -210,20 +203,22 @@ public class LiveCapabilityCatalog {
                     List.of("zh-CN", "en"),
                     "Male · Cheerful youthful voice"),
             new VoiceOption(
-                    "longshao_v3.1", "龙邵 (longshao_v3.1)", List.of("zh-CN", "en"), "Male · Energetic positive voice"),
-            new VoiceOption(
-                    "longcheng_v3.1", "龙城 (longcheng_v3.1)", List.of("zh-CN", "en"), "Male · Wise magnetic voice"),
-            new VoiceOption("longshu_v3.1", "龙书 (longshu_v3.1)", List.of("zh-CN", "en"), "Male · Calm magnetic voice"),
-            new VoiceOption(
-                    "longyichen_v3.1",
-                    "龙逸尘 (longyichen_v3.1)",
+                    "longanzhi_v3.1",
+                    "龙安智 (longanzhi_v3.1)",
                     List.of("zh-CN", "en"),
-                    "Male · Free-spirited energetic voice"),
+                    "Male · Wise mature steady voice"),
             new VoiceOption(
-                    "longlaotie_v3.1",
-                    "龙老铁 (longlaotie_v3.1)",
-                    List.of("zh-CN"),
-                    "Male · Straightforward Northeastern dialect"));
+                    "longanlang_v3.1",
+                    "龙安朗 (longanlang_v3.1)",
+                    List.of("zh-CN", "en"),
+                    "Male · Crisp clear natural voice"),
+            new VoiceOption(
+                    "longhan_v3.1", "龙寒 (longhan_v3.1)", List.of("zh-CN", "en"), "Male · Warm affectionate voice"),
+            new VoiceOption(
+                    "longsanshu_v3.1",
+                    "龙三叔 (longsanshu_v3.1)",
+                    List.of("zh-CN", "en"),
+                    "Male · Deep steady textured voice"));
 
     private static final List<String> SPEECH_EAGERNESS = List.of("low", "medium", "high");
 
