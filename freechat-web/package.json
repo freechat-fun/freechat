@@ -13,7 +13,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@fontsource/inter": "^5.1.0",
+    "@fontsource/inter": "^6.0.0",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@mui/icons-material": "^9.0.0",
     "@mui/material": "^9.0.0",
