@@ -104,5 +104,6 @@
   "Moderation": "内容审核",
   "Aspect Ratio": "画面比例",
   "Resolution": "分辨率",
-  "Custom Base URL (optional)": "自定义服务地址（可选）"
+  "Custom Base URL (optional)": "自定义服务地址（可选）",
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "游客账号无法创建或发布角色，请使用正式账号登录。"
 }

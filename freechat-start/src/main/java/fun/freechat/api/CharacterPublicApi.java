@@ -75,9 +75,11 @@ public class CharacterPublicApi {
         if (Visibility.of(query.getWhere().getVisibility()) != Visibility.PUBLIC) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The visibility should be 'public'");
         }
-        // ensure 'visibility' is non-blank
+        // ensure 'visibility' is non-blank and only expose runnable public characters
         query.getWhere().setVisibility(Visibility.PUBLIC.text());
-        return characterService.search(query.toCharacterInfoQuery(), AccountUtils.currentUserOrNull()).stream()
+        CharacterService.Query infoQuery = query.toCharacterInfoQuery();
+        infoQuery.getWhere().setRunnableOnly(Boolean.TRUE);
+        return characterService.search(infoQuery, AccountUtils.currentUserOrNull()).stream()
                 .map(CharacterSummaryDTO::from)
                 .toList();
     }
@@ -103,6 +105,7 @@ public class CharacterPublicApi {
         infoQuery.setLimit(null);
         infoQuery.setOrderBy(null);
         infoQuery.getWhere().setVisibility(Visibility.PUBLIC.text());
+        infoQuery.getWhere().setRunnableOnly(Boolean.TRUE);
         return characterService.count(infoQuery, AccountUtils.currentUserOrNull());
     }
 }

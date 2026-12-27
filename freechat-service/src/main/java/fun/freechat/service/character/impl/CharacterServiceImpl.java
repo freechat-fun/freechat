@@ -6,6 +6,7 @@ import static org.mybatis.dynamic.sql.SqlBuilder.*;
 
 import fun.freechat.mapper.*;
 import fun.freechat.model.*;
+import fun.freechat.service.ai.AiModelInfo;
 import fun.freechat.service.cache.LongPeriodCache;
 import fun.freechat.service.cache.LongPeriodCacheEvict;
 import fun.freechat.service.character.CharacterBackendEvent;
@@ -13,13 +14,16 @@ import fun.freechat.service.character.CharacterInfoDraft;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.common.EncryptionService;
 import fun.freechat.service.enums.InfoType;
+import fun.freechat.service.enums.ModelProvider;
 import fun.freechat.service.enums.StatsType;
 import fun.freechat.service.enums.Visibility;
 import fun.freechat.service.organization.OrgService;
+import fun.freechat.service.prompt.ChatPromptContent;
 import fun.freechat.service.tools.ToolRegistry;
 import fun.freechat.service.util.CacheUtils;
 import fun.freechat.service.util.CharacterUtils;
 import fun.freechat.service.util.InfoUtils;
+import fun.freechat.service.util.PromptUtils;
 import fun.freechat.service.util.SortSpecificationWrapper;
 import fun.freechat.util.IdUtils;
 import fun.freechat.util.PojoUtils;
@@ -92,6 +96,15 @@ public class CharacterServiceImpl implements CharacterService {
 
     @Autowired
     private fun.freechat.service.connectors.ConnectorCharacterPolicy connectorPolicy;
+
+    @Autowired(required = false)
+    private PromptTaskMapper promptTaskMapper;
+
+    @Autowired(required = false)
+    private PromptInfoMapper promptInfoMapper;
+
+    @Autowired(required = false)
+    private AiApiKeyMapper aiApiKeyMapper;
 
     private QueryExpressionDSL<SelectModel>.QueryExpressionWhereBuilder wrapQueryExpression(
             QueryExpressionDSL<SelectModel> c, String currentUserId) {
@@ -232,9 +245,57 @@ public class CharacterServiceImpl implements CharacterService {
             table.leftJoin(InteractiveStatsDynamicSqlSupport.interactiveStats, "i")
                     .on(Info.characterUid, isEqualTo((InteractiveStatsDynamicSqlSupport.referId)));
         }
+        boolean runnableOnly = Boolean.TRUE.equals(query.getWhere().getRunnableOnly());
+        if (runnableOnly) {
+            table.join(UserDynamicSqlSupport.user, "u")
+                    .on(Info.userId, isEqualTo(UserDynamicSqlSupport.userId))
+                    .join(CharacterBackendDynamicSqlSupport.characterBackend, "cb")
+                    .on(Info.characterUid, isEqualTo(CharacterBackendDynamicSqlSupport.characterUid))
+                    .and(CharacterBackendDynamicSqlSupport.isDefault, isEqualTo((byte) 1))
+                    .join(PromptTaskDynamicSqlSupport.promptTask, "pt")
+                    .on(
+                            CharacterBackendDynamicSqlSupport.chatPromptTaskId,
+                            isEqualTo(PromptTaskDynamicSqlSupport.taskId))
+                    .join(PromptInfoDynamicSqlSupport.promptInfo, "pi")
+                    .on(PromptTaskDynamicSqlSupport.promptUid, isEqualTo(PromptInfoDynamicSqlSupport.promptUid))
+                    .leftJoin(AiApiKeyDynamicSqlSupport.aiApiKey, "ak")
+                    .on(Info.userId, isEqualTo(AiApiKeyDynamicSqlSupport.userId))
+                    .and(PromptTaskDynamicSqlSupport.apiKeyName, isEqualTo(AiApiKeyDynamicSqlSupport.name))
+                    .and(AiApiKeyDynamicSqlSupport.enabled, isEqualTo((byte) 1));
+        }
 
         // conditions
         var conditions = table.where(Info.priority, isGreaterThan(0));
+        if (runnableOnly) {
+            conditions
+                    .and(
+                            UserDynamicSqlSupport.platform,
+                            isNull(),
+                            or(UserDynamicSqlSupport.platform, isNotEqualTo("guest")))
+                    .and(UserDynamicSqlSupport.username, isNotLike("%@guest"))
+                    .and(
+                            PromptTaskDynamicSqlSupport.modelId,
+                            isLike("[open_ai]%"),
+                            or(PromptTaskDynamicSqlSupport.modelId, isLike("[google_ai]%")),
+                            or(PromptTaskDynamicSqlSupport.modelId, isLike("[dash_scope]%")),
+                            or(PromptTaskDynamicSqlSupport.modelId, isLike("[ollama]%")))
+                    .and(
+                            PromptTaskDynamicSqlSupport.modelId,
+                            isLike("[ollama]%"),
+                            or(
+                                    PromptTaskDynamicSqlSupport.apiKeyValue,
+                                    isNotNull(),
+                                    and(PromptTaskDynamicSqlSupport.apiKeyValue, isNotEqualTo(""))),
+                            or(AiApiKeyDynamicSqlSupport.id, isNotNull()))
+                    .and(
+                            PromptInfoDynamicSqlSupport.template,
+                            isNotNull(),
+                            and(PromptInfoDynamicSqlSupport.template, isNotEqualTo("")),
+                            or(
+                                    PromptInfoDynamicSqlSupport.draft,
+                                    isNotNull(),
+                                    and(PromptInfoDynamicSqlSupport.draft, isNotEqualTo(""))));
+        }
         // visibility
         String visibilityStr = query.getWhere().getVisibility();
         String userIdStr = query.getWhere().getUserId();
@@ -766,6 +827,83 @@ public class CharacterServiceImpl implements CharacterService {
             session.close();
         }
         return publishedInfoId;
+    }
+
+    private static boolean isSupportedChatProvider(ModelProvider provider) {
+        return provider == ModelProvider.OPEN_AI
+                || provider == ModelProvider.GOOGLE_AI
+                || provider == ModelProvider.DASH_SCOPE
+                || provider == ModelProvider.OLLAMA;
+    }
+
+    @Override
+    public Optional<String> findUnrunnableReason(String characterUid) {
+        if (StringUtils.isBlank(characterUid)) {
+            return Optional.of("Character identifier is missing.");
+        }
+        CharacterBackend backend = getDefaultBackend(characterUid);
+        if (backend == null) {
+            return Optional.of("Character must have a default backend configured before publishing.");
+        }
+        String taskId = backend.getChatPromptTaskId();
+        if (StringUtils.isBlank(taskId)) {
+            return Optional.of("Default backend must have a chat prompt task configured before publishing.");
+        }
+        if (promptTaskMapper == null || promptInfoMapper == null || aiApiKeyMapper == null) {
+            return Optional.empty();
+        }
+        PromptTask promptTask = promptTaskMapper.selectByPrimaryKey(taskId).orElse(null);
+        if (promptTask == null) {
+            return Optional.of("Default backend chat prompt task does not exist.");
+        }
+        AiModelInfo modelInfo = InfoUtils.toAiModelInfo(promptTask.getModelId());
+        ModelProvider provider = modelInfo == null ? ModelProvider.UNKNOWN : ModelProvider.of(modelInfo.getProvider());
+        if (modelInfo == null || StringUtils.isBlank(modelInfo.getName()) || !isSupportedChatProvider(provider)) {
+            return Optional.of("Default backend must configure a supported chat model provider.");
+        }
+        String promptUid = promptTask.getPromptUid();
+        if (StringUtils.isBlank(promptUid)) {
+            return Optional.of("Default backend must reference a chat prompt.");
+        }
+        PromptInfo promptInfo = promptInfoMapper
+                .selectOne(c -> c.where(PromptInfoDynamicSqlSupport.promptUid, isEqualTo(promptUid))
+                        .orderBy(PromptInfoDynamicSqlSupport.version.descending())
+                        .limit(1))
+                .orElse(null);
+        if (promptInfo == null) {
+            return Optional.of("Default backend chat prompt does not exist.");
+        }
+        String promptTemplate =
+                Byte.valueOf((byte) 1).equals(promptTask.getDraft()) && StringUtils.isNotBlank(promptInfo.getDraft())
+                        ? PromptUtils.getDraftTemplate(promptInfo.getDraft())
+                        : promptInfo.getTemplate();
+        if (StringUtils.isBlank(promptTemplate)) {
+            return Optional.of("Default backend chat prompt template is empty.");
+        }
+        try {
+            InfoUtils.defaultMapper().readValue(promptTemplate, ChatPromptContent.class);
+        } catch (Exception ex) {
+            return Optional.of("Default backend chat prompt template is invalid.");
+        }
+        if (provider != ModelProvider.OLLAMA) {
+            boolean hasInlineKey = StringUtils.isNotBlank(promptTask.getApiKeyValue());
+            boolean hasNamedKey = false;
+            if (!hasInlineKey && StringUtils.isNotBlank(promptTask.getApiKeyName())) {
+                String ownerId = getOwnerByUid(characterUid);
+                if (StringUtils.isNotBlank(ownerId)) {
+                    hasNamedKey = aiApiKeyMapper
+                            .selectOne(c -> c.where(AiApiKeyDynamicSqlSupport.userId, isEqualTo(ownerId))
+                                    .and(AiApiKeyDynamicSqlSupport.name, isEqualTo(promptTask.getApiKeyName()))
+                                    .and(AiApiKeyDynamicSqlSupport.enabled, isEqualTo((byte) 1))
+                                    .limit(1))
+                            .isPresent();
+                }
+            }
+            if (!hasInlineKey && !hasNamedKey) {
+                return Optional.of("Default backend must have an active API key configured before publishing.");
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

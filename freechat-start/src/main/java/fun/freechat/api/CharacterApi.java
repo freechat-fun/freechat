@@ -365,6 +365,30 @@ public class CharacterApi {
         return results;
     }
 
+    private static boolean isPublicVisibility(Visibility visibility) {
+        return visibility == Visibility.PUBLIC || visibility == Visibility.PUBLIC_ORG;
+    }
+
+    private static void rejectGuestCharacterCreation(User user) {
+        if (AccountUtils.isGuest(user)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Guest accounts are not allowed to create characters.");
+        }
+    }
+
+    private void validatePublicPublishable(User user, String characterUid, Visibility visibility) {
+        if (!isPublicVisibility(visibility)) {
+            return;
+        }
+        if (AccountUtils.isGuest(user)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Guest accounts are not allowed to publish public characters.");
+        }
+        characterService.findUnrunnableReason(characterUid).ifPresent(reason -> {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, reason);
+        });
+    }
+
     @Operation(operationId = "createCharacter", summary = "Create Character", description = "Create a character.")
     @PostMapping("")
     @PreAuthorize("hasPermission(#p0.visibility, 'characterCreateOp')")
@@ -384,9 +408,11 @@ public class CharacterApi {
                     @RequestBody
                     @NotNull
                     CharacterCreateDTO character) {
+        User currentUser = AccountUtils.currentUser();
+        rejectGuestCharacterCreation(currentUser);
         validateCharacterTools(character.getExt());
-        skillPolicy.validate(AccountUtils.currentUser().getUserId(), character.getExt(), character.getDraft());
-        connectorPolicy.validate(AccountUtils.currentUser().getUserId(), character.getExt(), character.getDraft());
+        skillPolicy.validate(currentUser.getUserId(), character.getExt(), character.getDraft());
+        connectorPolicy.validate(currentUser.getUserId(), character.getExt(), character.getDraft());
         var characterInfo = character.toCharacterInfo();
         if (!characterService.create(characterInfo)) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to create character.");
@@ -421,12 +447,16 @@ public class CharacterApi {
                     @RequestBody
                     @NotNull
                     CharacterUpdateDTO character) {
-        AccountUtils.currentUser();
+        User currentUser = AccountUtils.currentUser();
         validateCharacterTools(character.getExt());
         skillPolicy.validateUpdate(characterId, character.getExt(), character.getDraft());
         connectorPolicy.validateUpdate(characterId, character.getExt(), character.getDraft());
+        String characterUid = characterService.getUid(characterId);
+        if (StringUtils.isNotBlank(character.getVisibility())) {
+            validatePublicPublishable(currentUser, characterUid, Visibility.of(character.getVisibility()));
+        }
         var characterInfo = character.toCharacterInfo(characterId);
-        characterInfo.getLeft().setCharacterUid(characterService.getUid(characterId));
+        characterInfo.getLeft().setCharacterUid(characterUid);
         return characterService.update(characterInfo);
     }
 
@@ -441,10 +471,13 @@ public class CharacterApi {
                     Return the new characterId.
                     """)
     @PostMapping("/clone/{characterId}")
+    @PreAuthorize("hasPermission('private', 'characterCreateOp')")
     public Long clone(
             @Parameter(description = "The referenced characterId") @PathVariable("characterId") @Positive
                     Long characterId) {
-        var characterDetails = characterService.details(characterId, AccountUtils.currentUser());
+        User currentUser = AccountUtils.currentUser();
+        rejectGuestCharacterCreation(currentUser);
+        var characterDetails = characterService.details(characterId, currentUser);
         if (characterDetails == null) {
             return null;
         }
@@ -561,7 +594,7 @@ public class CharacterApi {
             description =
                     "Publish character, draft content becomes formal content, version number increases by 1. After successful publication, a new characterId will be generated and returned. You need to specify the visibility for publication.")
     @PostMapping(value = {"/publish/{characterId}/{visibility}", "/publish/{characterId}"})
-    @PreAuthorize("hasPermission(#p0 + '|' + #p1, 'characterUpdateOp')")
+    @PreAuthorize("hasPermission(#p0 + '|' + #p1.orElse('public'), 'characterUpdateOp')")
     public Long publish(
             @Parameter(description = "The characterId to be published") @PathVariable("characterId") @Positive
                     Long characterId,
@@ -570,6 +603,9 @@ public class CharacterApi {
         User currentUser = AccountUtils.currentUser();
         connectorPolicy.validatePublication(characterId);
         Visibility publishVisibility = visibility.map(Visibility::of).orElse(Visibility.PUBLIC);
+        if (isPublicVisibility(publishVisibility)) {
+            validatePublicPublishable(currentUser, characterService.getUid(characterId), publishVisibility);
+        }
         return characterService.publish(characterId, publishVisibility, currentUser);
     }
 
@@ -1351,10 +1387,13 @@ public class CharacterApi {
             summary = "Import Character Configuration",
             description = "Import character configuration from a tar.gz file.")
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasPermission('private', 'characterCreateOp')")
     public Long importCharacter(
             HttpServletRequest request,
             @Parameter(description = "Character avatar") @RequestParam("file") @NotNull MultipartFile file) {
-        String userId = AccountUtils.currentUser().getUserId();
+        User currentUser = AccountUtils.currentUser();
+        rejectGuestCharacterCreation(currentUser);
+        String userId = currentUser.getUserId();
         Map<String, String> createdConnectors = new LinkedHashMap<>();
         List<String> createdFiles = new ArrayList<>();
         Path tempDir = null;

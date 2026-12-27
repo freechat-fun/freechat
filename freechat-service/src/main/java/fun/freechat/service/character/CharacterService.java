@@ -7,6 +7,7 @@ import fun.freechat.model.User;
 import fun.freechat.service.enums.Visibility;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import lombok.Builder;
 import lombok.Data;
 import org.apache.commons.lang3.tuple.Pair;
@@ -27,6 +28,7 @@ public interface CharacterService {
             private String lang;
             private String text;
             private Boolean highPriority;
+            private Boolean runnableOnly;
         }
 
         private Where where;
@@ -88,6 +90,10 @@ public interface CharacterService {
     }
 
     Long publish(Long characterId, Visibility visibility, User user);
+
+    default Optional<String> findUnrunnableReason(String characterUid) {
+        return Optional.empty();
+    }
 
     String getOwner(Long characterId);
 

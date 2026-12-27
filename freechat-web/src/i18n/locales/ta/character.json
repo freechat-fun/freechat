@@ -105,5 +105,6 @@
   "Moderation": "கட்டுப்பாடு",
   "Aspect Ratio": "தோற்ற விகிதம்",
   "Resolution": "தெளிவுத்திறன்",
-  "Custom Base URL (optional)": "தனிப்பயன் அடிப்படை URL (விருப்பமானது)"
+  "Custom Base URL (optional)": "தனிப்பயன் அடிப்படை URL (விருப்பமானது)",
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "விருந்தினர் கணக்குகளால் கதாபாத்திரங்களை உருவாக்கவோ வெளியிடவோ முடியாது. பதிவு செய்த கணக்கில் உள்நுழைக."
 }
