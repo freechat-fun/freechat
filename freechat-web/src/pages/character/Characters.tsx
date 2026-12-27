@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   useErrorMessageBusContext,
   useFreeChatApiContext,
+  useMetaInfoContext,
 } from '../../contexts';
 import {
   FlexBox,
@@ -197,7 +198,9 @@ export default function Characters() {
   const navigate = useNavigate();
   const { t } = useTranslation(['character', 'connector']);
   const { accountApi, characterApi, chatApi } = useFreeChatApiContext();
+  const { isGuest } = useMetaInfoContext();
   const { handleError } = useErrorMessageBusContext();
+  const guestAccount = isGuest();
 
   const pageSize = 6;
 
@@ -463,7 +466,7 @@ export default function Characters() {
           }}
         >
           <Button
-            disabled={characterUploading}
+            disabled={characterUploading || guestAccount}
             startIcon={<AddCircleRounded />}
             onClick={() => setEditRecordName('untitled')}
             sx={{
@@ -473,7 +476,7 @@ export default function Characters() {
             {t('button:Create')}
           </Button>
           <Button
-            disabled={characterUploading}
+            disabled={characterUploading || guestAccount}
             startIcon={<ImportExportRounded />}
             onClick={() => setImportWarning(true)}
             sx={{ borderRadius: '16px' }}
@@ -483,6 +486,13 @@ export default function Characters() {
         </ButtonGroup>
       </Box>
       <LinePlaceholder />
+      {guestAccount && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          {t(
+            'Guest accounts cannot create or publish characters. Please sign in with a registered account.'
+          )}
+        </Alert>
+      )}
       {importSucceeded && (
         <Alert
           severity="info"

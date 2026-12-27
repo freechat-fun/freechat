@@ -98,7 +98,7 @@ ItemButton.displayName = 'ThinSidebar.ItemButton';
 
 export default function ThinSidebar() {
   const { t } = useTranslation('sidebar');
-  const { csrfToken, isAuthorized } = useMetaInfoContext();
+  const { csrfToken, isAuthorized, isGuest } = useMetaInfoContext();
   const borderRadius = '4px';
 
   return (
@@ -164,7 +164,10 @@ export default function ThinSidebar() {
 
           <ListItem disablePadding>
             <ItemTooltip title={t('Characters')}>
-              <ItemButton href="/w/characters">
+              <ItemButton
+                href="/w/characters"
+                disabled={!isAuthorized() || isGuest()}
+              >
                 <AndroidRounded />
               </ItemButton>
             </ItemTooltip>

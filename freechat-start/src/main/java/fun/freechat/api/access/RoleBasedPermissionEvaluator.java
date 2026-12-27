@@ -169,8 +169,10 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                                 .equals(getPromptTaskService().getOwner(targets[1]));
                     }
                 }
-                case "promptCreateOp", "agentCreateOp", "pluginCreateOp", "characterCreateOp" ->
+                case "promptCreateOp", "agentCreateOp", "pluginCreateOp" ->
                     allow = checkVisibility((String) targetObject, currentRole);
+                case "characterCreateOp" ->
+                    allow = !AccountUtils.isGuest(currentUser) && checkVisibility((String) targetObject, currentRole);
                 case "promptUpdateOp" -> {
                     targets = ((String) targetObject).split("\\|");
                     if (targets.length != 2) {
@@ -205,7 +207,15 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                     }
                     Long infoId = Long.parseLong(targets[0]);
                     ownerId = getCharacterService().getOwner(infoId);
-                    allow = currentUser.getUserId().equals(ownerId) && checkVisibility(targets[1], currentRole);
+                    boolean explicitVisibility =
+                            StringUtils.isNotBlank(targets[1]) && !"null".equalsIgnoreCase(targets[1]);
+                    Visibility targetVisibility = Visibility.of(targets[1]);
+                    boolean guestBlocked = AccountUtils.isGuest(currentUser)
+                            && explicitVisibility
+                            && (targetVisibility == Visibility.PUBLIC || targetVisibility == Visibility.PUBLIC_ORG);
+                    allow = !guestBlocked
+                            && currentUser.getUserId().equals(ownerId)
+                            && checkVisibility(targets[1], currentRole);
                 }
                 case "promptTaskUpdateOp" -> {
                     targets = ((String) targetObject).split("\\|");

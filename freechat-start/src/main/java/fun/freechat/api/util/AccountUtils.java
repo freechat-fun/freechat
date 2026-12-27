@@ -59,6 +59,19 @@ public class AccountUtils implements ApplicationContextAware {
         }
     }
 
+    public static boolean isGuest(User user) {
+        if (user == null) {
+            return false;
+        }
+        return "guest".equalsIgnoreCase(user.getPlatform())
+                || (user.getUsername() != null
+                        && user.getUsername().toLowerCase(java.util.Locale.ROOT).endsWith("@guest"));
+    }
+
+    public static boolean isGuest() {
+        return isGuest(currentUserOrNull());
+    }
+
     public static void updateCurrentUser() {
         User currentUser = currentUser();
         SysUserDetails sysUser = ((SysUserDetailsManager) userDetailsManager)

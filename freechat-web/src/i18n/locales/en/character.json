@@ -105,5 +105,6 @@
   "Moderation": "Moderation",
   "Aspect Ratio": "Aspect Ratio",
   "Resolution": "Resolution",
-  "Custom Base URL (optional)": "Custom Base URL (optional)"
+  "Custom Base URL (optional)": "Custom Base URL (optional)",
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "Guest accounts cannot create or publish characters. Please sign in with a registered account."
 }
