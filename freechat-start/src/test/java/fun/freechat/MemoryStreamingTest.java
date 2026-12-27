@@ -399,7 +399,7 @@ class MemoryStreamingTest {
         assertEquals(List.of(TOOL), actual.toolSpecifications());
         assertNotEquals(request.messages(), actual.messages());
         assertEquals(USER, actual.messages().getLast());
-        assertTrue(((SystemMessage) actual.messages().getFirst()).text().contains("Session memory JSON"));
+        assertEquals("base", ((SystemMessage) actual.messages().getFirst()).text());
         assertSame(f.provider.defaults, model.defaultRequestParameters());
         assertSame(f.provider.listeners, model.listeners());
         assertEquals(f.provider.supportedCapabilities(), model.supportedCapabilities());
