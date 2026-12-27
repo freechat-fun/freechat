@@ -118,9 +118,6 @@ const CharacterBackendSettings = forwardRef<
   const [enableQuota, setEnableQuota] = useState(
     backend?.quotaType === 'messages' || backend?.quotaType === 'tokens'
   );
-  const [enableAlbumTool, setEnableAlbumTool] = useState(
-    backend?.enableAlbumTool ?? false
-  );
   const [tgBotToken, setTgBotToken] = useState(backend?.tgBotToken ?? '');
   const [enableTelegramBot, setEnableTelegramBot] = useState(
     !!backend?.tgBotToken
@@ -245,7 +242,6 @@ const CharacterBackendSettings = forwardRef<
     setEnableQuota(
       backend?.quotaType === 'messages' || backend?.quotaType === 'tokens'
     );
-    setEnableAlbumTool(backend?.enableAlbumTool ?? false);
     setTgBotToken(backend?.tgBotToken ?? '');
     setEnableTelegramBot(!!backend?.tgBotToken);
     setEnableImageGen(Boolean(backend?.imageModelId));
@@ -322,7 +318,7 @@ const CharacterBackendSettings = forwardRef<
         messageWindowSize,
         longTermMemoryWindowSize,
         proactiveChatWaitingTime,
-        enableAlbumTool,
+        enableAlbumTool: enableImageGen,
         tgBotToken: resolvedTgBotToken,
       };
     } else {
@@ -330,7 +326,7 @@ const CharacterBackendSettings = forwardRef<
       editBackend.messageWindowSize = messageWindowSize;
       editBackend.longTermMemoryWindowSize = longTermMemoryWindowSize;
       editBackend.proactiveChatWaitingTime = proactiveChatWaitingTime;
-      editBackend.enableAlbumTool = enableAlbumTool;
+      editBackend.enableAlbumTool = enableImageGen;
       editBackend.tgBotToken = resolvedTgBotToken;
     }
 
@@ -790,7 +786,7 @@ const CharacterBackendSettings = forwardRef<
             </Typography>
             <OptionTooltip
               title={t(
-                'Generate or edit character photos dynamically during chat (used by Album Tool).'
+                'Generate or edit character photos dynamically during chat.'
               )}
             >
               <HelpIcon />
@@ -801,17 +797,12 @@ const CharacterBackendSettings = forwardRef<
               onChange={() => {
                 const next = !enableImageGen;
                 setEnableImageGen(next);
-                if (next) {
-                  if (!imageModelId) {
-                    const preferred =
-                      defaultImageModels[
-                        provider as keyof typeof defaultImageModels
-                      ] ?? imageModelPresets[0].modelId;
-                    setImageModelId(preferred);
-                  }
-                  if (!enableAlbumTool) {
-                    setEnableAlbumTool(true);
-                  }
+                if (next && !imageModelId) {
+                  const preferred =
+                    defaultImageModels[
+                      provider as keyof typeof defaultImageModels
+                    ] ?? imageModelPresets[0].modelId;
+                  setImageModelId(preferred);
                 }
               }}
             />
@@ -891,24 +882,6 @@ const CharacterBackendSettings = forwardRef<
               </Button>
             </DynamicFlexBox>
           </GridBox>
-
-          <DynamicFlexBox sx={{ mt: 2 }}>
-            <Typography variant="body2">
-              {t('Enable Album Tool')}
-            </Typography>
-            <OptionTooltip
-              title={t(
-                'If the user wants to see photos during a chat, select one from the album or generate one dynamically.'
-              )}
-            >
-              <HelpIcon />
-            </OptionTooltip>
-            <Switch
-              checked={enableAlbumTool}
-              sx={{ ml: 'auto' }}
-              onChange={() => setEnableAlbumTool(!enableAlbumTool)}
-            />
-          </DynamicFlexBox>
         </OptionCard>
 
         <OptionCard>

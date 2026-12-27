@@ -90,7 +90,7 @@
   "Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.": "Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.",
   "Optional. Must be an HTTPS endpoint on the platform allowlist.": "Optional. Must be an HTTPS endpoint on the platform allowlist.",
   "Image Generation": "Image Generation",
-  "Generate or edit character photos dynamically during chat (used by Album Tool).": "Generate or edit character photos dynamically during chat (used by Album Tool).",
+  "Generate or edit character photos dynamically during chat.": "Generate or edit character photos dynamically during chat.",
   "Image Model": "Image Model",
   "Image Model Settings": "Image Model Settings",
   "Same provider as chat model: leave Image API Key blank to inherit main key.": "Same provider as chat model: leave Image API Key blank to inherit main key.",
@@ -106,5 +106,8 @@
   "Aspect Ratio": "Aspect Ratio",
   "Resolution": "Resolution",
   "Custom Base URL (optional)": "Custom Base URL (optional)",
-  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "Guest accounts cannot create or publish characters. Please sign in with a registered account."
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "Guest accounts cannot create or publish characters. Please sign in with a registered account.",
+  "Maximum of 10 pictures are allowed, one of which can be selected as the chat background": "Maximum of 10 pictures are allowed, one of which can be selected as the chat background",
+  "Failed to update character backend": "Failed to update character backend",
+  "Character": "Character"
 }

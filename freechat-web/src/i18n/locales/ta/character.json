@@ -90,7 +90,7 @@
   "Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.": "உங்கள் பிராந்திய Bailian பணியிட முகவரியை (எ.கா. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com அல்லது ap-southeast-1) அல்லது முழு WebRTC HTTPS முகவரியை உள்ளிடவும்.",
   "Optional. Must be an HTTPS endpoint on the platform allowlist.": "விருப்பமானது. தள அனுமதிப்பட்டியலில் உள்ள HTTPS முகவரியாக இருக்க வேண்டும்.",
   "Image Generation": "பட உருவாக்கம்",
-  "Generate or edit character photos dynamically during chat (used by Album Tool).": "பேச்சின்போது கதாபாத்திரப் படங்களை இயக்கநிலையில் உருவாக்கவும் அல்லது திருத்தவும் (ஆல்பம் கருவியால் பயன்படுத்தப்படும்).",
+  "Generate or edit character photos dynamically during chat.": "பேச்சின்போது கதாபாத்திரப் படங்களை இயக்கநிலையில் உருவாக்கவும் அல்லது திருத்தவும்.",
   "Image Model": "பட மாதிரி",
   "Image Model Settings": "பட மாதிரி அமைப்புகள்",
   "Same provider as chat model: leave Image API Key blank to inherit main key.": "பேச்சு மாதிரியின் அதே வழங்குநர்: முதன்மை சாவியைப் பயன்படுத்த பட ஏபிஐ சாவியை காலியாக விடவும்.",
@@ -106,5 +106,8 @@
   "Aspect Ratio": "தோற்ற விகிதம்",
   "Resolution": "தெளிவுத்திறன்",
   "Custom Base URL (optional)": "தனிப்பயன் அடிப்படை URL (விருப்பமானது)",
-  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "விருந்தினர் கணக்குகளால் கதாபாத்திரங்களை உருவாக்கவோ வெளியிடவோ முடியாது. பதிவு செய்த கணக்கில் உள்நுழைக."
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "விருந்தினர் கணக்குகளால் கதாபாத்திரங்களை உருவாக்கவோ வெளியிடவோ முடியாது. பதிவு செய்த கணக்கில் உள்நுழைக.",
+  "Maximum of 10 pictures are allowed, one of which can be selected as the chat background": "அதிகபட்சமாக 10 படங்கள் வரை அனுமதிக்கப்படும்; அதில் ஒன்றைப் பேச்சின் பின்னணியாகத் தேர்வுசெய்க",
+  "Failed to update character backend": "கதாபாத்திர பின்னணியைப் புதுப்பிக்க முடியவில்லை",
+  "Character": "கதாபாத்திரம்"
 }
