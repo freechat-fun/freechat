@@ -76,6 +76,14 @@ class ToolPolicyPersistenceTest {
         assertFalse(constrained.permits("find_image"));
         assertFalse(constrained.permits("web_fetch"));
         assertFalse(constrained.permits("run_shell_command"));
+
+        // Image generation model alone enables find_image even if legacy enableAlbumTool flag is 0
+        character.setExt(null);
+        backend.setEnableAlbumTool((byte) 0);
+        backend.setImageModelId("[dash_scope]qwen-image-3.0|text2image");
+        var imageEnabled = source.load("chat");
+        assertTrue(imageEnabled.album());
+        assertTrue(imageEnabled.permits("find_image"));
     }
 
     @Test

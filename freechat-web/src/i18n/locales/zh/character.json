@@ -89,7 +89,7 @@
   "Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.": "填写对应地域的百炼业务空间地址（例如 https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com 或 ap-southeast-1）或完整的 WebRTC HTTPS 地址。",
   "Optional. Must be an HTTPS endpoint on the platform allowlist.": "可选，必须为平台白名单内的 HTTPS 地址。",
   "Image Generation": "图片生成",
-  "Generate or edit character photos dynamically during chat (used by Album Tool).": "在聊天时动态生成或编辑角色照片（供相册工具调用）。",
+  "Generate or edit character photos dynamically during chat.": "在聊天时动态生成或编辑角色照片。",
   "Image Model": "生图模型",
   "Image Model Settings": "生图模型设置",
   "Same provider as chat model: leave Image API Key blank to inherit main key.": "与聊天模型为同一服务商：留空时将自动沿用主聊天模型的访问凭证。",
@@ -105,5 +105,8 @@
   "Aspect Ratio": "画面比例",
   "Resolution": "分辨率",
   "Custom Base URL (optional)": "自定义服务地址（可选）",
-  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "游客账号无法创建或发布角色，请使用正式账号登录。"
+  "Guest accounts cannot create or publish characters. Please sign in with a registered account.": "游客账号无法创建或发布角色，请使用正式账号登录。",
+  "Maximum of 10 pictures are allowed, one of which can be selected as the chat background": "最多允许10张图片，可选择其中一张作为聊天背景",
+  "Failed to update character backend": "更新角色后端失败",
+  "Character": "角色"
 }

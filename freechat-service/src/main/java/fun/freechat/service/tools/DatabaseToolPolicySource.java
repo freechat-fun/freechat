@@ -9,6 +9,7 @@ import fun.freechat.mapper.CharacterInfoMapper;
 import fun.freechat.mapper.ChatContextMapper;
 import fun.freechat.service.enums.Visibility;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -45,7 +46,8 @@ public final class DatabaseToolPolicySource implements ToolPolicySource {
                     backend.getBackendId(),
                     enabled,
                     backend.getLongTermMemoryWindowSize() != null && backend.getLongTermMemoryWindowSize() > 0,
-                    Byte.valueOf((byte) 1).equals(backend.getEnableAlbumTool()));
+                    Byte.valueOf((byte) 1).equals(backend.getEnableAlbumTool())
+                            || StringUtils.isNotBlank(backend.getImageModelId()));
         } catch (RuntimeException ignored) {
             throw new IllegalStateException("Tool authorization unavailable");
         }
