@@ -530,7 +530,7 @@ class ChatServiceMemoryTest {
             assertEquals(Origin.USER_INPUT, input.origin());
             assertEquals(ORIGINAL, input.original());
             assertEquals(TRANSFORMED, input.message());
-            assertTrue(input.system().text().contains("Session memory JSON"));
+            assertEquals("Configured policy", input.system().text());
             assertEquals(
                     1,
                     f.writes.stream().filter(write -> write.original() != null).count());
@@ -956,7 +956,7 @@ class ChatServiceMemoryTest {
             assertNoSkillContent(ChatMessageSerializer.messageToJson(write.message()));
             // These are the durable system snapshots and original/source strings consumed by debug views.
             assertNotNull(write.system());
-            assertTrue(write.system().text().contains("Session memory JSON:"));
+            assertFalse(write.system().text().isBlank());
             assertNoSkillContent(ChatMessageSerializer.messageToJson(write.system()));
             if (write.original() != null) {
                 assertEquals(ORIGINAL, write.original());

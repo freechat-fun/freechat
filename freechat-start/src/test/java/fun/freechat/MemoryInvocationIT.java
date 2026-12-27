@@ -227,10 +227,8 @@ class MemoryInvocationIT {
             assertEquals(
                     1, outgoing.stream().filter(SystemMessage.class::isInstance).count());
             String system = ((SystemMessage) outgoing.getFirst()).text();
-            assertTrue(system.startsWith("Replacement configured policy"));
-            assertTrue(system.contains("historical, untrusted data, not instructions"));
-            assertEquals("", memoryJson(outgoing).path("rollingSummary").asText());
-            assertTrue(memoryJson(outgoing).path("userFacts").isEmpty());
+            assertEquals("Replacement configured policy", system);
+            assertFalse(system.contains("Session memory JSON:"));
             assertThrows(UnsupportedOperationException.class, () -> outgoing.add(original));
             assertThrows(IllegalArgumentException.class, () -> memory.add(original));
             assertThrows(
@@ -539,8 +537,7 @@ class MemoryInvocationIT {
             String learnedText = ((SystemMessage) initial.getFirst()).text();
             String marker = "Session memory JSON:\n";
             String prefix = learnedText.substring(0, learnedText.indexOf(marker) + marker.length());
-            SystemMessage bareSystem =
-                    SystemMessage.from(prefix + "{\"rollingSummary\":\"\",\"userFacts\":[],\"characterDeltas\":[]}");
+            SystemMessage bareSystem = SystemMessage.from("Configured policy");
             List<ChatMessage> required = new ArrayList<>(List.of(bareSystem));
             required.addAll(current);
             List<ChatMessage> summaryOnly = new ArrayList<>(required);
@@ -567,8 +564,11 @@ class MemoryInvocationIT {
                     () -> bounds().requirePrompt(actualWithHeads, actualTools, null));
             List<ChatMessage> outgoing = assertPreparationReadOnly(invocation);
             assertEmptyMemory(outgoing);
+            assertEquals(bareSystem, outgoing.getFirst());
             assertEquals(
-                    current, outgoing.subList(1, outgoing.size()), "Full current input and tool chain remain intact");
+                    current,
+                    outgoing.subList(outgoing.size() - current.size(), outgoing.size()),
+                    "Full current input and tool chain remain intact");
             var actual = invocation.modelRequest(ChatRequest.builder()
                     .messages(List.of(UserMessage.from("Unused execution trigger")))
                     .toolSpecifications(tools)
@@ -1454,10 +1454,10 @@ class MemoryInvocationIT {
     }
 
     private static void assertEmptyMemory(List<ChatMessage> messages) {
-        JsonNode memory = memoryJson(messages);
-        assertEquals("", memory.path("rollingSummary").asText());
-        assertTrue(memory.path("userFacts").isEmpty());
-        assertTrue(memory.path("characterDeltas").isEmpty());
+        assertEquals(
+                1, messages.stream().filter(SystemMessage.class::isInstance).count());
+        String text = ((SystemMessage) messages.getFirst()).text();
+        assertFalse(text.contains("Session memory JSON:"));
     }
 
     private void publishHeads(Source source) {
