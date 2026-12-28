@@ -10,5 +10,7 @@
   "Password": "கடவுச்சொல்",
   "Remember me": "என்னை நினைவில் கொள்க",
   "Forgot your password?": "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
-  "I'm a guest": "நான் ஒரு விருந்தினர்"
+  "I'm a guest": "நான் ஒரு விருந்தினர்",
+  "Too many guests registered recently, please try again later": "சமீபத்தில் அதிக விருந்தினர்கள் பதிவு செய்துள்ளனர், சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்",
+  "Failed to sign in as guest, please try again": "விருந்தினர் உள்நுழைவு தோல்வியடைந்தது, மீண்டும் முயற்சிக்கவும்"
 }

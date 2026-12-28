@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Box,
@@ -16,46 +16,26 @@ import { useErrorMessageBusContext, useMetaInfoContext } from '../../contexts';
 import { UserFullDetailsDTO } from 'freechat-sdk';
 import { TinyInput } from '../../components';
 
+const GUEST_USERNAME_KEY = 'SignIn.guestUsername';
+const GUEST_PASSWORD_KEY = 'SignIn.guestPassword';
+
+function extractCsrfFromHtml(html: string): string | null {
+  const match = html.match(/<meta\s+name="_csrf"\s+content="([^"]+)"/i);
+  return match?.[1] ?? null;
+}
+
 export default function SignIn() {
   const { t } = useTranslation('sign-in');
   const { csrfToken, csrfHeaderName, registrations } = useMetaInfoContext();
   const { handleError } = useErrorMessageBusContext();
 
-  const [guestFormState, setGuestFormState] = useState({
-    guestUsername: '',
-    guestPassword: '',
-    isFormReadyToSubmit: false,
-  });
-
-  const guestFormRef = useRef<HTMLFormElement | null>(null);
+  const [guestSubmitting, setGuestSubmitting] = useState(false);
 
   const protocol = window.location.protocol;
   const host = window.location.hostname;
   const port = window.location.port;
-
-  const GUEST_USERNAME_KEY = 'SignIn.guestUsername';
-  const GUEST_PASSWORD_KEY = 'SignIn.guestPassword';
-
-  useEffect(() => {
-    const guestUsername = localStorage.getItem(GUEST_USERNAME_KEY) ?? '';
-    const guestPassword = localStorage.getItem(GUEST_PASSWORD_KEY) ?? '';
-
-    setGuestFormState((prevState) => ({
-      ...prevState,
-      guestUsername,
-      guestPassword,
-    }));
-  }, []);
-
-  useEffect(() => {
-    if (guestFormState.isFormReadyToSubmit) {
-      guestFormRef.current?.submit();
-      setGuestFormState((prevState) => ({
-        ...prevState,
-        isFormReadyToSubmit: false,
-      }));
-    }
-  }, [guestFormState]);
+  const credentialsMode: RequestCredentials =
+    host === 'localhost' ? 'include' : 'same-origin';
 
   function toUrl(path: string): string {
     return `${protocol}//${host}${port ? `:${port}` : ''}${path}`;
@@ -65,48 +45,167 @@ export default function SignIn() {
     window.location.href = toUrl(path);
   }
 
-  function handleGuestClick(): void {
-    if (!guestFormState.guestUsername || !guestFormState.guestPassword) {
-      fetch('/public/register/guest', {
-        method: 'POST',
-        credentials: host === 'localhost' ? 'include' : 'same-origin',
-        headers: {
-          Accept: 'application/json',
-          [csrfHeaderName]: csrfToken ?? '',
-        },
-      })
-        .then((resp) => {
-          if (!resp.ok) {
-            handleError({
-              code: resp.status,
-              message:
-                resp.status === 429
-                  ? t(
-                      'Too many guests registered recently, please try again later'
-                    )
-                  : resp.statusText,
-            });
-            return null;
-          }
-          return resp.json();
-        })
-        .then((userInfo: UserFullDetailsDTO | null) => {
-          if (userInfo?.username && userInfo.password) {
-            localStorage.setItem(GUEST_USERNAME_KEY, userInfo.username);
-            localStorage.setItem(GUEST_PASSWORD_KEY, userInfo.password);
-            setGuestFormState({
-              guestUsername: userInfo.username,
-              guestPassword: userInfo.password,
-              isFormReadyToSubmit: true,
-            });
-          }
-        })
-        .catch(handleError);
-    } else {
-      setGuestFormState((prevState) => ({
-        ...prevState,
-        isFormReadyToSubmit: true,
-      }));
+  async function refreshCsrfToken(fallback: string): Promise<string> {
+    try {
+      const resp = await fetch('/w/login', {
+        method: 'GET',
+        credentials: credentialsMode,
+      });
+      if (resp.ok) {
+        const fresh = extractCsrfFromHtml(await resp.text());
+        if (fresh) {
+          return fresh;
+        }
+      }
+    } catch {
+      // ignore refresh failures and fall back to existing token
+    }
+    return fallback;
+  }
+
+  async function submitPortalLogin(
+    username: string,
+    password: string,
+    token: string
+  ): Promise<{
+    ok: boolean;
+    status: number;
+    redirectUrl?: string;
+    nextCsrf?: string | null;
+  }> {
+    const body = new URLSearchParams({
+      username,
+      password,
+      _csrf: token,
+    });
+    const resp = await fetch('/login', {
+      method: 'POST',
+      credentials: credentialsMode,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    });
+    const finalPath = resp.url
+      ? new URL(resp.url, window.location.origin).pathname
+      : '';
+    if (resp.ok && finalPath && !finalPath.startsWith('/w/login')) {
+      return { ok: true, status: resp.status, redirectUrl: resp.url || '/w' };
+    }
+    let nextCsrf: string | null = null;
+    try {
+      nextCsrf = extractCsrfFromHtml(await resp.text());
+    } catch {
+      // ignore body parse errors
+    }
+    return { ok: false, status: resp.status, nextCsrf };
+  }
+
+  async function registerGuest(
+    token: string,
+    allowCsrfRetry: boolean = true
+  ): Promise<{ userInfo: UserFullDetailsDTO | null; csrf: string }> {
+    const resp = await fetch('/public/register/guest', {
+      method: 'POST',
+      credentials: credentialsMode,
+      headers: {
+        Accept: 'application/json',
+        [csrfHeaderName]: token,
+      },
+    });
+    if (resp.status === 403 && allowCsrfRetry) {
+      const freshCsrf = await refreshCsrfToken(token);
+      if (freshCsrf && freshCsrf !== token) {
+        return registerGuest(freshCsrf, false);
+      }
+    }
+    if (!resp.ok) {
+      let detail = resp.statusText;
+      try {
+        const errJson = await resp.json();
+        detail = errJson?.message || detail;
+      } catch {
+        // ignore non-json error bodies
+      }
+      handleError({
+        code: resp.status,
+        message:
+          resp.status === 429
+            ? t('Too many guests registered recently, please try again later')
+            : detail || `HTTP ${resp.status}`,
+      });
+      return { userInfo: null, csrf: token };
+    }
+    return {
+      userInfo: (await resp.json()) as UserFullDetailsDTO,
+      csrf: token,
+    };
+  }
+
+  async function handleGuestClick(): Promise<void> {
+    if (guestSubmitting) {
+      return;
+    }
+    setGuestSubmitting(true);
+    try {
+      let activeCsrf = csrfToken ?? '';
+      const cachedUsername = localStorage.getItem(GUEST_USERNAME_KEY) ?? '';
+      const cachedPassword = localStorage.getItem(GUEST_PASSWORD_KEY) ?? '';
+
+      if (cachedUsername && cachedPassword) {
+        let attempt = await submitPortalLogin(
+          cachedUsername,
+          cachedPassword,
+          activeCsrf
+        );
+        if (!attempt.ok && attempt.status === 403) {
+          activeCsrf = await refreshCsrfToken(activeCsrf);
+          attempt = await submitPortalLogin(
+            cachedUsername,
+            cachedPassword,
+            activeCsrf
+          );
+        }
+        if (attempt.ok) {
+          window.location.href = attempt.redirectUrl ?? '/w';
+          return;
+        }
+        localStorage.removeItem(GUEST_USERNAME_KEY);
+        localStorage.removeItem(GUEST_PASSWORD_KEY);
+        if (attempt.nextCsrf) {
+          activeCsrf = attempt.nextCsrf;
+        }
+      }
+
+      const { userInfo, csrf } = await registerGuest(activeCsrf);
+      activeCsrf = csrf;
+      if (!userInfo?.username || !userInfo.password) {
+        return;
+      }
+
+      localStorage.setItem(GUEST_USERNAME_KEY, userInfo.username);
+      localStorage.setItem(GUEST_PASSWORD_KEY, userInfo.password);
+
+      const loginResult = await submitPortalLogin(
+        userInfo.username,
+        userInfo.password,
+        activeCsrf
+      );
+      if (loginResult.ok) {
+        window.location.href = loginResult.redirectUrl ?? '/w';
+        return;
+      }
+
+      localStorage.removeItem(GUEST_USERNAME_KEY);
+      localStorage.removeItem(GUEST_PASSWORD_KEY);
+      handleError({
+        code: loginResult.status === 401 ? 400 : loginResult.status || -1,
+        message: t('Failed to sign in as guest, please try again'),
+      });
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setGuestSubmitting(false);
     }
   }
 
@@ -272,24 +371,13 @@ export default function SignIn() {
                 <input type="hidden" name="_csrf" value={csrfToken ?? ''} />
               </form>
 
-              <form method="post" action="/login" ref={guestFormRef}>
-                <input
-                  type="hidden"
-                  value={guestFormState.guestUsername}
-                  id="username"
-                  name="username"
-                />
-                <input
-                  type="hidden"
-                  value={guestFormState.guestPassword}
-                  id="password"
-                  name="password"
-                />
-                <input type="hidden" name="_csrf" value={csrfToken ?? ''} />
+              <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
                 <Button
+                  type="button"
                   variant="text"
                   color="primary"
-                  onClick={handleGuestClick}
+                  disabled={guestSubmitting}
+                  onClick={() => void handleGuestClick()}
                   sx={{
                     textDecoration: 'underline',
                     p: 0,
@@ -313,7 +401,7 @@ export default function SignIn() {
                     {t('Privacy Policy')}
                   </Link>
                 </Typography>
-              </form>
+              </Stack>
             </Stack>
           </Box>
         </Box>
