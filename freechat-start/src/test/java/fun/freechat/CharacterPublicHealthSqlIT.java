@@ -10,10 +10,14 @@ import fun.freechat.model.*;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.character.impl.CharacterServiceImpl;
 import fun.freechat.service.common.EncryptionService;
+import fun.freechat.service.common.impl.TagServiceImpl;
+import fun.freechat.service.enums.InfoType;
 import fun.freechat.service.enums.Visibility;
 import java.sql.Connection;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.apache.ibatis.mapping.Environment;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSession;
@@ -39,6 +43,7 @@ class CharacterPublicHealthSqlIT {
     private static HikariDataSource dataSource;
     private static SqlSessionFactory sqlSessionFactory;
     private static CharacterServiceImpl characterService;
+    private static TagServiceImpl tagService;
 
     @BeforeAll
     static void setUp() throws Exception {
@@ -63,6 +68,7 @@ class CharacterPublicHealthSqlIT {
         cfg.addMapper(CharacterInfoMapper.class);
         cfg.addMapper(CharacterBackendMapper.class);
         cfg.addMapper(TagMapper.class);
+        cfg.addMapper(HotTagMapper.class);
         cfg.addMapper(InteractiveStatsMapper.class);
         cfg.addMapper(PromptTaskMapper.class);
         cfg.addMapper(PromptInfoMapper.class);
@@ -94,6 +100,10 @@ class CharacterPublicHealthSqlIT {
             }
         });
 
+        tagService = new TagServiceImpl();
+        ReflectionTestUtils.setField(tagService, "tagMapper", tpl.getMapper(TagMapper.class));
+        ReflectionTestUtils.setField(tagService, "hotTagMapper", tpl.getMapper(HotTagMapper.class));
+
         seedFixtureData();
     }
 
@@ -117,6 +127,7 @@ class CharacterPublicHealthSqlIT {
             PromptTaskMapper tasks = s.getMapper(PromptTaskMapper.class);
             PromptInfoMapper prompts = s.getMapper(PromptInfoMapper.class);
             AiApiKeyMapper keys = s.getMapper(AiApiKeyMapper.class);
+            TagMapper tags = s.getMapper(TagMapper.class);
 
             users.insertSelective(new User()
                     .withUserId("u-creator")
@@ -274,7 +285,42 @@ class CharacterPublicHealthSqlIT {
                     .withIsDefault((byte) 1)
                     .withGmtCreate(now)
                     .withGmtModified(now));
+
+            // Add a second prompt_info version to ensure hot tag counts deduplicate by characterUid
+            prompts.insertSelective(new PromptInfo()
+                    .withPromptUid("p-valid")
+                    .withUserId("u-creator")
+                    .withName("valid-prompt")
+                    .withVisibility("private")
+                    .withType("chat")
+                    .withFormat("mustache")
+                    .withVersion(2)
+                    .withTemplate(validTemplate)
+                    .withGmtCreate(now)
+                    .withGmtModified(now));
+
+            // Tags across healthy, broken, and guest characters
+            insertCharTag(tags, "c-healthy-inline", "u-creator", "English", now);
+            insertCharTag(tags, "c-healthy-named", "u-creator", "English", now);
+            insertCharTag(tags, "c-healthy-ollama", "u-creator", "Chinese", now);
+            insertCharTag(tags, "c-no-backend", "u-creator", "English", now);
+            insertCharTag(tags, "c-no-backend", "u-creator", "broken-only", now);
+            insertCharTag(tags, "c-missing-task", "u-creator", "Chinese", now);
+            insertCharTag(tags, "c-disabled-key", "u-creator", "disabled-only", now);
+            insertCharTag(tags, "c-retired-provider", "u-creator", "retired-only", now);
+            insertCharTag(tags, "c-guest-pub", "u-guest", "x", now);
         }
+    }
+
+    private static void insertCharTag(
+            TagMapper tags, String characterUid, String userId, String content, LocalDateTime now) {
+        tags.insertSelective(new Tag()
+                .withUserId(userId)
+                .withReferType(InfoType.CHARACTER.text())
+                .withReferId(characterUid)
+                .withContent(content)
+                .withGmtCreate(now)
+                .withGmtModified(now));
     }
 
     private static void insertPublicChar(
@@ -326,5 +372,20 @@ class CharacterPublicHealthSqlIT {
         assertTrue(characterService.findUnrunnableReason("c-missing-task").isPresent());
         assertTrue(characterService.findUnrunnableReason("c-disabled-key").isPresent());
         assertTrue(characterService.findUnrunnableReason("c-retired-provider").isPresent());
+    }
+
+    @Test
+    void hotCharacterTagsAggregateOnlyHealthyNonGuestCharacters() {
+        List<HotTag> hotTags = tagService.listHot(InfoType.CHARACTER, null, 20L);
+        Map<String, Long> counts = hotTags.stream().collect(Collectors.toMap(HotTag::getContent, HotTag::getCount));
+
+        assertEquals(Map.of("English", 2L, "Chinese", 1L), counts);
+        assertEquals("English", hotTags.getFirst().getContent());
+
+        // Keyword filter still works
+        List<HotTag> filtered = tagService.listHot(InfoType.CHARACTER, "Chi", 20L);
+        assertEquals(1, filtered.size());
+        assertEquals("Chinese", filtered.getFirst().getContent());
+        assertEquals(1L, filtered.getFirst().getCount());
     }
 }
