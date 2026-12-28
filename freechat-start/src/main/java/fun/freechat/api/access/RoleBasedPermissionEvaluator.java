@@ -56,6 +56,9 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
         String currentRole = AccountUtils.currentRole();
         User currentUser = AccountUtils.currentUser();
         if ("skillDefaultOp".equals(permission)) {
+            if (AccountUtils.isGuest(currentUser)) {
+                return false;
+            }
             try {
                 return targetObject instanceof String id
                         && applicationContext
@@ -68,6 +71,9 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
             }
         }
         if ("connectorDefaultOp".equals(permission)) {
+            if (AccountUtils.isGuest(currentUser)) {
+                return false;
+            }
             try {
                 return authentication != null
                         && authentication.isAuthenticated()
@@ -92,10 +98,12 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
         try {
             switch ((String) permission) {
                 case "promptDefaultOp" ->
-                    allow = targetObject instanceof Long infoId
+                    allow = !AccountUtils.isGuest(currentUser)
+                            && targetObject instanceof Long infoId
                             && currentUser.getUserId().equals(getPromptService().getOwner(infoId));
                 case "promptTaskDefaultOp" ->
-                    allow = targetObject instanceof String infoId
+                    allow = !AccountUtils.isGuest(currentUser)
+                            && targetObject instanceof String infoId
                             && currentUser
                                     .getUserId()
                                     .equals(getPromptTaskService().getOwner(infoId));
@@ -169,9 +177,7 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                                 .equals(getPromptTaskService().getOwner(targets[1]));
                     }
                 }
-                case "promptCreateOp", "agentCreateOp", "pluginCreateOp" ->
-                    allow = checkVisibility((String) targetObject, currentRole);
-                case "characterCreateOp" ->
+                case "promptCreateOp", "agentCreateOp", "pluginCreateOp", "characterCreateOp" ->
                     allow = !AccountUtils.isGuest(currentUser) && checkVisibility((String) targetObject, currentRole);
                 case "promptUpdateOp" -> {
                     targets = ((String) targetObject).split("\\|");
@@ -180,7 +186,9 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                     }
                     Long infoId = Long.parseLong(targets[0]);
                     ownerId = getPromptService().getOwner(infoId);
-                    allow = currentUser.getUserId().equals(ownerId) && checkVisibility(targets[1], currentRole);
+                    allow = !AccountUtils.isGuest(currentUser)
+                            && currentUser.getUserId().equals(ownerId)
+                            && checkVisibility(targets[1], currentRole);
                 }
                 case "agentUpdateOp" -> {
                     targets = ((String) targetObject).split("\\|");
@@ -223,7 +231,8 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                         throw new IllegalStateException("Wrong format of target: " + targetObject);
                     }
                     ownerId = getPromptTaskService().getOwner(targets[0]);
-                    allow = currentUser.getUserId().equals(ownerId);
+                    allow = !AccountUtils.isGuest(currentUser)
+                            && currentUser.getUserId().equals(ownerId);
                     if (allow && targetNotBlank(targets[1])) {
                         Long infoId = Long.parseLong(targets[1]);
                         allow = currentUser
@@ -233,7 +242,8 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                 }
                 case "promptDeleteOp" -> {
                     var info = getPromptService().summary((Long) targetObject, currentUser);
-                    allow = info != null
+                    allow = !AccountUtils.isGuest(currentUser)
+                            && info != null
                             && currentUser.getUserId().equals(info.getLeft().getUserId())
                             && checkVisibility(info.getLeft().getVisibility(), currentRole);
                 }
@@ -260,9 +270,9 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                     allow = currentUser.getUserId().equals(ownerId);
                 }
                 case "aiForPromptOp" -> {
-                    allow = true;
+                    allow = !AccountUtils.isGuest(currentUser);
                     PromptAiParamDTO aiRequest = (PromptAiParamDTO) targetObject;
-                    if (aiRequest.getPromptRef() != null) {
+                    if (allow && aiRequest.getPromptRef() != null) {
                         ownerId = getPromptService()
                                 .getOwner(aiRequest.getPromptRef().getPromptId());
                         allow = currentUser.getUserId().equals(ownerId);
@@ -279,7 +289,7 @@ public class RoleBasedPermissionEvaluator implements PermissionEvaluator, Applic
                 }
                 case "promptApplyOp" -> {
                     PromptRefDTO promptRef = (PromptRefDTO) targetObject;
-                    allow = promptRef.getPromptId() != null;
+                    allow = !AccountUtils.isGuest(currentUser) && promptRef.getPromptId() != null;
                     if (allow) {
                         ownerId = getPromptService().getOwner(promptRef.getPromptId());
                         allow = currentUser.getUserId().equals(ownerId);

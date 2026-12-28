@@ -105,5 +105,6 @@
   "Name and URL must be strings.": "Name மற்றும் URL ஆகியவை வாசகமாக (strings) இருக்க வேண்டும்.",
   "Headers must be an object containing text values, or null for saved values.": "Headers என்பது வாசக மதிப்புகளைக் கொண்ட ஓர் ஆப்ஜெக்ட்டாகவோ, அல்லது சேமிக்கப்பட்ட மதிப்புகளுக்கு null ஆகவோ இருக்க வேண்டும்.",
   "Character extension data is malformed. Saving is disabled to avoid overwriting it.": "கதாபாத்திர விரிவாக்கத் தரவு சிதைந்துள்ளது. அதை மாற்றி எழுதுவதைத் தவிர்க்கச் சேமிப்பது முடக்கப்பட்டுள்ளது.",
-  "Select at most 8 unique connector IDs.": "அதிகபட்சமாக 8 தனித்துவமான இணைப்பி ஐடிகளைத் தேர்வுசெய்க."
+  "Select at most 8 unique connector IDs.": "அதிகபட்சமாக 8 தனித்துவமான இணைப்பி ஐடிகளைத் தேர்வுசெய்க.",
+  "Guest accounts cannot create or manage connectors. Please sign in with a registered account.": "விருந்தினர் கணக்குகளால் இணைப்பிகளை உருவாக்கவோ நிர்வகிக்கவோ முடியாது. பதிவு செய்த கணக்கில் உள்நுழைக."
 }

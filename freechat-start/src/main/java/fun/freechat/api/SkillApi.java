@@ -30,12 +30,17 @@ public class SkillApi {
     private final SkillService skills;
     private final SkillSourceFetcher sources;
 
+    private static void rejectGuest() {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage skills.");
+    }
+
     @GetMapping
     @Operation(
             operationId = "listSkills",
             summary = "List My Skills",
             description = "List only the authenticated user's installed skills.")
     public List<SkillSummaryDTO> list() {
+        rejectGuest();
         return skills.list(AccountUtils.currentUser().getUserId()).stream()
                 .map(SkillSummaryDTO::from)
                 .toList();
@@ -48,6 +53,7 @@ public class SkillApi {
             description =
                     "Return the effective source hostname allowlist for skill imports. An empty list disables URL imports. GitHub repository and ClawHub skill links use fixed provider APIs to import a pinned document bundle; other allowed sources must return raw text or Markdown.")
     public List<String> allowedHosts() {
+        rejectGuest();
         return sources.allowedHosts();
     }
 
@@ -58,6 +64,7 @@ public class SkillApi {
             summary = "Get My Skill",
             description = "Read a complete skill document set owned by the authenticated user.")
     public SkillDetailsDTO get(@PathVariable @NotBlank String skillId) {
+        rejectGuest();
         return SkillDetailsDTO.from(skills.get(AccountUtils.currentUser().getUserId(), skillId));
     }
 
@@ -68,6 +75,7 @@ public class SkillApi {
             description =
                     "Analyze an approved source URL with the server-configured LLM, import a pinned GitHub or ClawHub skill bundle or a raw document, and validate and review every file. Also accepts pasted/uploaded text bundles. Publication requires explicit confirmation of the returned digest.")
     public SkillDraftDTO prepare(@RequestBody @Valid SkillInstallDTO request) {
+        rejectGuest();
         if ((request.getFiles() == null) == (request.getSourceUrl() == null)) {
             throw new SkillException(SkillException.Code.SKILL_INVALID_FORMAT);
         }
@@ -96,6 +104,7 @@ public class SkillApi {
                     "Publish an unexpired reviewed draft belonging to the authenticated user. Confirmation is single-use and bound to its exact content digest.")
     public SkillDetailsDTO confirm(
             @PathVariable @NotBlank String draftId, @RequestBody @Valid SkillConfirmDTO request) {
+        rejectGuest();
         return SkillDetailsDTO.from(
                 skills.confirm(AccountUtils.currentUser().getUserId(), draftId, request.getDigest()));
     }
@@ -108,6 +117,7 @@ public class SkillApi {
             description =
                     "Rebuild, validate and review the complete document set before atomically replacing the expected revision. Rejection leaves the installed revision unchanged.")
     public SkillDetailsDTO update(@PathVariable @NotBlank String skillId, @RequestBody @Valid SkillUpdateDTO request) {
+        rejectGuest();
         return SkillDetailsDTO.from(skills.update(
                 AccountUtils.currentUser().getUserId(), skillId, request.getExpectedRevision(), request.getFiles()));
     }
@@ -120,6 +130,7 @@ public class SkillApi {
             summary = "Delete My Skill",
             description = "Revoke an owned skill at its expected revision; characters cannot continue loading it.")
     public void delete(@PathVariable @NotBlank String skillId, @RequestParam @NotBlank String expectedRevision) {
+        rejectGuest();
         skills.delete(AccountUtils.currentUser().getUserId(), skillId, expectedRevision);
     }
 }

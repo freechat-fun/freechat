@@ -273,6 +273,7 @@ public class PromptApi {
                     @RequestBody
                     @NotNull
                     PromptCreateDTO prompt) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         var promptInfo = prompt.toPromptInfo();
         if (!promptService.create(promptInfo)) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to create prompt.");
@@ -320,6 +321,7 @@ public class PromptApi {
                     @RequestBody
                     @NotEmpty
                     List<PromptCreateDTO> prompts) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         var promptInfoList = prompts.stream().map(PromptCreateDTO::toPromptInfo).toList();
         return promptService.create(promptInfoList);
     }
@@ -354,6 +356,7 @@ public class PromptApi {
                     @RequestBody
                     @NotNull
                     PromptUpdateDTO prompt) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         var promptInfo = prompt.toPromptInfo(promptId);
         return promptService.update(promptInfo);
     }
@@ -369,8 +372,10 @@ public class PromptApi {
                     Return the new promptId.
                     """)
     @PostMapping("/clone/{promptId}")
+    @PreAuthorize("hasPermission('private', 'promptCreateOp')")
     public Long clone(
             @Parameter(description = "The referenced promptId") @PathVariable("promptId") @Positive Long promptId) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         var promptInfo = promptService.details(promptId, AccountUtils.currentUser());
         if (promptInfo == null) {
             return null;
@@ -390,12 +395,14 @@ public class PromptApi {
             description =
                     "Batch clone multiple prompts. Ensure transactionality, return the promptId list after success.")
     @PostMapping("/batch/clone")
+    @PreAuthorize("hasPermission('private', 'promptCreateOp')")
     public List<Long> batchClone(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                             description = "List of prompt information to be created")
                     @RequestBody
                     @NotEmpty
                     List<Long> promptIds) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         var promptInfoList = promptService.details(promptIds, AccountUtils.currentUser());
         if (CollectionUtils.isEmpty(promptInfoList)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to find prompts " + promptIds);
@@ -516,6 +523,7 @@ public class PromptApi {
             @Parameter(description = "The promptId to be published") @PathVariable("promptId") @Positive Long promptId,
             @Parameter(description = "Visibility: public | private | ...") @PathVariable("visibility") @NotBlank
                     String visibility) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         return promptService.publish(promptId, Visibility.of(visibility), AccountUtils.currentUser());
     }
 
@@ -529,6 +537,7 @@ public class PromptApi {
                     @RequestBody
                     @NotNull
                     PromptTemplateDTO promptTemplate) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage prompts.");
         String template = promptTemplate.getTemplate();
         if (StringUtils.isNotBlank(template)) {
             return promptService.apply(

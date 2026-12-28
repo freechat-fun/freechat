@@ -90,5 +90,6 @@
   "Skill review is temporarily unavailable. Nothing was saved; please try again later.": "Skill review is temporarily unavailable. Nothing was saved; please try again later.",
   "Skill storage is temporarily unavailable. Please try again later.": "Skill storage is temporarily unavailable. Please try again later.",
   "You do not have permission to access this skill.": "You do not have permission to access this skill.",
-  "The skill request failed. Please try again.": "The skill request failed. Please try again."
+  "The skill request failed. Please try again.": "The skill request failed. Please try again.",
+  "Guest accounts cannot install or manage skills. Please sign in with a registered account.": "Guest accounts cannot install or manage skills. Please sign in with a registered account."
 }

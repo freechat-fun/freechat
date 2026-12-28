@@ -25,9 +25,14 @@ import org.springframework.web.bind.annotation.*;
 public class ConnectorApi {
     private final ConnectorService connectors;
 
+    private static void rejectGuest() {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot manage connectors.");
+    }
+
     @GetMapping
     @Operation(operationId = "listConnectors", summary = "List My Connectors")
     public List<ConnectorDetailsDTO> list() {
+        rejectGuest();
         return connectors.list(AccountUtils.currentUser().getUserId()).stream()
                 .map(ConnectorDetailsDTO::from)
                 .toList();
@@ -40,6 +45,7 @@ public class ConnectorApi {
             summary = "Get My Connector",
             description = "Returns metadata and header names, never header values.")
     public ConnectorDetailsDTO get(@PathVariable String connectorId) {
+        rejectGuest();
         return ConnectorDetailsDTO.from(
                 connectors.get(AccountUtils.currentUser().getUserId(), connectorId));
     }
@@ -51,6 +57,7 @@ public class ConnectorApi {
             description =
                     "Validates syntax and stores encrypted header values without contacting the endpoint. Public address checks run before network use.")
     public ConnectorDetailsDTO create(@RequestBody ConnectorWriteDTO request) {
+        rejectGuest();
         if (request == null
                 || request.getExpectedRevision() != null
                 || (request.getKeepHeaderNames() != null
@@ -69,6 +76,7 @@ public class ConnectorApi {
             description =
                     "Replaces an expected revision. Explicitly retain unchanged header names; retained credentials cannot move to another origin.")
     public ConnectorDetailsDTO update(@PathVariable String connectorId, @RequestBody ConnectorWriteDTO request) {
+        rejectGuest();
         if (request == null) {
             throw new ConnectorException(ConnectorException.Code.CONNECTOR_INVALID_CONFIGURATION);
         }
@@ -88,6 +96,7 @@ public class ConnectorApi {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(operationId = "deleteConnector", summary = "Delete My Connector")
     public void delete(@PathVariable String connectorId, @RequestParam String expectedRevision) {
+        rejectGuest();
         connectors.delete(AccountUtils.currentUser().getUserId(), connectorId, expectedRevision);
     }
 }

@@ -90,5 +90,6 @@
   "Skill review is temporarily unavailable. Nothing was saved; please try again later.": "திறன் சரிபார்ப்பு தற்காலிகமாகக் கிடைக்கவில்லை. எதுவும் சேமிக்கப்படவில்லை; சிறிது நேரம் கழித்து மறுபடி முயல்க.",
   "Skill storage is temporarily unavailable. Please try again later.": "திறன் சேமிப்பகம் தற்காலிகமாகக் கிடைக்கவில்லை. சிறிது நேரம் கழித்து மறுபடி முயல்க.",
   "You do not have permission to access this skill.": "இந்தத் திறனை அணுக உங்களுக்கு அனுமதி இல்லை.",
-  "The skill request failed. Please try again.": "திறன் கோரிக்கை தோல்வியடைந்தது. மறுபடி முயல்க."
+  "The skill request failed. Please try again.": "திறன் கோரிக்கை தோல்வியடைந்தது. மறுபடி முயல்க.",
+  "Guest accounts cannot install or manage skills. Please sign in with a registered account.": "விருந்தினர் கணக்குகளால் திறன்களை நிறுவவோ நிர்வகிக்கவோ முடியாது. பதிவு செய்த கணக்கில் உள்நுழைக."
 }

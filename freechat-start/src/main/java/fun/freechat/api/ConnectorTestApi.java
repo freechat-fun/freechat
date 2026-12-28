@@ -37,6 +37,7 @@ public class ConnectorTestApi {
                     + "Private addresses and redirects are rejected. The stored configuration revision must match.")
     public ConnectorTestDTO test(
             @PathVariable @NotBlank String connectorId, @RequestParam @NotBlank String expectedRevision) {
+        AccountUtils.requireRegisteredUser("Guest accounts cannot test connectors.");
         return new ConnectorTestDTO(
                 probe.tools(AccountUtils.currentUser().getUserId(), connectorId, expectedRevision).stream()
                         .map(tool -> new ConnectorToolDTO(tool.name(), tool.description()))

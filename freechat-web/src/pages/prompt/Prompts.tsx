@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   useErrorMessageBusContext,
   useFreeChatApiContext,
+  useMetaInfoContext,
 } from '../../contexts';
 import {
   ConfirmModal,
@@ -22,6 +23,7 @@ import {
   PromptSummaryDTO,
 } from 'freechat-sdk';
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -157,6 +159,8 @@ export default function Prompts() {
   const { t } = useTranslation(['prompt']);
   const { promptApi } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
+  const { isGuest } = useMetaInfoContext();
+  const guestAccount = isGuest();
 
   const pageSize = 6;
 
@@ -180,6 +184,11 @@ export default function Prompts() {
   );
 
   const doSearch = useCallback(() => {
+    if (guestAccount) {
+      setRecords([]);
+      setTotal(0);
+      return;
+    }
     promptApi
       ?.searchPromptSummary(query)
       .then((resp) => {
@@ -189,7 +198,7 @@ export default function Prompts() {
         }
       })
       .catch(handleError);
-  }, [handleError, page, promptApi, query]);
+  }, [guestAccount, handleError, page, promptApi, query]);
 
   useEffect(() => {
     doSearch();
@@ -329,12 +338,20 @@ export default function Prompts() {
         <Button
           startIcon={<AddCircleRounded />}
           variant="contained"
+          disabled={guestAccount}
           onClick={() => setEditRecordName('untitled')}
           sx={{ borderRadius: '20px' }}
         >
           {t('Create new')}
         </Button>
       </Box>
+      {guestAccount && (
+        <Alert severity="info" sx={{ mt: 2, maxWidth: 1344 }}>
+          {t(
+            'Guest accounts cannot create or manage prompts. Please sign in with a registered account.'
+          )}
+        </Alert>
+      )}
       <LinePlaceholder />
       <Box
         sx={{

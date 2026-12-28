@@ -28,17 +28,19 @@ import { getDateLabel } from '../../libs/date_utils';
 import { normalizeConnectorError } from '../../libs/connector_utils';
 
 export default function Connectors() {
-  const { username } = useMetaInfoContext();
-  return username ? <ConnectorList key={username} /> : null;
+  const { username, isGuest } = useMetaInfoContext();
+  return username ? (
+    <ConnectorList key={username} guestAccount={isGuest()} />
+  ) : null;
 }
 
-function ConnectorList() {
+function ConnectorList({ guestAccount }: { guestAccount: boolean }) {
   const { t, i18n } = useTranslation('connector');
   const { connectorApi } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
   const navigate = useNavigate();
   const [records, setRecords] = useState<ConnectorDetailsDTO[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!guestAccount);
   const [errorKey, setErrorKey] = useState<string>();
   const [reload, setReload] = useState(0);
   const [search, setSearch] = useState('');
@@ -53,7 +55,10 @@ function ConnectorList() {
   });
 
   useEffect(() => {
-    if (!connectorApi) return;
+    if (!connectorApi || guestAccount) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     connectorApi
       .listConnectors()
@@ -69,7 +74,7 @@ function ConnectorList() {
     return () => {
       active = false;
     };
-  }, [connectorApi, reload]);
+  }, [connectorApi, guestAccount, reload]);
   useEffect(() => {
     if (savedId) navigate(`/w/connector/${encodeURIComponent(savedId)}`);
   }, [navigate, savedId]);
@@ -122,12 +127,19 @@ function ConnectorList() {
           variant="contained"
           startIcon={<AddCircleRounded />}
           sx={{ borderRadius: '20px' }}
-          disabled={loading || !!errorKey || records.length >= 32}
+          disabled={guestAccount || loading || !!errorKey || records.length >= 32}
           onClick={() => setCreating(true)}
         >
           {t('Add connector')}
         </Button>
       </Stack>
+      {guestAccount && (
+        <Alert severity="info">
+          {t(
+            'Guest accounts cannot create or manage connectors. Please sign in with a registered account.'
+          )}
+        </Alert>
+      )}
       {records.length >= 32 && (
         <Alert severity="info">
           {t(
@@ -135,7 +147,7 @@ function ConnectorList() {
           )}
         </Alert>
       )}
-      {loading ? (
+      {guestAccount ? null : loading ? (
         <CircularProgress aria-label={t('Loading connectors')} />
       ) : errorKey ? (
         <Alert

@@ -72,6 +72,12 @@ public class AccountUtils implements ApplicationContextAware {
         return isGuest(currentUserOrNull());
     }
 
+    public static void requireRegisteredUser(String message) {
+        if (isGuest()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
+        }
+    }
+
     public static void updateCurrentUser() {
         User currentUser = currentUser();
         SysUserDetails sysUser = ((SysUserDetailsManager) userDetailsManager)

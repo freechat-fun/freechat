@@ -31,10 +31,11 @@ export default function Skills() {
   const { t, i18n } = useTranslation('skill');
   const { skillApi } = useFreeChatApiContext();
   const { handleError } = useErrorMessageBusContext();
-  const { username } = useMetaInfoContext();
+  const { username, isGuest } = useMetaInfoContext();
+  const guestAccount = isGuest();
   const navigate = useNavigate();
   const [records, setRecords] = useState<SkillSummaryDTO[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!guestAccount);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
   const [search, setSearch] = useState('');
@@ -45,7 +46,10 @@ export default function Skills() {
   );
 
   useEffect(() => {
-    if (!username || !skillApi) return;
+    if (!username || !skillApi || guestAccount) {
+      setLoading(false);
+      return;
+    }
     let active = true;
     skillApi
       .listSkills()
@@ -64,7 +68,7 @@ export default function Skills() {
     return () => {
       active = false;
     };
-  }, [skillApi, username, reload]);
+  }, [skillApi, username, guestAccount, reload]);
 
   if (!username) return null;
   const query = search.trim().toLocaleLowerCase();
@@ -119,13 +123,21 @@ export default function Skills() {
         <Button
           variant="contained"
           startIcon={<AddCircleRounded />}
+          disabled={guestAccount}
           onClick={() => setInstalling(true)}
           sx={{ borderRadius: '20px' }}
         >
           {t('Install skill')}
         </Button>
       </Stack>
-      {loading ? (
+      {guestAccount && (
+        <Alert severity="info">
+          {t(
+            'Guest accounts cannot install or manage skills. Please sign in with a registered account.'
+          )}
+        </Alert>
+      )}
+      {guestAccount ? null : loading ? (
         <CircularProgress aria-label={t('Loading skills')} />
       ) : failed ? (
         <Alert

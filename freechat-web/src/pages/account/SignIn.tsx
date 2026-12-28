@@ -371,7 +371,7 @@ export default function SignIn() {
                 <input type="hidden" name="_csrf" value={csrfToken ?? ''} />
               </form>
 
-              <Stack spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <Stack spacing={1} sx={{ alignItems: 'center' }}>
                 <Button
                   type="button"
                   variant="text"

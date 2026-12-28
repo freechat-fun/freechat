@@ -8,16 +8,29 @@ import fun.freechat.api.access.RoleBasedPermissionEvaluator;
 import fun.freechat.api.dto.CharacterCreateDTO;
 import fun.freechat.api.dto.CharacterQueryDTO;
 import fun.freechat.api.dto.CharacterUpdateDTO;
+import fun.freechat.api.dto.ConnectorWriteDTO;
+import fun.freechat.api.dto.PromptAiParamDTO;
+import fun.freechat.api.dto.PromptCreateDTO;
+import fun.freechat.api.dto.SkillInstallDTO;
 import fun.freechat.api.util.AccountUtils;
 import fun.freechat.api.v3.CharacterApi;
 import fun.freechat.api.v3.CharacterPublicApi;
+import fun.freechat.api.v3.ConnectorApi;
+import fun.freechat.api.v3.ConnectorTestApi;
+import fun.freechat.api.v3.PromptApi;
+import fun.freechat.api.v3.SkillApi;
 import fun.freechat.model.User;
 import fun.freechat.service.account.SysUserService;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.connectors.ConnectorCharacterPolicy;
+import fun.freechat.service.connectors.ConnectorProbe;
+import fun.freechat.service.connectors.ConnectorService;
 import fun.freechat.service.enums.Visibility;
+import fun.freechat.service.prompt.PromptService;
 import fun.freechat.service.skills.SkillCharacterPolicy;
+import fun.freechat.service.skills.SkillService;
 import fun.freechat.service.tools.ToolRegistry;
+import fun.freechat.service.tools.network.SkillSourceFetcher;
 import fun.freechat.util.AuthorityUtils;
 import java.util.List;
 import java.util.Optional;
@@ -193,5 +206,60 @@ class CharacterPublicHealthAndGuestTest {
         } finally {
             ReflectionTestUtils.setField(AccountUtils.class, "userService", previousUserService);
         }
+    }
+
+    @Test
+    void guestAccountsBlockedFromPromptSkillAndConnectorApis() {
+        authenticate("guest-1", "g1@guest", "guest");
+
+        RoleBasedPermissionEvaluator evaluator = new RoleBasedPermissionEvaluator();
+        PromptService promptService = mock(PromptService.class);
+        when(promptService.getOwner(10L)).thenReturn("guest-1");
+        ApplicationContext ctx = mock(ApplicationContext.class);
+        when(ctx.getBean(PromptService.class)).thenReturn(promptService);
+        evaluator.setApplicationContext(ctx);
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        assertFalse(evaluator.hasPermission(auth, "private", "promptCreateOp"));
+        assertFalse(evaluator.hasPermission(auth, "10|private", "promptUpdateOp"));
+        assertFalse(evaluator.hasPermission(auth, 10L, "promptDefaultOp"));
+        assertFalse(evaluator.hasPermission(auth, new PromptAiParamDTO(), "aiForPromptOp"));
+        assertFalse(evaluator.hasPermission(auth, "skill-1", "skillDefaultOp"));
+        assertFalse(evaluator.hasPermission(auth, "conn-1", "connectorDefaultOp"));
+
+        PromptApi promptApi = new PromptApi();
+        ReflectionTestUtils.setField(promptApi, "promptService", promptService);
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> promptApi.create(new PromptCreateDTO()))
+                        .getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> promptApi.clone(10L))
+                        .getStatusCode());
+
+        SkillApi skillApi = new SkillApi(mock(SkillService.class), mock(SkillSourceFetcher.class));
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, skillApi::list).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> skillApi.prepare(new SkillInstallDTO()))
+                        .getStatusCode());
+
+        ConnectorApi connectorApi = new ConnectorApi(mock(ConnectorService.class));
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, connectorApi::list).getStatusCode());
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> connectorApi.create(new ConnectorWriteDTO()))
+                        .getStatusCode());
+
+        ConnectorTestApi connectorTestApi = new ConnectorTestApi(mock(ConnectorProbe.class));
+        assertEquals(
+                HttpStatus.FORBIDDEN,
+                assertThrows(ResponseStatusException.class, () -> connectorTestApi.test("conn-1", "rev-1"))
+                        .getStatusCode());
     }
 }

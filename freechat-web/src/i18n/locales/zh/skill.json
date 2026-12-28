@@ -90,5 +90,6 @@
   "Skill review is temporarily unavailable. Nothing was saved; please try again later.": "技能审核暂时不可用。未保存任何内容，请稍后重试。",
   "Skill storage is temporarily unavailable. Please try again later.": "技能存储暂时不可用。请稍后重试。",
   "You do not have permission to access this skill.": "你没有访问此技能的权限。",
-  "The skill request failed. Please try again.": "技能请求失败。请重试。"
+  "The skill request failed. Please try again.": "技能请求失败。请重试。",
+  "Guest accounts cannot install or manage skills. Please sign in with a registered account.": "游客账号无法安装或管理技能，请使用正式账号登录。"
 }

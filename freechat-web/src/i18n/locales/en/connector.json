@@ -105,5 +105,6 @@
   "Name and URL must be strings.": "Name and URL must be strings.",
   "Headers must be an object containing text values, or null for saved values.": "Headers must be an object containing text values, or null for saved values.",
   "Character extension data is malformed. Saving is disabled to avoid overwriting it.": "Character extension data is malformed. Saving is disabled to avoid overwriting it.",
-  "Select at most 8 unique connector IDs.": "Select at most 8 unique connector IDs."
+  "Select at most 8 unique connector IDs.": "Select at most 8 unique connector IDs.",
+  "Guest accounts cannot create or manage connectors. Please sign in with a registered account.": "Guest accounts cannot create or manage connectors. Please sign in with a registered account."
 }

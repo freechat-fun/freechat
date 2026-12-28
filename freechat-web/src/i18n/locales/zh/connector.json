@@ -105,5 +105,6 @@
   "Name and URL must be strings.": "name 和 url 必须为字符串。",
   "Headers must be an object containing text values, or null for saved values.": "headers 必须为对象，值为文本；已保存的值可用 null 表示保留。",
   "Character extension data is malformed. Saving is disabled to avoid overwriting it.": "角色扩展数据格式错误。为避免覆盖原数据，已禁用保存。",
-  "Select at most 8 unique connector IDs.": "最多选择 8 个不重复的连接器 ID。"
+  "Select at most 8 unique connector IDs.": "最多选择 8 个不重复的连接器 ID。",
+  "Guest accounts cannot create or manage connectors. Please sign in with a registered account.": "游客账号无法创建或管理连接器，请使用正式账号登录。"
 }

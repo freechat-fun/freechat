@@ -175,7 +175,10 @@ export default function ThinSidebar() {
 
           <ListItem disablePadding>
             <ItemTooltip title={t('Prompts')}>
-              <ItemButton href="/w/prompts">
+              <ItemButton
+                href="/w/prompts"
+                disabled={!isAuthorized() || isGuest()}
+              >
                 <ArticleRounded />
               </ItemButton>
             </ItemTooltip>
@@ -183,7 +186,11 @@ export default function ThinSidebar() {
 
           <ListItem disablePadding sx={{ display: { xs: 'none', md: 'flex' } }}>
             <ItemTooltip title={t('Skills')}>
-              <ItemButton href="/w/skills" aria-label={t('Skills')}>
+              <ItemButton
+                href="/w/skills"
+                aria-label={t('Skills')}
+                disabled={!isAuthorized() || isGuest()}
+              >
                 <AutoStoriesRounded />
               </ItemButton>
             </ItemTooltip>
@@ -191,7 +198,11 @@ export default function ThinSidebar() {
 
           <ListItem disablePadding sx={{ display: { xs: 'none', md: 'flex' } }}>
             <ItemTooltip title={t('Connectors')}>
-              <ItemButton href="/w/connectors" aria-label={t('Connectors')}>
+              <ItemButton
+                href="/w/connectors"
+                aria-label={t('Connectors')}
+                disabled={!isAuthorized() || isGuest()}
+              >
                 <CableRounded />
               </ItemButton>
             </ItemTooltip>
