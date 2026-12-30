@@ -36,12 +36,18 @@ const defaultBaseURLs = {
 };
 
 const defaultImageModels = {
-  dash_scope: '[dash_scope]qwen-image-3.0|multimodal',
+  dash_scope: '[dash_scope]qwen-image-3.5|multimodal',
   open_ai: '[open_ai]gpt-image-2.6-flare|text2image',
   google_ai: '[google_ai]gemini-nano-banana-3|text2image',
 };
 
 const imageModelPresets = [
+  {
+    modelId: '[dash_scope]qwen-image-3.5|multimodal',
+    provider: 'dash_scope',
+    name: 'qwen-image-3.5',
+    type: 'multimodal',
+  },
   {
     modelId: '[dash_scope]qwen-image-3.0|multimodal',
     provider: 'dash_scope',
