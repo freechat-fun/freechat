@@ -150,6 +150,7 @@ export class LiveMediaClient {
   private dashScopeSessionCreated = false;
   private dashScopeUpdateSent = false;
   private dashScopeMediaStarted = false;
+  private dashScopeServerConfigured = false;
   private dashScopeSessionConfig: Record<string, unknown> | null = null;
   private dashScopeAssistantTextById: Map<string, string> = new Map();
   private dashScopeConnectTimer: number | null = null;
@@ -392,6 +393,7 @@ export class LiveMediaClient {
     this.dashScopeSessionCreated = false;
     this.dashScopeUpdateSent = false;
     this.dashScopeMediaStarted = false;
+    this.dashScopeServerConfigured = false;
     this.dashScopeSessionConfig = null;
     this.dashScopeAssistantTextById.clear();
     if (this.dashScopeConnectTimer !== null) {
@@ -429,8 +431,12 @@ export class LiveMediaClient {
         window.clearTimeout(this.disconnectGraceTimer);
         this.disconnectGraceTimer = null;
       }
-      this.tryInitializeDashScopeModel();
-      this.scheduleDashScopeInitFallback();
+      if (this.dashScopeServerConfigured) {
+        this.tryStartServerConfiguredDashScopeMedia();
+      } else {
+        this.tryInitializeDashScopeModel();
+        this.scheduleDashScopeInitFallback();
+      }
     };
 
     const handleDisconnectedState = () => {
@@ -491,6 +497,7 @@ export class LiveMediaClient {
     };
 
     // DashScope WebRTC requires transceivers negotiated first, with tracks attached only after session.updated.
+    // Qwen-Audio-Live (qwen-audio-4-live) also requires an m=video section in the Offer SDP even for audio-only calls.
     const audioTransceiver = pc.addTransceiver('audio', {
       direction: 'sendrecv',
     });
@@ -500,6 +507,10 @@ export class LiveMediaClient {
         direction: 'sendonly',
       });
       this.dashScopeVideoSender = videoTransceiver.sender;
+    } else {
+      pc.addTransceiver('video', {
+        direction: 'recvonly',
+      });
     }
 
     // Listen for server-created DataChannel (DashScope pushes events on "txt") as well as client channel.
@@ -540,8 +551,12 @@ export class LiveMediaClient {
       ) {
         this.dashScopeEventChannel = channel;
       }
-      this.tryInitializeDashScopeModel();
-      this.scheduleDashScopeInitFallback();
+      if (this.dashScopeServerConfigured) {
+        this.tryStartServerConfiguredDashScopeMedia();
+      } else {
+        this.tryInitializeDashScopeModel();
+        this.scheduleDashScopeInitFallback();
+      }
     };
     channel.onopen = onOpen;
     channel.onmessage = ({ data }) => {
@@ -579,15 +594,26 @@ export class LiveMediaClient {
         message: 'Missing WebRTC SDP answer from DashScope.',
       };
     }
-    this.dashScopeSessionConfig = admission.sessionConfig ?? {};
+    const hasClientSessionConfig = Boolean(
+      admission.sessionConfig && Object.keys(admission.sessionConfig).length > 0
+    );
+    this.dashScopeServerConfigured =
+      Boolean(admission.sidebandActive) && !hasClientSessionConfig;
+    this.dashScopeSessionConfig = hasClientSessionConfig
+      ? (admission.sessionConfig ?? {})
+      : null;
     const normalizedAnswer =
       admission.answerSdp.trim().replace(/\r?\n/g, '\r\n') + '\r\n';
     await this.pc.setRemoteDescription({
       type: 'answer',
       sdp: normalizedAnswer,
     });
-    this.tryInitializeDashScopeModel();
-    this.scheduleDashScopeInitFallback();
+    if (this.dashScopeServerConfigured) {
+      this.tryStartServerConfiguredDashScopeMedia();
+    } else {
+      this.tryInitializeDashScopeModel();
+      this.scheduleDashScopeInitFallback();
+    }
 
     if (this.dashScopeConnectTimer !== null) {
       window.clearTimeout(this.dashScopeConnectTimer);
@@ -604,9 +630,27 @@ export class LiveMediaClient {
         .join(',');
       this.emitError(
         'LIVE_CONNECT_TIMEOUT',
-        `DashScope WebRTC connection timed out (conn=${conn}, ice=${ice}, dc=${dcStates || 'none'}, created=${this.dashScopeSessionCreated}, updated=${this.dashScopeUpdateSent}).`
+        `DashScope WebRTC connection timed out (conn=${conn}, ice=${ice}, dc=${dcStates || 'none'}, serverConfigured=${this.dashScopeServerConfigured}, created=${this.dashScopeSessionCreated}, updated=${this.dashScopeUpdateSent}).`
       );
     }, 15000);
+  }
+
+  private tryStartServerConfiguredDashScopeMedia(): void {
+    if (
+      this.disposed ||
+      !this.dashScopeServerConfigured ||
+      this.dashScopeMediaStarted ||
+      !this.pc?.remoteDescription
+    ) {
+      return;
+    }
+    if (
+      !this.isDashScopeTransportReady() ||
+      !this.pickDashScopeEventChannel()
+    ) {
+      return;
+    }
+    void this.startSendingDashScopeMedia();
   }
 
   private pickDashScopeEventChannel(): RTCDataChannel | null {
@@ -749,9 +793,36 @@ export class LiveMediaClient {
       if (type === 'session.created') {
         this.dashScopeSessionCreated = true;
         this.dashScopeEventChannel = channel;
-        this.tryInitializeDashScopeModel();
+        if (!this.dashScopeServerConfigured) {
+          this.tryInitializeDashScopeModel();
+        }
       } else if (type === 'session.updated') {
         void this.startSendingDashScopeMedia();
+      } else if (type === 'session.input_transcript.delta') {
+        this.appendStreamingCaption('user', String(msg.delta || ''), eventId);
+      } else if (type === 'session.output_transcript.delta') {
+        this.appendStreamingCaption(
+          'assistant',
+          String(msg.delta || ''),
+          eventId
+        );
+      } else if (type === 'session.input_transcript.done') {
+        this.activeUserCaptionId = null;
+        this.activeUserCaptionText = '';
+      } else if (type === 'session.output_transcript.done') {
+        this.activeAssistantCaptionId = null;
+        this.activeAssistantCaptionText = '';
+        this.callbacks.onAssistantSpeaking?.(false);
+      } else if (type === 'session.closed') {
+        this.cleanupMediaAndTransport();
+        if (!this.disposed) {
+          this.setPhase('ended');
+          this.callbacks.onEnded?.(
+            typeof msg.reason === 'string' && msg.reason
+              ? msg.reason
+              : 'PROVIDER_CLOSED'
+          );
+        }
       } else if (type === 'error') {
         if (this.dashScopeConnectTimer !== null) {
           window.clearTimeout(this.dashScopeConnectTimer);
@@ -1610,7 +1681,9 @@ export class LiveMediaClient {
           : 'response.cancel',
       });
     } else if (this.admission?.provider === 'dash_scope') {
-      this.sendDashScopeEvent({ type: 'response.cancel' });
+      if (!this.dashScopeServerConfigured) {
+        this.sendDashScopeEvent({ type: 'response.cancel' });
+      }
     }
     this.callbacks.onAssistantSpeaking?.(false);
     await this.sendControl('stopPlayback').catch(() => {});
@@ -1815,6 +1888,7 @@ export class LiveMediaClient {
     this.dashScopeSessionCreated = false;
     this.dashScopeUpdateSent = false;
     this.dashScopeMediaStarted = false;
+    this.dashScopeServerConfigured = false;
     this.dashScopeSessionConfig = null;
     this.dashScopeAssistantTextById.clear();
     try {

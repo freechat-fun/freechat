@@ -312,6 +312,9 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         if (StringUtils.isBlank(command.offerSdp())) {
             throw LiveException.badRequest("LIVE_OFFER_SDP_REQUIRED", "offerSdp is required for DashScope WebRTC Live");
         }
+        if (isDashScopeAudioLiveModel(command.modelName())) {
+            return openDashScopeAudioLiveSession(command, listener);
+        }
         String endpointUrl = resolveDashScopeWebRtcUrl(command.baseUrl(), command.modelName());
         String answerSdp;
         Instant expiresAt = Instant.now().plusSeconds(900);
@@ -349,6 +352,32 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         return new DashScopeWebRtcConnection(providerSessionId, answerSdp, expiresAt, sessionConfig, listener);
     }
 
+    private SidebandConnection openDashScopeAudioLiveSession(
+            SessionCreateCommand command, SidebandEventListener listener) {
+        String wsUrl = resolveDashScopeLiveWebSocketUrl(command.baseUrl(), command.modelName());
+        if (wsUrl.contains("://dashscope.aliyuncs.com/") || wsUrl.contains("://dashscope-intl.aliyuncs.com/")) {
+            throw LiveException.badRequest(
+                    "LIVE_ENDPOINT_REQUIRED",
+                    "DashScope Qwen-Audio-Live requires your regional Bailian workspace endpoint"
+                            + " (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or"
+                            + " https://<WorkspaceId>.ap-southeast-1.maas.aliyuncs.com) in Custom Base URL");
+        }
+        Instant expiresAt = Instant.now().plusSeconds(900);
+        Map<String, Object> sessionConfig = buildDashScopeAudioLiveSessionConfig(command);
+        DashScopeAudioLiveSidebandConnection conn = new DashScopeAudioLiveSidebandConnection(
+                "dashscope_live_" + command.liveId(), expiresAt, listener);
+        conn.connectAndHandshake(wsUrl, command.apiKeySecret(), sessionConfig);
+        return conn;
+    }
+
+    static boolean isDashScopeAudioLiveModel(String modelName) {
+        if (StringUtils.isBlank(modelName)) {
+            return false;
+        }
+        String lower = modelName.trim().toLowerCase(Locale.ROOT);
+        return lower.startsWith("qwen-audio-") && lower.endsWith("-live");
+    }
+
     static String resolveDashScopeWebRtcUrl(String baseUrl, String modelName) {
         String root = trimTrailingSlash(StringUtils.defaultIfBlank(baseUrl, "https://dashscope.aliyuncs.com"));
         String lower = root.toLowerCase(Locale.ROOT);
@@ -364,13 +393,35 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         return root + "/api/v1/webrtc/realtime?model=" + urlEncode(modelName);
     }
 
+    static String resolveDashScopeLiveWebSocketUrl(String baseUrl, String modelName) {
+        String root = toWebSocketUrl(
+                trimTrailingSlash(StringUtils.defaultIfBlank(baseUrl, "https://dashscope.aliyuncs.com")));
+        String lower = root.toLowerCase(Locale.ROOT);
+        if (lower.contains("/api-ws/v1/live")) {
+            if (lower.contains("model=")) {
+                return root;
+            }
+            return root + (root.contains("?") ? "&" : "?") + "model=" + urlEncode(modelName);
+        }
+        int webrtcIdx = lower.indexOf("/api/v1/webrtc/realtime");
+        if (webrtcIdx >= 0) {
+            return root.substring(0, webrtcIdx) + "/api-ws/v1/live?model=" + urlEncode(modelName);
+        }
+        if (lower.endsWith("/api/v1")) {
+            return root.substring(0, root.length() - "/api/v1".length())
+                    + "/api-ws/v1/live?model="
+                    + urlEncode(modelName);
+        }
+        if (lower.endsWith("/api-ws/v1")) {
+            return root + "/live?model=" + urlEncode(modelName);
+        }
+        return root + "/api-ws/v1/live?model=" + urlEncode(modelName);
+    }
+
     static Map<String, Object> buildDashScopeSessionConfig(SessionCreateCommand command) {
-        boolean isAudioOnly = command.modelName() != null
-                && command.modelName().toLowerCase(Locale.ROOT).startsWith("qwen-audio");
         Map<String, Object> session = new LinkedHashMap<>();
-        session.put("modalities", isAudioOnly ? List.of("audio", "text") : List.of("text", "audio"));
-        String defaultVoice = isAudioOnly ? "longanqian_v3.1" : "Tina";
-        session.put("voice", StringUtils.defaultIfBlank(command.voice(), defaultVoice));
+        session.put("modalities", List.of("text", "audio"));
+        session.put("voice", StringUtils.defaultIfBlank(command.voice(), "Tina"));
         if (StringUtils.isNotBlank(command.instructionsSeed())) {
             session.put("instructions", command.instructionsSeed());
         }
@@ -383,8 +434,20 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
                     default -> 800;
                 };
         session.put("turn_detection", Map.of("type", "server_vad", "silence_duration_ms", silenceMs));
-        if (isAudioOnly) {
-            session.put("enable_speech_emotion", true);
+        return session;
+    }
+
+    static Map<String, Object> buildDashScopeAudioLiveSessionConfig(SessionCreateCommand command) {
+        Map<String, Object> session = new LinkedHashMap<>();
+        session.put("model", "beta");
+        session.put("modalities", List.of("text", "audio"));
+        session.put("voice", StringUtils.defaultIfBlank(command.voice(), "zhixia"));
+        session.put("delegation", Map.of("type", "none"));
+        if (StringUtils.isNotBlank(command.instructionsSeed())) {
+            session.put("instructions", command.instructionsSeed());
+        }
+        if (StringUtils.isNotBlank(command.offerSdp())) {
+            session.put("transport", Map.of("type", "rtc", "sdp", normalizeSdp(command.offerSdp())));
         }
         return session;
     }
@@ -870,6 +933,305 @@ public class MultiProviderLiveAdapter implements LiveProviderAdapter {
         @Override
         public void close() {
             sendClose("CLOSED");
+        }
+    }
+
+    /**
+     * Control WebSocket + WebRTC sideband connection for DashScope Qwen-Audio-Live ({@code qwen-audio-4-live}).
+     * Performs SDP negotiation via {@code session.update} ({@code transport.type=rtc}) over
+     * {@code /api-ws/v1/live}, then keeps the control WebSocket open for transcripts, usage, and clean close.
+     */
+    private final class DashScopeAudioLiveSidebandConnection implements SidebandConnection {
+        private final AtomicReference<String> providerSessionIdRef;
+        private final Instant expiresAt;
+        private final SidebandEventListener listener;
+        private final Instant openedAt = Instant.now();
+        private final AtomicBoolean sidebandActive = new AtomicBoolean(false);
+        private final AtomicBoolean closed = new AtomicBoolean(false);
+        private final AtomicLong providerSeq = new AtomicLong(0L);
+        private final AtomicReference<WebSocket> webSocketRef = new AtomicReference<>();
+        private final AtomicReference<ClientConnectionMaterial> materialRef = new AtomicReference<>();
+        private final CompletableFuture<ClientConnectionMaterial> handshakeFuture = new CompletableFuture<>();
+
+        DashScopeAudioLiveSidebandConnection(
+                String fallbackSessionId, Instant expiresAt, SidebandEventListener listener) {
+            this.providerSessionIdRef = new AtomicReference<>(fallbackSessionId);
+            this.expiresAt = expiresAt;
+            this.listener = listener;
+        }
+
+        void connectAndHandshake(String wsUrl, String apiKey, Map<String, Object> sessionConfig) {
+            String xSessionId = "sess_" + UUID.randomUUID().toString().replace("-", "");
+            StringBuilder frameBuffer = new StringBuilder();
+            WebSocket ws;
+            try {
+                ws = httpClient
+                        .newWebSocketBuilder()
+                        .connectTimeout(WS_CONNECT_TIMEOUT)
+                        .header("Authorization", "Bearer " + apiKey)
+                        .header("X-Session-Id", xSessionId)
+                        .buildAsync(URI.create(wsUrl), new WebSocket.Listener() {
+                            @Override
+                            public void onOpen(WebSocket webSocket) {
+                                sidebandActive.set(true);
+                                webSocket.request(1);
+                            }
+
+                            @Override
+                            public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+                                frameBuffer.append(data);
+                                if (last) {
+                                    String payload = frameBuffer.toString();
+                                    frameBuffer.setLength(0);
+                                    handleIncomingFrame(payload);
+                                }
+                                webSocket.request(1);
+                                return null;
+                            }
+
+                            @Override
+                            public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
+                                sidebandActive.set(false);
+                                if (!handshakeFuture.isDone()) {
+                                    handshakeFuture.completeExceptionally(new LiveException(
+                                            502,
+                                            "LIVE_CONNECT_FAILED",
+                                            "DashScope Qwen-Audio-Live closed during handshake (status="
+                                                    + statusCode
+                                                    + (StringUtils.isNotBlank(reason) ? ", " + reason : "")
+                                                    + ")"));
+                                } else if (closed.compareAndSet(false, true)) {
+                                    listener.onSessionClosed(
+                                            elapsedSeconds(), StringUtils.defaultIfBlank(reason, "SIDEBAND_CLOSED"));
+                                }
+                                return CompletableFuture.completedFuture(null);
+                            }
+
+                            @Override
+                            public void onError(WebSocket webSocket, Throwable error) {
+                                sidebandActive.set(false);
+                                String msg = error == null ? "sideband_error" : error.getMessage();
+                                if (!handshakeFuture.isDone()) {
+                                    handshakeFuture.completeExceptionally(new LiveException(
+                                            502,
+                                            "LIVE_CONNECT_FAILED",
+                                            "DashScope Qwen-Audio-Live WebSocket error: " + msg));
+                                } else if (!closed.get()) {
+                                    listener.onSidebandDisconnected(msg);
+                                }
+                            }
+                        })
+                        .get(WS_CONNECT_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+                webSocketRef.set(ws);
+                sidebandActive.set(true);
+            } catch (Exception ex) {
+                Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                String msg = StringUtils.defaultIfBlank(cause.getMessage(), ex.getMessage());
+                if (msg != null && (msg.contains("401") || msg.contains("403"))) {
+                    throw new LiveException(
+                            401, "LIVE_AUTH_FAILED", "DashScope Qwen-Audio-Live authentication failed: " + msg);
+                }
+                if (msg != null && msg.contains("429")) {
+                    throw new LiveException(
+                            429, "LIVE_RATE_LIMITED", "DashScope Qwen-Audio-Live rate limited: " + msg);
+                }
+                throw new LiveException(
+                        502, "LIVE_CONNECT_FAILED", "DashScope Qwen-Audio-Live WebSocket handshake failed: " + msg);
+            }
+
+            try {
+                Map<String, Object> updateEvent = new LinkedHashMap<>();
+                updateEvent.put("type", "session.update");
+                updateEvent.put("event_id", "evt_" + UUID.randomUUID().toString().replace("-", ""));
+                updateEvent.put("session", sessionConfig);
+                ws.sendText(mapper.writeValueAsString(updateEvent), true).get(5, TimeUnit.SECONDS);
+
+                ClientConnectionMaterial material =
+                        handshakeFuture.get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+                materialRef.set(material);
+            } catch (Exception ex) {
+                close();
+                Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                if (cause instanceof LiveException le) {
+                    throw le;
+                }
+                throw new LiveException(
+                        502,
+                        "LIVE_CONNECT_FAILED",
+                        "DashScope Qwen-Audio-Live session negotiation failed: " + cause.getMessage());
+            }
+        }
+
+        private void handleIncomingFrame(String payload) {
+            try {
+                JsonNode msg = mapper.readTree(payload);
+                String type = msg.path("type").asText("");
+                String eventId = msg.path("event_id").asText(UUID.randomUUID().toString());
+                long nowMs = Duration.between(openedAt, Instant.now()).toMillis();
+
+                switch (type) {
+                    case "session.updated" -> {
+                        if (!handshakeFuture.isDone()) {
+                            JsonNode sessionNode = msg.path("session");
+                            String remoteSessionId = sessionNode.path("id").asText("");
+                            if (StringUtils.isNotBlank(remoteSessionId)) {
+                                providerSessionIdRef.set(remoteSessionId);
+                            }
+                            String answerSdp = normalizeSdp(
+                                    sessionNode.path("transport").path("sdp").asText(""));
+                            if (StringUtils.isBlank(answerSdp) || !answerSdp.startsWith("v=0")) {
+                                handshakeFuture.completeExceptionally(new LiveException(
+                                        502,
+                                        "LIVE_PROVIDER_ERROR",
+                                        "DashScope Qwen-Audio-Live session.updated missing valid Answer SDP"));
+                                return;
+                            }
+                            ClientConnectionMaterial material =
+                                    new ClientConnectionMaterial(answerSdp, null, expiresAt, true, null, null);
+                            materialRef.set(material);
+                            handshakeFuture.complete(material);
+                        }
+                    }
+                    case "error" -> {
+                        JsonNode errNode = msg.path("error");
+                        String code = errNode.path("code").asText("");
+                        String errMsg = errNode.path("message").asText("DashScope Qwen-Audio-Live error");
+                        if (!handshakeFuture.isDone()) {
+                            int status = "invalid_value".equalsIgnoreCase(code)
+                                            || "invalid_request_error"
+                                                    .equalsIgnoreCase(errNode.path("type").asText(""))
+                                    ? 400
+                                    : 502;
+                            String liveCode = status == 400 ? "LIVE_PROVIDER_REJECTED" : "LIVE_PROVIDER_ERROR";
+                            handshakeFuture.completeExceptionally(new LiveException(
+                                    status,
+                                    liveCode,
+                                    "DashScope Qwen-Audio-Live rejected session: " + errMsg
+                                            + (StringUtils.isNotBlank(code) ? " (" + code + ")" : "")));
+                        } else {
+                            log.warn("DashScope Qwen-Audio-Live runtime error ({}): {}", code, errMsg);
+                        }
+                    }
+                    case "session.input_transcript.delta" -> {
+                        String delta = msg.path("delta").asText("");
+                        if (StringUtils.isNotEmpty(delta)) {
+                            long startMs = msg.path("start_ms").asLong(nowMs);
+                            long endMs = msg.path("end_ms").asLong(nowMs);
+                            listener.onTranscriptDelta(eventId, "user", startMs, endMs, delta);
+                        }
+                    }
+                    case "session.output_transcript.delta" -> {
+                        String delta = msg.path("delta").asText("");
+                        if (StringUtils.isNotEmpty(delta)) {
+                            long startMs = msg.path("start_ms").asLong(nowMs);
+                            long endMs = msg.path("end_ms").asLong(nowMs);
+                            listener.onTranscriptDelta(eventId, "assistant", startMs, endMs, delta);
+                        }
+                    }
+                    case "session.usage.updated" -> {
+                        BigDecimal usage = extractUsageSeconds(msg);
+                        if (usage != null) {
+                            listener.onUsageUpdated(providerSeq.incrementAndGet(), usage);
+                        }
+                    }
+                    case "session.closed" -> {
+                        String reason = msg.path("reason").asText("PROVIDER_CLOSED");
+                        if (!handshakeFuture.isDone()) {
+                            handshakeFuture.completeExceptionally(new LiveException(
+                                    502,
+                                    "LIVE_CONNECT_FAILED",
+                                    "DashScope Qwen-Audio-Live closed before session.updated: " + reason));
+                        } else if (closed.compareAndSet(false, true)) {
+                            BigDecimal usage = extractUsageSeconds(msg);
+                            listener.onSessionClosed(usage != null ? usage : elapsedSeconds(), reason);
+                        }
+                    }
+                    default -> {
+                        // Ignore session.created, session.output_audio.delta (handled via WebRTC audio track), etc.
+                    }
+                }
+            } catch (Exception ex) {
+                log.debug("Failed to parse DashScope Qwen-Audio-Live frame: {}", ex.getMessage());
+            }
+        }
+
+        private BigDecimal extractUsageSeconds(JsonNode msg) {
+            JsonNode seconds = msg.path("usage").path("seconds");
+            if (seconds.isNumber()) {
+                return BigDecimal.valueOf(seconds.asDouble()).setScale(3, RoundingMode.HALF_UP);
+            }
+            return null;
+        }
+
+        private BigDecimal elapsedSeconds() {
+            long ms = Math.max(0L, Duration.between(openedAt, Instant.now()).toMillis());
+            return BigDecimal.valueOf(ms).divide(BigDecimal.valueOf(1000L), 3, RoundingMode.HALF_UP);
+        }
+
+        private void sendJson(Map<String, Object> body) {
+            WebSocket ws = webSocketRef.get();
+            if (ws == null || ws.isOutputClosed()) {
+                return;
+            }
+            try {
+                ws.sendText(mapper.writeValueAsString(body), true);
+            } catch (Exception ex) {
+                log.debug("Failed to send DashScope Qwen-Audio-Live message: {}", ex.getMessage());
+            }
+        }
+
+        @Override
+        public String providerSessionId() {
+            return providerSessionIdRef.get();
+        }
+
+        @Override
+        public boolean isSidebandActive() {
+            return sidebandActive.get();
+        }
+
+        @Override
+        public ClientConnectionMaterial clientMaterial() {
+            return materialRef.get();
+        }
+
+        @Override
+        public AppendResult append(AppendKind kind, String text, int estimatedTokens) {
+            String eventId = "evt_" + UUID.randomUUID().toString().replace("-", "");
+            if (kind == AppendKind.INSTRUCTIONS) {
+                sendJson(Map.of("event_id", eventId, "type", "session.update", "session", Map.of("instructions", text)));
+            } else {
+                sendJson(Map.of("event_id", eventId, "type", "session.commentary.append", "content", text));
+            }
+            return new AppendResult(true, eventId, null);
+        }
+
+        @Override
+        public void stopPlayback() {
+            // Native full-duplex voice interaction interrupts automatically on user speech.
+        }
+
+        @Override
+        public void sendClose(String reason) {
+            sendJson(Map.of(
+                    "event_id", "evt_" + UUID.randomUUID().toString().replace("-", ""), "type", "session.close"));
+            close();
+            if (closed.compareAndSet(false, true)) {
+                listener.onSessionClosed(elapsedSeconds(), StringUtils.defaultIfBlank(reason, "SERVER_CLOSED"));
+            }
+        }
+
+        @Override
+        public void close() {
+            sidebandActive.set(false);
+            WebSocket ws = webSocketRef.getAndSet(null);
+            if (ws != null && !ws.isOutputClosed()) {
+                try {
+                    ws.sendClose(WebSocket.NORMAL_CLOSURE, "closed");
+                } catch (Exception ignored) {
+                    // Best-effort close.
+                }
+            }
         }
     }
 }

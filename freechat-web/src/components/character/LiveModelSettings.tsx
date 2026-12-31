@@ -75,6 +75,14 @@ export default function LiveModelSettings({
     'medium',
     'high',
   ];
+  const isQwenAudioLive =
+    capability?.provider === 'dash_scope' &&
+    Boolean(capability?.name?.toLowerCase().startsWith('qwen-audio-')) &&
+    Boolean(capability?.name?.toLowerCase().endsWith('-live'));
+  const isAudioOnlyCapability =
+    Boolean(capability) &&
+    !capability?.supportsVideoInput &&
+    !capability?.supportsScreenShare;
 
   return (
     <ConfirmModal
@@ -110,18 +118,28 @@ export default function LiveModelSettings({
             value={voice}
             onChange={(event) => setVoice(event.target.value)}
           >
-            {voices.map((v) => (
-              <MenuItem key={v.id} value={v.id}>
-                {v.description ? `${v.name} — ${v.description}` : v.name}
-              </MenuItem>
-            ))}
-            {voices.length === 0 && (
-              <MenuItem value={voice}>{voice}</MenuItem>
-            )}
+            {voices.map((v) => {
+              const localizedName = t(`liveVoice_${v.id}_name`, {
+                defaultValue: v.name,
+              });
+              const localizedDesc = v.description
+                ? t(`liveVoice_${v.id}_desc`, {
+                    defaultValue: v.description,
+                  })
+                : '';
+              return (
+                <MenuItem key={v.id} value={v.id}>
+                  {localizedDesc
+                    ? `${localizedName} — ${localizedDesc}`
+                    : localizedName}
+                </MenuItem>
+              );
+            })}
+            {voices.length === 0 && <MenuItem value={voice}>{voice}</MenuItem>}
           </Select>
         </FormControl>
 
-        <FormControl size="small" fullWidth>
+        <FormControl size="small" fullWidth disabled={isQwenAudioLive}>
           <InputLabel id="live-eagerness-select-label">
             {t('Speech Eagerness')}
           </InputLabel>
@@ -137,12 +155,16 @@ export default function LiveModelSettings({
           >
             {eagernessOptions.map((opt) => (
               <MenuItem key={opt} value={opt}>
-                {opt}
+                {t(`liveSpeechEagerness_${opt}`, { defaultValue: opt })}
               </MenuItem>
             ))}
           </Select>
           <FormHelperText>
-            {t('Takes effect when starting a new Live call.')}
+            {isQwenAudioLive
+              ? t(
+                  'This model uses native full-duplex semantic turn detection automatically.'
+                )
+              : t('Takes effect when starting a new Live call.')}
           </FormHelperText>
         </FormControl>
 
@@ -169,6 +191,14 @@ export default function LiveModelSettings({
             onChange={() => setEnableScreenShare(!enableScreenShare)}
           />
         </DynamicFlexBox>
+
+        {isAudioOnlyCapability && (
+          <FormHelperText sx={{ mt: -1 }}>
+            {t(
+              'This model supports realtime audio only; video input and screen sharing are unavailable.'
+            )}
+          </FormHelperText>
+        )}
 
         <DynamicFlexBox>
           <Typography variant="body2">
@@ -199,13 +229,17 @@ export default function LiveModelSettings({
           value={baseUrl}
           onChange={(event) => setBaseUrl(event.target.value)}
           helperText={
-            capability?.provider === 'dash_scope'
+            isQwenAudioLive
               ? t(
-                  'Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.'
+                  'Required for Qwen-Audio-4-Live. Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1).'
                 )
-              : t(
-                  'Optional. Must be an HTTPS endpoint on the platform allowlist.'
-                )
+              : capability?.provider === 'dash_scope'
+                ? t(
+                    'Enter your regional Bailian workspace endpoint (e.g. https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com or ap-southeast-1) or full WebRTC HTTPS URL.'
+                  )
+                : t(
+                    'Optional. Must be an HTTPS endpoint on the platform allowlist.'
+                  )
           }
           fullWidth
         />
