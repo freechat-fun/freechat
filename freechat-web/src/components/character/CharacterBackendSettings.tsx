@@ -675,7 +675,31 @@ const CharacterBackendSettings = forwardRef<
                       ...prev,
                       baseUrl: undefined,
                       voice: nextCap?.defaultVoice ?? undefined,
+                      enableVideoInput:
+                        Boolean(nextCap?.supportsVideoInput) &&
+                        Boolean(prev.enableVideoInput),
+                      enableScreenShare:
+                        Boolean(nextCap?.supportsScreenShare) &&
+                        Boolean(prev.enableScreenShare),
                     }));
+                  } else if (nextCap) {
+                    setLiveParams((prev) => {
+                      const voiceStillValid =
+                        prev.voice &&
+                        nextCap.voices.some((v) => v.id === prev.voice);
+                      return {
+                        ...prev,
+                        voice: voiceStillValid
+                          ? prev.voice
+                          : (nextCap.defaultVoice ?? undefined),
+                        enableVideoInput:
+                          Boolean(nextCap.supportsVideoInput) &&
+                          Boolean(prev.enableVideoInput),
+                        enableScreenShare:
+                          Boolean(nextCap.supportsScreenShare) &&
+                          Boolean(prev.enableScreenShare),
+                      };
+                    });
                   }
                 }}
               >

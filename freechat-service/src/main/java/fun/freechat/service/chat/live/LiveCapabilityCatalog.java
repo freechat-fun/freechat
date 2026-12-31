@@ -153,72 +153,67 @@ public class LiveCapabilityCatalog {
             new VoiceOption("Ryan", "Ryan (甜茶)", List.of("zh-CN", "en"), "Male · Dramatic high-energy voice"),
             new VoiceOption("Lenn", "Lenn (莱恩)", List.of("zh-CN", "en"), "Male · Composed cool youthful voice"));
 
-    private static final List<VoiceOption> DASHSCOPE_AUDIO_31_VOICES = List.of(
+    private static final List<VoiceOption> DASHSCOPE_AUDIO_4_LIVE_VOICES = List.of(
             new VoiceOption(
-                    "longanqian_v3.1",
-                    "龙安倩 (longanqian_v3.1)",
+                    "zhixia",
+                    "Zhixia (知夏)",
                     List.of("zh-CN", "en"),
-                    "Female · Natural expressive voice (default)"),
+                    "Female · Friendly candid natural humorous voice (default)"),
             new VoiceOption(
-                    "longanlingxin_v3.1",
-                    "龙安灵心 (longanlingxin_v3.1)",
+                    "yunshu",
+                    "Yunshu (云舒)",
                     List.of("zh-CN", "en"),
-                    "Female · Gentle warm companion voice"),
+                    "Female · Composed intellectual clear voice"),
             new VoiceOption(
-                    "longanhuan_v3.1",
-                    "龙安欢 (longanhuan_v3.1)",
-                    List.of("zh-CN", "en", "ko"),
-                    "Female · Cheerful lively voice"),
-            new VoiceOption(
-                    "xieshurou_v3.1",
-                    "谢舒柔 (xieshurou_v3.1)",
+                    "xiaoman",
+                    "Xiaoman (小满)",
                     List.of("zh-CN", "en"),
-                    "Female · Soft intellectual natural voice"),
+                    "Female · Bright warm cheerful sincere voice"),
             new VoiceOption(
-                    "yeqinghe_v3.1", "叶清禾 (yeqinghe_v3.1)", List.of("zh-CN", "en"), "Female · Friendly tender voice"),
-            new VoiceOption(
-                    "xuxiaoqiao_v3.1",
-                    "徐小俏 (xuxiaoqiao_v3.1)",
+                    "wanfeng",
+                    "Wanfeng (晚风)",
                     List.of("zh-CN", "en"),
-                    "Female · Playful natural voice"),
+                    "Female · Gentle caring patient voice"),
             new VoiceOption(
-                    "anyuqing_v3.1", "安语晴 (anyuqing_v3.1)", List.of("zh-CN", "en"), "Female · Sweet bright voice"),
-            new VoiceOption(
-                    "xuyanchu_v3.1",
-                    "许言初 (xuyanchu_v3.1)",
+                    "qingyou",
+                    "Qingyou (青柚)",
                     List.of("zh-CN", "en"),
-                    "Female · Deep magnetic calm voice"),
+                    "Female · Fresh candid articulate voice"),
             new VoiceOption(
-                    "xunanchuan_v3.1",
-                    "许南川 (xunanchuan_v3.1)",
+                    "poxiao",
+                    "Poxiao (破晓)",
                     List.of("zh-CN", "en"),
-                    "Male · Warm affectionate voice"),
+                    "Female · Energetic decisive crisp voice"),
             new VoiceOption(
-                    "anmingyuan_v3.1", "安明远 (anmingyuan_v3.1)", List.of("zh-CN", "en"), "Male · Clear natural voice"),
-            new VoiceOption(
-                    "huozhuoshi_v3.1", "霍拙石 (huozhuoshi_v3.1)", List.of("zh-CN", "en"), "Male · Crisp clear voice"),
-            new VoiceOption(
-                    "longanyang_v3.1",
-                    "龙安洋 (longanyang_v3.1)",
+                    "maiya",
+                    "Maiya (麦芽)",
                     List.of("zh-CN", "en"),
-                    "Male · Cheerful youthful voice"),
+                    "Female · Curious playful witty voice"),
             new VoiceOption(
-                    "longanzhi_v3.1",
-                    "龙安智 (longanzhi_v3.1)",
+                    "tinglan",
+                    "Tinglan (听澜)",
                     List.of("zh-CN", "en"),
-                    "Male · Wise mature steady voice"),
+                    "Female · Attentive delicate empathetic voice"),
             new VoiceOption(
-                    "longanlang_v3.1",
-                    "龙安朗 (longanlang_v3.1)",
+                    "xiyu",
+                    "Xiyu (溪语)",
                     List.of("zh-CN", "en"),
-                    "Male · Crisp clear natural voice"),
+                    "Female · Clear approachable natural voice"),
             new VoiceOption(
-                    "longhan_v3.1", "龙寒 (longhan_v3.1)", List.of("zh-CN", "en"), "Male · Warm affectionate voice"),
-            new VoiceOption(
-                    "longsanshu_v3.1",
-                    "龙三叔 (longsanshu_v3.1)",
+                    "nanchuan",
+                    "Nanchuan (南川)",
                     List.of("zh-CN", "en"),
-                    "Male · Deep steady textured voice"));
+                    "Male · Natural down-to-earth clear voice"),
+            new VoiceOption(
+                    "xuesong",
+                    "Xuesong (雪松)",
+                    List.of("zh-CN", "en"),
+                    "Male · Steady warm composed voice"),
+            new VoiceOption(
+                    "wulong",
+                    "Wulong (乌龙)",
+                    List.of("zh-CN", "en"),
+                    "Male · Seasoned witty humorous calm voice"));
 
     private static final List<String> SPEECH_EAGERNESS = List.of("low", "medium", "high");
 
@@ -238,32 +233,18 @@ public class LiveCapabilityCatalog {
                     "Tina",
                     LiveParams.DEFAULT_SPEECH_EAGERNESS),
             new LiveModelCapability(
-                    "[dash_scope]qwen-audio-3.1-realtime-flash|live",
+                    "[dash_scope]qwen-audio-4-live|live",
                     "dash_scope",
-                    "qwen-audio-3.1-realtime-flash",
+                    "qwen-audio-4-live",
                     ModelType.LIVE.text(),
                     "https://dashscope.aliyuncs.com",
                     true,
                     false,
                     false,
                     false,
-                    DASHSCOPE_AUDIO_31_VOICES,
+                    DASHSCOPE_AUDIO_4_LIVE_VOICES,
                     SPEECH_EAGERNESS,
-                    "longanqian_v3.1",
-                    LiveParams.DEFAULT_SPEECH_EAGERNESS),
-            new LiveModelCapability(
-                    "[dash_scope]qwen-audio-3.1-realtime-plus|live",
-                    "dash_scope",
-                    "qwen-audio-3.1-realtime-plus",
-                    ModelType.LIVE.text(),
-                    "https://dashscope.aliyuncs.com",
-                    true,
-                    false,
-                    false,
-                    false,
-                    DASHSCOPE_AUDIO_31_VOICES,
-                    SPEECH_EAGERNESS,
-                    "longanqian_v3.1",
+                    "zhixia",
                     LiveParams.DEFAULT_SPEECH_EAGERNESS),
             new LiveModelCapability(
                     "[open_ai]gpt-live-1.2|live",

@@ -294,7 +294,11 @@ class HarnessC6LiveUnitTest {
         LiveEndpointValidator validator = new LiveEndpointValidator(props);
 
         var dashCaps = catalog.listCapabilities("dash_scope");
-        assertEquals(3, dashCaps.size());
+        assertEquals(2, dashCaps.size());
+        assertEquals("[dash_scope]qwen3.8-omni-flash-realtime|live", dashCaps.get(0).modelId());
+        assertEquals("[dash_scope]qwen-audio-4-live|live", dashCaps.get(1).modelId());
+        assertTrue(catalog.findByModelId("[dash_scope]qwen-audio-3.1-realtime-flash|live").isEmpty());
+        assertTrue(catalog.findByModelId("[dash_scope]qwen-audio-3.1-realtime-plus|live").isEmpty());
 
         var omni = catalog.findByModelId("[dash_scope]qwen3.8-omni-flash-realtime|live")
                 .orElseThrow();
@@ -303,12 +307,18 @@ class HarnessC6LiveUnitTest {
         assertTrue(omni.supportsScreenShare());
         assertEquals("Tina", omni.defaultVoice());
 
-        var audioFlash = catalog.findByModelId("[dash_scope]qwen-audio-3.1-realtime-flash|live")
+        var audio4Live = catalog.findByModelId("[dash_scope]qwen-audio-4-live|live")
                 .orElseThrow();
-        assertTrue(audioFlash.supportsAudioInput());
-        assertFalse(audioFlash.supportsVideoInput());
-        assertFalse(audioFlash.supportsScreenShare());
-        assertEquals("longanqian_v3.1", audioFlash.defaultVoice());
+        assertTrue(audio4Live.supportsAudioInput());
+        assertFalse(audio4Live.supportsVideoInput());
+        assertFalse(audio4Live.supportsScreenShare());
+        assertFalse(audio4Live.supportsClientDelegation());
+        assertEquals("zhixia", audio4Live.defaultVoice());
+        assertEquals(12, audio4Live.voices().size());
+        assertTrue(audio4Live.voices().stream().anyMatch(v -> "wulong".equals(v.id())));
+        assertTrue(audio4Live.voices().stream().anyMatch(v -> "nanchuan".equals(v.id())));
+        assertTrue(audio4Live.voices().stream().anyMatch(v -> "xiaoman".equals(v.id())));
+        assertTrue(audio4Live.voices().stream().anyMatch(v -> "yunshu".equals(v.id())));
 
         // Regional Bailian workspace endpoints & full WebRTC URLs pass SSRF allowlist
         assertDoesNotThrow(() -> validator.validateProvider("dash_scope"));
@@ -322,23 +332,41 @@ class HarnessC6LiveUnitTest {
                 () -> validator.validateBaseUrlOrNull("http://llm-abc123.cn-beijing.maas.aliyuncs.com"));
         assertThrows(LiveException.class, () -> validator.validateBaseUrlOrNull("https://evil.example.com/api"));
 
-        // Endpoint URL resolution supports host-only, /api/v1, full WebRTC path, and pre-attached query
+        // Model protocol detection
+        assertTrue(MultiProviderLiveAdapter.isDashScopeAudioLiveModel("qwen-audio-4-live"));
+        assertFalse(MultiProviderLiveAdapter.isDashScopeAudioLiveModel("qwen3.8-omni-flash-realtime"));
+
+        // Endpoint URL resolution for Omni Realtime HTTP WebRTC
         assertEquals(
                 "https://llm-xyz.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen3.8-omni-flash-realtime",
                 MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
                         "https://llm-xyz.cn-beijing.maas.aliyuncs.com", "qwen3.8-omni-flash-realtime"));
-        assertEquals(
-                "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=qwen-audio-3.1-realtime-flash",
-                MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
-                        "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime",
-                        "qwen-audio-3.1-realtime-flash"));
         assertEquals(
                 "https://llm-xyz.us-east-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=custom",
                 MultiProviderLiveAdapter.resolveDashScopeWebRtcUrl(
                         "https://llm-xyz.us-east-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=custom",
                         "qwen3.8-omni-flash-realtime"));
 
-        // Session config for Omni vs Audio-3.1
+        // Endpoint URL resolution for Qwen-Audio-4-Live Control WebSocket
+        assertEquals(
+                "wss://llm-xyz.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live",
+                MultiProviderLiveAdapter.resolveDashScopeLiveWebSocketUrl(
+                        "https://llm-xyz.cn-beijing.maas.aliyuncs.com", "qwen-audio-4-live"));
+        assertEquals(
+                "wss://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live",
+                MultiProviderLiveAdapter.resolveDashScopeLiveWebSocketUrl(
+                        "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1", "qwen-audio-4-live"));
+        assertEquals(
+                "wss://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live",
+                MultiProviderLiveAdapter.resolveDashScopeLiveWebSocketUrl(
+                        "https://llm-xyz.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/realtime?model=old",
+                        "qwen-audio-4-live"));
+        assertEquals(
+                "wss://llm-xyz.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live",
+                MultiProviderLiveAdapter.resolveDashScopeLiveWebSocketUrl(
+                        "https://llm-xyz.cn-beijing.maas.aliyuncs.com/api-ws/v1/live", "qwen-audio-4-live"));
+
+        // Session config for Omni vs Qwen-Audio-4-Live
         var omniCmd = new LiveProviderAdapter.SessionCreateCommand(
                 "live-1",
                 "dash_scope",
@@ -361,26 +389,29 @@ class HarnessC6LiveUnitTest {
         assertEquals(Map.of("type", "server_vad", "silence_duration_ms", 450), omniSession.get("turn_detection"));
         assertFalse(omniSession.containsKey("enable_speech_emotion"));
 
-        var audioCmd = new LiveProviderAdapter.SessionCreateCommand(
+        var audio4Cmd = new LiveProviderAdapter.SessionCreateCommand(
                 "live-2",
                 "dash_scope",
-                "qwen-audio-3.1-realtime-flash",
+                "qwen-audio-4-live",
                 "https://llm-xyz.cn-beijing.maas.aliyuncs.com",
                 "sk-test",
                 null,
-                "low",
+                "medium",
                 "You are Lily.",
-                "v=0\r\n",
+                "v=0\n",
                 true,
                 false,
                 false,
                 false,
                 false);
-        var audioSession = MultiProviderLiveAdapter.buildDashScopeSessionConfig(audioCmd);
-        assertEquals(List.of("audio", "text"), audioSession.get("modalities"));
-        assertEquals("longanqian_v3.1", audioSession.get("voice"));
-        assertEquals(Boolean.TRUE, audioSession.get("enable_speech_emotion"));
-        assertEquals(Map.of("type", "server_vad", "silence_duration_ms", 1200), audioSession.get("turn_detection"));
+        var audio4Session = MultiProviderLiveAdapter.buildDashScopeAudioLiveSessionConfig(audio4Cmd);
+        assertEquals("beta", audio4Session.get("model"));
+        assertEquals(List.of("text", "audio"), audio4Session.get("modalities"));
+        assertEquals("zhixia", audio4Session.get("voice"));
+        assertEquals("You are Lily.", audio4Session.get("instructions"));
+        assertEquals(Map.of("type", "none"), audio4Session.get("delegation"));
+        assertEquals(Map.of("type", "rtc", "sdp", "v=0\r\n"), audio4Session.get("transport"));
+        assertFalse(audio4Session.containsKey("turn_detection"));
     }
 
     private static AiApiKeyService fakeApiKeyService(Map<String, String> namedKeys) {
