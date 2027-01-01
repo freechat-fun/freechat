@@ -3,6 +3,9 @@ package fun.freechat.config;
 import fun.freechat.util.AppMetaUtils;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -11,15 +14,86 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 
 @Configuration
 @Slf4j
 @SuppressWarnings("unused")
 public class OpenApiConfig {
+    private static final Pattern NUMERIC_SUFFIX_PATTERN = Pattern.compile("_\\d+$");
+    private static final Pattern PATH_PARAM_PATTERN = Pattern.compile("\\{[^/}]+}");
+
+    @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE)
+    public GlobalOpenApiCustomizer deterministicOperationIdCustomizer() {
+        return openApi -> {
+            Paths paths = openApi.getPaths();
+            if (paths == null || paths.isEmpty()) {
+                return;
+            }
+
+            Map<String, List<OperationEntry>> grouped = new LinkedHashMap<>();
+            paths.forEach((path, pathItem) -> {
+                if (pathItem == null) {
+                    return;
+                }
+                pathItem.readOperationsMap().forEach((httpMethod, operation) -> {
+                    if (operation == null || operation.getOperationId() == null) {
+                        return;
+                    }
+                    String baseId = stripNumericSuffix(operation.getOperationId());
+                    grouped.computeIfAbsent(baseId, key -> new ArrayList<>())
+                            .add(new OperationEntry(path, httpMethod, operation));
+                });
+            });
+
+            grouped.forEach((baseId, entries) -> {
+                if (entries.size() <= 1) {
+                    return;
+                }
+                entries.sort(Comparator.comparingInt((OperationEntry e) -> countPathParams(e.path()))
+                        .reversed()
+                        .thenComparing(Comparator.comparingInt(
+                                        (OperationEntry e) -> e.path().length())
+                                .reversed())
+                        .thenComparing(OperationEntry::path)
+                        .thenComparing(e -> e.httpMethod().name()));
+
+                for (int i = 0; i < entries.size(); i++) {
+                    String normalizedId = i == 0 ? baseId : baseId + "_" + i;
+                    entries.get(i).operation().setOperationId(normalizedId);
+                }
+            });
+        };
+    }
+
+    private static String stripNumericSuffix(String operationId) {
+        return NUMERIC_SUFFIX_PATTERN.matcher(operationId).replaceFirst("");
+    }
+
+    private static int countPathParams(String path) {
+        int count = 0;
+        var matcher = PATH_PARAM_PATTERN.matcher(path);
+        while (matcher.find()) {
+            count++;
+        }
+        return count;
+    }
+
+    private record OperationEntry(String path, PathItem.HttpMethod httpMethod, Operation operation) {}
+
     @Bean
     public OpenAPI customOpenAPI(
             @Value("${auth.token.headerName:#{null}}") String securityHeaderName,
