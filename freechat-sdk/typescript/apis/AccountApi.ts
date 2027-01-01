@@ -32,7 +32,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/{duration}'
+        const localVarPath = '/api/v3/account/token/{duration}'
             .replace('{duration}', encodeURIComponent(String(duration)));
 
         // Make Request Context
@@ -63,7 +63,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/account/token';
+        const localVarPath = '/api/v3/account/token';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -100,7 +100,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/{token}'
+        const localVarPath = '/api/v3/account/token/{token}'
             .replace('{token}', encodeURIComponent(String(token)));
 
         // Make Request Context
@@ -138,7 +138,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/id/{id}'
+        const localVarPath = '/api/v3/account/token/id/{id}'
             .replace('{id}', encodeURIComponent(String(id)));
 
         // Make Request Context
@@ -176,7 +176,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/{token}'
+        const localVarPath = '/api/v3/account/token/{token}'
             .replace('{token}', encodeURIComponent(String(token)));
 
         // Make Request Context
@@ -214,7 +214,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/id/{id}'
+        const localVarPath = '/api/v3/account/token/id/{id}'
             .replace('{id}', encodeURIComponent(String(id)));
 
         // Make Request Context
@@ -252,7 +252,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/token/id/{id}'
+        const localVarPath = '/api/v3/account/token/id/{id}'
             .replace('{id}', encodeURIComponent(String(id)));
 
         // Make Request Context
@@ -290,7 +290,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/basic/{username}'
+        const localVarPath = '/api/v3/account/basic/{username}'
             .replace('{username}', encodeURIComponent(String(username)));
 
         // Make Request Context
@@ -321,7 +321,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/account/basic';
+        const localVarPath = '/api/v3/account/basic';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -351,7 +351,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/account/details';
+        const localVarPath = '/api/v3/account/details';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -381,7 +381,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/account/tokens';
+        const localVarPath = '/api/v3/account/tokens';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -418,7 +418,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/details';
+        const localVarPath = '/api/v3/account/details';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.PUT);
@@ -466,7 +466,7 @@ export class AccountApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/account/picture';
+        const localVarPath = '/api/v3/account/picture';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);

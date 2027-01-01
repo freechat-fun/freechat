@@ -30,10 +30,13 @@ Character backend detailed information
 |**initQuota** | **Long** | Initial quota when opening a chat |  [optional] |
 |**quotaType** | **String** | Quota type: messages | tokens | none (not limited) |  [optional] |
 |**enableAlbumTool** | **Boolean** | Enable character album image retrieval tool |  [optional] |
-|**enableTts** | **Boolean** | Enable character tts feature |  [optional] |
-|**ttsSpeakerIdx** | **String** | Character&#39;s speaker idx for tts |  [optional] |
-|**ttsSpeakerWav** | **String** | Character&#39;s speaker sample for tts |  [optional] |
-|**ttsSpeakerType** | **String** | Character&#39;s speaker type for tts: idx | wav |  [optional] |
+|**enableLive** | **Boolean** | Enable realtime voice/video Live feature |  [optional] |
+|**liveModelId** | **String** | Realtime Live model identifier |  [optional] |
+|**liveApiKeyName** | **String** | Api key name for realtime Live model |  [optional] |
+|**liveApiKeyValue** | **String** | Masked api key value for realtime Live model |  [optional] |
+|**liveParams** | **String** | Controlled parameters JSON for realtime Live model |  [optional] |
+|**liveInitQuota** | **Long** | Initial Live trial quota in seconds |  [optional] |
+|**liveQuotaType** | **String** | Live quota type: seconds | none |  [optional] |
 |**tgBotId** | **Long** | Telegram-assigned bot id |  [optional] |
 |**tgBotToken** | **String** | Telegram bot token issued by BotFather |  [optional] |
 |**tgBotUsername** | **String** | Telegram bot username resolved via getMe (null when bot not active) |  [optional] |

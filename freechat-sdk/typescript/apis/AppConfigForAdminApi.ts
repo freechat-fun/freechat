@@ -22,7 +22,7 @@ export class AppConfigForAdminApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/admin/app/configs/default';
+        const localVarPath = '/api/v3/admin/app/configs/default';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);

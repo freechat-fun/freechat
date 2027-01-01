@@ -4,19 +4,19 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**createToken**](AccountApi.md#createToken) | **POST** /api/v2/account/token/{duration} | Create API Token
-[**createToken1**](AccountApi.md#createToken1) | **POST** /api/v2/account/token | Create API Token
-[**deleteToken**](AccountApi.md#deleteToken) | **DELETE** /api/v2/account/token/{token} | Delete API Token
-[**deleteTokenById**](AccountApi.md#deleteTokenById) | **DELETE** /api/v2/account/token/id/{id} | Delete API Token by Id
-[**disableToken**](AccountApi.md#disableToken) | **PUT** /api/v2/account/token/{token} | Disable API Token
-[**disableTokenById**](AccountApi.md#disableTokenById) | **PUT** /api/v2/account/token/id/{id} | Disable API Token by Id
-[**getTokenById**](AccountApi.md#getTokenById) | **GET** /api/v2/account/token/id/{id} | Get API Token by Id
-[**getUserBasic**](AccountApi.md#getUserBasic) | **GET** /api/v2/account/basic/{username} | Get User Basic Information
-[**getUserBasic1**](AccountApi.md#getUserBasic1) | **GET** /api/v2/account/basic | Get User Basic Information
-[**getUserDetails**](AccountApi.md#getUserDetails) | **GET** /api/v2/account/details | Get User Details
-[**listTokens**](AccountApi.md#listTokens) | **GET** /api/v2/account/tokens | List API Tokens
-[**updateUserInfo**](AccountApi.md#updateUserInfo) | **PUT** /api/v2/account/details | Update User Details
-[**uploadUserPicture**](AccountApi.md#uploadUserPicture) | **POST** /api/v2/account/picture | Upload User Picture
+[**createToken**](AccountApi.md#createToken) | **POST** /api/v3/account/token/{duration} | Create API Token
+[**createToken1**](AccountApi.md#createToken1) | **POST** /api/v3/account/token | Create API Token
+[**deleteToken**](AccountApi.md#deleteToken) | **DELETE** /api/v3/account/token/{token} | Delete API Token
+[**deleteTokenById**](AccountApi.md#deleteTokenById) | **DELETE** /api/v3/account/token/id/{id} | Delete API Token by Id
+[**disableToken**](AccountApi.md#disableToken) | **PUT** /api/v3/account/token/{token} | Disable API Token
+[**disableTokenById**](AccountApi.md#disableTokenById) | **PUT** /api/v3/account/token/id/{id} | Disable API Token by Id
+[**getTokenById**](AccountApi.md#getTokenById) | **GET** /api/v3/account/token/id/{id} | Get API Token by Id
+[**getUserBasic**](AccountApi.md#getUserBasic) | **GET** /api/v3/account/basic/{username} | Get User Basic Information
+[**getUserBasic1**](AccountApi.md#getUserBasic1) | **GET** /api/v3/account/basic | Get User Basic Information
+[**getUserDetails**](AccountApi.md#getUserDetails) | **GET** /api/v3/account/details | Get User Details
+[**listTokens**](AccountApi.md#listTokens) | **GET** /api/v3/account/tokens | List API Tokens
+[**updateUserInfo**](AccountApi.md#updateUserInfo) | **PUT** /api/v3/account/details | Update User Details
+[**uploadUserPicture**](AccountApi.md#uploadUserPicture) | **POST** /api/v3/account/picture | Upload User Picture
 
 
 # **createToken**

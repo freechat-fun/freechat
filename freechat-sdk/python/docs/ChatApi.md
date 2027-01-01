@@ -4,24 +4,24 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**clear_memory**](ChatApi.md#clear_memory) | **DELETE** /api/v2/chat/memory/{chatId} | Clear Memory
-[**delete_chat**](ChatApi.md#delete_chat) | **DELETE** /api/v2/chat/{chatId} | Delete Chat Session
-[**get_default_chat_id**](ChatApi.md#get_default_chat_id) | **GET** /api/v2/chat/{characterUid} | Get Default Chat
-[**get_memory_usage**](ChatApi.md#get_memory_usage) | **GET** /api/v2/chat/memory/usage/{chatId} | Get Memory Usage
-[**list_chats**](ChatApi.md#list_chats) | **GET** /api/v2/chat | List Chats
-[**list_debug_messages**](ChatApi.md#list_debug_messages) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages
-[**list_debug_messages1**](ChatApi.md#list_debug_messages1) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages
-[**list_debug_messages2**](ChatApi.md#list_debug_messages2) | **GET** /api/v2/chat/messages/debug/{chatId} | List Chat Debug Messages
-[**list_messages**](ChatApi.md#list_messages) | **GET** /api/v2/chat/messages/{chatId}/{limit} | List Chat Messages
-[**list_messages1**](ChatApi.md#list_messages1) | **GET** /api/v2/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages
-[**list_messages2**](ChatApi.md#list_messages2) | **GET** /api/v2/chat/messages/{chatId} | List Chat Messages
-[**rollback_messages**](ChatApi.md#rollback_messages) | **POST** /api/v2/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages
-[**send_assistant**](ChatApi.md#send_assistant) | **GET** /api/v2/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message
-[**send_message**](ChatApi.md#send_message) | **POST** /api/v2/chat/send/{chatId} | Send Chat Message
-[**start_chat**](ChatApi.md#start_chat) | **POST** /api/v2/chat | Start Chat Session
-[**stream_send_assistant**](ChatApi.md#stream_send_assistant) | **GET** /api/v2/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back
-[**stream_send_message**](ChatApi.md#stream_send_message) | **POST** /api/v2/chat/send/stream/{chatId} | Send Chat Message by Streaming Back
-[**update_chat**](ChatApi.md#update_chat) | **PUT** /api/v2/chat/{chatId} | Update Chat Session
+[**clear_memory**](ChatApi.md#clear_memory) | **DELETE** /api/v3/chat/memory/{chatId} | Clear Memory
+[**delete_chat**](ChatApi.md#delete_chat) | **DELETE** /api/v3/chat/{chatId} | Delete Chat Session
+[**get_default_chat_id**](ChatApi.md#get_default_chat_id) | **GET** /api/v3/chat/{characterUid} | Get Default Chat
+[**get_memory_usage**](ChatApi.md#get_memory_usage) | **GET** /api/v3/chat/memory/usage/{chatId} | Get Memory Usage
+[**list_chats**](ChatApi.md#list_chats) | **GET** /api/v3/chat | List Chats
+[**list_debug_messages**](ChatApi.md#list_debug_messages) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages
+[**list_debug_messages1**](ChatApi.md#list_debug_messages1) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages
+[**list_debug_messages2**](ChatApi.md#list_debug_messages2) | **GET** /api/v3/chat/messages/debug/{chatId} | List Chat Debug Messages
+[**list_messages**](ChatApi.md#list_messages) | **GET** /api/v3/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages
+[**list_messages1**](ChatApi.md#list_messages1) | **GET** /api/v3/chat/messages/{chatId}/{limit} | List Chat Messages
+[**list_messages2**](ChatApi.md#list_messages2) | **GET** /api/v3/chat/messages/{chatId} | List Chat Messages
+[**rollback_messages**](ChatApi.md#rollback_messages) | **POST** /api/v3/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages
+[**send_assistant**](ChatApi.md#send_assistant) | **GET** /api/v3/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message
+[**send_message**](ChatApi.md#send_message) | **POST** /api/v3/chat/send/{chatId} | Send Chat Message
+[**start_chat**](ChatApi.md#start_chat) | **POST** /api/v3/chat | Start Chat Session
+[**stream_send_assistant**](ChatApi.md#stream_send_assistant) | **GET** /api/v3/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back
+[**stream_send_message**](ChatApi.md#stream_send_message) | **POST** /api/v3/chat/send/stream/{chatId} | Send Chat Message by Streaming Back
+[**update_chat**](ChatApi.md#update_chat) | **PUT** /api/v3/chat/{chatId} | Update Chat Session
 
 
 # **clear_memory**
@@ -409,87 +409,7 @@ This endpoint does not need any parameter.
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **list_debug_messages**
-> List[ChatMessageRecordDTO] list_debug_messages(chat_id, limit)
-
-List Chat Debug Messages
-
-List debug messages of a chat.
-
-### Example
-
-* Bearer Authentication (bearerAuth):
-
-```python
-import freechat_sdk
-from freechat_sdk.models.chat_message_record_dto import ChatMessageRecordDTO
-from freechat_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to http://127.0.0.1:8080
-# See configuration.py for a list of all supported configuration parameters.
-configuration = freechat_sdk.Configuration(
-    host = "http://127.0.0.1:8080"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization: bearerAuth
-configuration = freechat_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with freechat_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = freechat_sdk.ChatApi(api_client)
-    chat_id = 'chat_id_example' # str | Chat session identifier
-    limit = 56 # int | Messages limit
-
-    try:
-        # List Chat Debug Messages
-        api_response = api_instance.list_debug_messages(chat_id, limit)
-        print("The response of ChatApi->list_debug_messages:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling ChatApi->list_debug_messages: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **chat_id** | **str**| Chat session identifier |
- **limit** | **int**| Messages limit |
-
-### Return type
-
-[**List[ChatMessageRecordDTO]**](ChatMessageRecordDTO.md)
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **list_debug_messages1**
-> List[ChatMessageRecordDTO] list_debug_messages1(chat_id, limit, offset)
+> List[ChatMessageRecordDTO] list_debug_messages(chat_id, limit, offset)
 
 List Chat Debug Messages
 
@@ -531,7 +451,88 @@ with freechat_sdk.ApiClient(configuration) as api_client:
 
     try:
         # List Chat Debug Messages
-        api_response = api_instance.list_debug_messages1(chat_id, limit, offset)
+        api_response = api_instance.list_debug_messages(chat_id, limit, offset)
+        print("The response of ChatApi->list_debug_messages:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ChatApi->list_debug_messages: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chat_id** | **str**| Chat session identifier |
+ **limit** | **int**| Messages limit |
+ **offset** | **int**| Messages offset (from new to old) |
+
+### Return type
+
+[**List[ChatMessageRecordDTO]**](ChatMessageRecordDTO.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_debug_messages1**
+> List[ChatMessageRecordDTO] list_debug_messages1(chat_id, limit)
+
+List Chat Debug Messages
+
+List debug messages of a chat.
+
+### Example
+
+* Bearer Authentication (bearerAuth):
+
+```python
+import freechat_sdk
+from freechat_sdk.models.chat_message_record_dto import ChatMessageRecordDTO
+from freechat_sdk.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://127.0.0.1:8080
+# See configuration.py for a list of all supported configuration parameters.
+configuration = freechat_sdk.Configuration(
+    host = "http://127.0.0.1:8080"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization: bearerAuth
+configuration = freechat_sdk.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with freechat_sdk.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = freechat_sdk.ChatApi(api_client)
+    chat_id = 'chat_id_example' # str | Chat session identifier
+    limit = 56 # int | Messages limit
+
+    try:
+        # List Chat Debug Messages
+        api_response = api_instance.list_debug_messages1(chat_id, limit)
         print("The response of ChatApi->list_debug_messages1:\n")
         pprint(api_response)
     except Exception as e:
@@ -547,7 +548,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chat_id** | **str**| Chat session identifier |
  **limit** | **int**| Messages limit |
- **offset** | **int**| Messages offset (from new to old) |
 
 ### Return type
 
@@ -649,87 +649,7 @@ Name | Type | Description  | Notes
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **list_messages**
-> List[ChatMessageRecordDTO] list_messages(chat_id, limit)
-
-List Chat Messages
-
-List messages of a chat.
-
-### Example
-
-* Bearer Authentication (bearerAuth):
-
-```python
-import freechat_sdk
-from freechat_sdk.models.chat_message_record_dto import ChatMessageRecordDTO
-from freechat_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to http://127.0.0.1:8080
-# See configuration.py for a list of all supported configuration parameters.
-configuration = freechat_sdk.Configuration(
-    host = "http://127.0.0.1:8080"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization: bearerAuth
-configuration = freechat_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with freechat_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = freechat_sdk.ChatApi(api_client)
-    chat_id = 'chat_id_example' # str | Chat session identifier
-    limit = 56 # int | Messages limit
-
-    try:
-        # List Chat Messages
-        api_response = api_instance.list_messages(chat_id, limit)
-        print("The response of ChatApi->list_messages:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling ChatApi->list_messages: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **chat_id** | **str**| Chat session identifier |
- **limit** | **int**| Messages limit |
-
-### Return type
-
-[**List[ChatMessageRecordDTO]**](ChatMessageRecordDTO.md)
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **list_messages1**
-> List[ChatMessageRecordDTO] list_messages1(chat_id, limit, offset)
+> List[ChatMessageRecordDTO] list_messages(chat_id, limit, offset)
 
 List Chat Messages
 
@@ -771,7 +691,88 @@ with freechat_sdk.ApiClient(configuration) as api_client:
 
     try:
         # List Chat Messages
-        api_response = api_instance.list_messages1(chat_id, limit, offset)
+        api_response = api_instance.list_messages(chat_id, limit, offset)
+        print("The response of ChatApi->list_messages:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling ChatApi->list_messages: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chat_id** | **str**| Chat session identifier |
+ **limit** | **int**| Messages limit |
+ **offset** | **int**| Messages offset (from new to old) |
+
+### Return type
+
+[**List[ChatMessageRecordDTO]**](ChatMessageRecordDTO.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **list_messages1**
+> List[ChatMessageRecordDTO] list_messages1(chat_id, limit)
+
+List Chat Messages
+
+List messages of a chat.
+
+### Example
+
+* Bearer Authentication (bearerAuth):
+
+```python
+import freechat_sdk
+from freechat_sdk.models.chat_message_record_dto import ChatMessageRecordDTO
+from freechat_sdk.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to http://127.0.0.1:8080
+# See configuration.py for a list of all supported configuration parameters.
+configuration = freechat_sdk.Configuration(
+    host = "http://127.0.0.1:8080"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization: bearerAuth
+configuration = freechat_sdk.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with freechat_sdk.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = freechat_sdk.ChatApi(api_client)
+    chat_id = 'chat_id_example' # str | Chat session identifier
+    limit = 56 # int | Messages limit
+
+    try:
+        # List Chat Messages
+        api_response = api_instance.list_messages1(chat_id, limit)
         print("The response of ChatApi->list_messages1:\n")
         pprint(api_response)
     except Exception as e:
@@ -787,7 +788,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chat_id** | **str**| Chat session identifier |
  **limit** | **int**| Messages limit |
- **offset** | **int**| Messages offset (from new to old) |
 
 ### Return type
 

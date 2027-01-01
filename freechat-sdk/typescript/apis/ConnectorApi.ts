@@ -32,7 +32,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/connector';
+        const localVarPath = '/api/v3/connector';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -86,7 +86,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/connector/{connectorId}'
+        const localVarPath = '/api/v3/connector/{connectorId}'
             .replace('{connectorId}', encodeURIComponent(String(connectorId)));
 
         // Make Request Context
@@ -129,7 +129,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/connector/{connectorId}'
+        const localVarPath = '/api/v3/connector/{connectorId}'
             .replace('{connectorId}', encodeURIComponent(String(connectorId)));
 
         // Make Request Context
@@ -159,7 +159,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/connector';
+        const localVarPath = '/api/v3/connector';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -203,7 +203,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/connector/{connectorId}/test'
+        const localVarPath = '/api/v3/connector/{connectorId}/test'
             .replace('{connectorId}', encodeURIComponent(String(connectorId)));
 
         // Make Request Context
@@ -253,7 +253,7 @@ export class ConnectorApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/connector/{connectorId}'
+        const localVarPath = '/api/v3/connector/{connectorId}'
             .replace('{connectorId}', encodeURIComponent(String(connectorId)));
 
         // Make Request Context

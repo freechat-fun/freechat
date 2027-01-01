@@ -4,7 +4,7 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**encryptText**](EncryptionManagerForAdminApi.md#encryptText) | **GET** /api/v2/admin/encryption/encrypt/{text} | Encrypt Text
+[**encryptText**](EncryptionManagerForAdminApi.md#encryptText) | **GET** /api/v3/admin/encryption/encrypt/{text} | Encrypt Text
 
 
 

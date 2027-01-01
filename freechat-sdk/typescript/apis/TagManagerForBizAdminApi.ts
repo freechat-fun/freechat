@@ -43,7 +43,7 @@ export class TagManagerForBizAdminApiRequestFactory extends BaseAPIRequestFactor
 
 
         // Path Params
-        const localVarPath = '/api/v2/biz/admin/tag/{referType}/{referId}/{tag}'
+        const localVarPath = '/api/v3/biz/admin/tag/{referType}/{referId}/{tag}'
             .replace('{referType}', encodeURIComponent(String(referType)))
             .replace('{referId}', encodeURIComponent(String(referId)))
             .replace('{tag}', encodeURIComponent(String(tag)));
@@ -97,7 +97,7 @@ export class TagManagerForBizAdminApiRequestFactory extends BaseAPIRequestFactor
 
 
         // Path Params
-        const localVarPath = '/api/v2/biz/admin/tag/{referType}/{referId}/{tag}'
+        const localVarPath = '/api/v3/biz/admin/tag/{referType}/{referId}/{tag}'
             .replace('{referType}', encodeURIComponent(String(referType)))
             .replace('{referId}', encodeURIComponent(String(referId)))
             .replace('{tag}', encodeURIComponent(String(tag)));

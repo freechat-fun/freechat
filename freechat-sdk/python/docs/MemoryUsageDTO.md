@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **message_usage** | **int** | Messages usage information | [optional]
 **token_usage** | [**TokenUsageDTO**](TokenUsageDTO.md) | Token usage information | [optional]
+**live_usage_seconds** | **float** | Realtime Live usage in seconds for this chat | [optional]
 **request_id** | **str** | Request identifier | [optional]
 
 ## Example

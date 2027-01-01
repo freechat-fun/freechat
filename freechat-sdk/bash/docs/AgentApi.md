@@ -4,22 +4,22 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**batchSearchAgentDetails**](AgentApi.md#batchSearchAgentDetails) | **POST** /api/v2/agent/batch/details/search | Batch Search Agent Details
-[**batchSearchAgentSummary**](AgentApi.md#batchSearchAgentSummary) | **POST** /api/v2/agent/batch/search | Batch Search Agent Summaries
-[**cloneAgent**](AgentApi.md#cloneAgent) | **POST** /api/v2/agent/clone/{agentId} | Clone Agent
-[**cloneAgents**](AgentApi.md#cloneAgents) | **POST** /api/v2/agent/batch/clone | Batch Clone Agents
-[**countAgents**](AgentApi.md#countAgents) | **POST** /api/v2/agent/count | Calculate Number of Agents
-[**createAgent**](AgentApi.md#createAgent) | **POST** /api/v2/agent | Create Agent
-[**createAgents**](AgentApi.md#createAgents) | **POST** /api/v2/agent/batch | Batch Create Agents
-[**deleteAgent**](AgentApi.md#deleteAgent) | **DELETE** /api/v2/agent/{agentId} | Delete Agent
-[**deleteAgents**](AgentApi.md#deleteAgents) | **DELETE** /api/v2/agent/batch/delete | Batch Delete Agents
-[**getAgentDetails**](AgentApi.md#getAgentDetails) | **GET** /api/v2/agent/details/{agentId} | Get Agent Details
-[**getAgentSummary**](AgentApi.md#getAgentSummary) | **GET** /api/v2/agent/summary/{agentId} | Get Agent Summary
-[**listAgentVersionsByName**](AgentApi.md#listAgentVersionsByName) | **POST** /api/v2/agent/versions/{name} | List Versions by Agent Name
-[**publishAgent**](AgentApi.md#publishAgent) | **POST** /api/v2/agent/publish/{agentId}/{visibility} | Publish Agent
-[**searchAgentDetails**](AgentApi.md#searchAgentDetails) | **POST** /api/v2/agent/details/search | Search Agent Details
-[**searchAgentSummary**](AgentApi.md#searchAgentSummary) | **POST** /api/v2/agent/search | Search Agent Summary
-[**updateAgent**](AgentApi.md#updateAgent) | **PUT** /api/v2/agent/{agentId} | Update Agent
+[**batchSearchAgentDetails**](AgentApi.md#batchSearchAgentDetails) | **POST** /api/v3/agent/batch/details/search | Batch Search Agent Details
+[**batchSearchAgentSummary**](AgentApi.md#batchSearchAgentSummary) | **POST** /api/v3/agent/batch/search | Batch Search Agent Summaries
+[**cloneAgent**](AgentApi.md#cloneAgent) | **POST** /api/v3/agent/clone/{agentId} | Clone Agent
+[**cloneAgents**](AgentApi.md#cloneAgents) | **POST** /api/v3/agent/batch/clone | Batch Clone Agents
+[**countAgents**](AgentApi.md#countAgents) | **POST** /api/v3/agent/count | Calculate Number of Agents
+[**createAgent**](AgentApi.md#createAgent) | **POST** /api/v3/agent | Create Agent
+[**createAgents**](AgentApi.md#createAgents) | **POST** /api/v3/agent/batch | Batch Create Agents
+[**deleteAgent**](AgentApi.md#deleteAgent) | **DELETE** /api/v3/agent/{agentId} | Delete Agent
+[**deleteAgents**](AgentApi.md#deleteAgents) | **DELETE** /api/v3/agent/batch/delete | Batch Delete Agents
+[**getAgentDetails**](AgentApi.md#getAgentDetails) | **GET** /api/v3/agent/details/{agentId} | Get Agent Details
+[**getAgentSummary**](AgentApi.md#getAgentSummary) | **GET** /api/v3/agent/summary/{agentId} | Get Agent Summary
+[**listAgentVersionsByName**](AgentApi.md#listAgentVersionsByName) | **POST** /api/v3/agent/versions/{name} | List Versions by Agent Name
+[**publishAgent**](AgentApi.md#publishAgent) | **POST** /api/v3/agent/publish/{agentId}/{visibility} | Publish Agent
+[**searchAgentDetails**](AgentApi.md#searchAgentDetails) | **POST** /api/v3/agent/details/search | Search Agent Details
+[**searchAgentSummary**](AgentApi.md#searchAgentSummary) | **POST** /api/v3/agent/search | Search Agent Summary
+[**updateAgent**](AgentApi.md#updateAgent) | **PUT** /api/v3/agent/{agentId} | Update Agent
 
 
 
@@ -27,7 +27,7 @@ Method | HTTP request | Description
 
 Batch Search Agent Details
 
-Batch call shortcut for /api/v2/agent/details/search.
+Batch call shortcut for /api/v3/agent/details/search.
 
 ### Example
 
@@ -62,7 +62,7 @@ Name | Type | Description  | Notes
 
 Batch Search Agent Summaries
 
-Batch call shortcut for /api/v2/agent/search.
+Batch call shortcut for /api/v3/agent/search.
 
 ### Example
 
@@ -499,7 +499,7 @@ Name | Type | Description  | Notes
 
 Search Agent Details
 
-Same as /api/v2/agent/search, but returns detailed information of the agent.
+Same as /api/v3/agent/search, but returns detailed information of the agent.
 
 ### Example
 
@@ -580,7 +580,7 @@ Name | Type | Description  | Notes
 
 Update Agent
 
-Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
 
 ### Example
 

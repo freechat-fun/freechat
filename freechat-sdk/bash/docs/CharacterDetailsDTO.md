@@ -25,6 +25,8 @@ Name | Type | Description | Notes
 **username** | **string** |  | [optional] [default to null]
 **tags** | **array[string]** |  | [optional] [default to null]
 **telegramUrl** | **string** |  | [optional] [default to null]
+**isLiveEnabled** | **boolean** |  | [optional] [default to null]
+**liveVideoEnabled** | **boolean** |  | [optional] [default to null]
 **profile** | **string** |  | [optional] [default to null]
 **chatStyle** | **string** |  | [optional] [default to null]
 **chatExample** | **string** |  | [optional] [default to null]

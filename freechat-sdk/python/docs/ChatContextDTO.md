@@ -20,6 +20,12 @@ Name | Type | Description | Notes
 **api_key_value** | **str** | API-KEY value | [optional]
 **quota** | **int** | Quota of this chat | [optional]
 **quota_type** | **str** | Quota type: messages | tokens | none (not limited) | [optional]
+**live_api_key_name** | **str** | Live API-KEY name for chatter BYOK | [optional]
+**live_api_key_value** | **str** | Masked Live API-KEY value for chatter BYOK | [optional]
+**live_quota** | **int** | Live trial quota of this chat in seconds | [optional]
+**live_quota_type** | **str** | Live quota type: seconds | none | [optional]
+**image_api_key_name** | **str** | Image model API-KEY name for chatter BYOK | [optional]
+**image_api_key_value** | **str** | Masked Image model API-KEY value for chatter BYOK | [optional]
 **ext** | **str** | Extra info for this session | [optional]
 
 ## Example

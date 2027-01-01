@@ -22,6 +22,12 @@ Chat context
 |**apiKeyValue** | **String** | API-KEY value |  [optional] |
 |**quota** | **Long** | Quota of this chat |  [optional] |
 |**quotaType** | **String** | Quota type: messages | tokens | none (not limited) |  [optional] |
+|**liveApiKeyName** | **String** | Live API-KEY name for chatter BYOK |  [optional] |
+|**liveApiKeyValue** | **String** | Masked Live API-KEY value for chatter BYOK |  [optional] |
+|**liveQuota** | **Long** | Live trial quota of this chat in seconds |  [optional] |
+|**liveQuotaType** | **String** | Live quota type: seconds | none |  [optional] |
+|**imageApiKeyName** | **String** | Image model API-KEY name for chatter BYOK |  [optional] |
+|**imageApiKeyValue** | **String** | Masked Image model API-KEY value for chatter BYOK |  [optional] |
 |**ext** | **String** | Extra info for this session |  [optional] |
 
 

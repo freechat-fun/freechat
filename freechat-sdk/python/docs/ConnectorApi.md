@@ -4,12 +4,12 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**create_connector**](ConnectorApi.md#create_connector) | **POST** /api/v2/connector | Create My Connector
-[**delete_connector**](ConnectorApi.md#delete_connector) | **DELETE** /api/v2/connector/{connectorId} | Delete My Connector
-[**get_connector**](ConnectorApi.md#get_connector) | **GET** /api/v2/connector/{connectorId} | Get My Connector
-[**list_connectors**](ConnectorApi.md#list_connectors) | **GET** /api/v2/connector | List My Connectors
-[**test_connector**](ConnectorApi.md#test_connector) | **POST** /api/v2/connector/{connectorId}/test | Test My Connector
-[**update_connector**](ConnectorApi.md#update_connector) | **PUT** /api/v2/connector/{connectorId} | Update My Connector
+[**create_connector**](ConnectorApi.md#create_connector) | **POST** /api/v3/connector | Create My Connector
+[**delete_connector**](ConnectorApi.md#delete_connector) | **DELETE** /api/v3/connector/{connectorId} | Delete My Connector
+[**get_connector**](ConnectorApi.md#get_connector) | **GET** /api/v3/connector/{connectorId} | Get My Connector
+[**list_connectors**](ConnectorApi.md#list_connectors) | **GET** /api/v3/connector | List My Connectors
+[**test_connector**](ConnectorApi.md#test_connector) | **POST** /api/v3/connector/{connectorId}/test | Test My Connector
+[**update_connector**](ConnectorApi.md#update_connector) | **PUT** /api/v3/connector/{connectorId} | Update My Connector
 
 
 # **create_connector**

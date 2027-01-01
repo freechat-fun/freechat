@@ -4,8 +4,8 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**findTelegramChat**](TelegramManagerForAdminApi.md#findTelegramChat) | **GET** /api/v2/admin/chat/tg/{backendId}/{tgChatId} | Find Telegram Chat
-[**listTelegramMessages**](TelegramManagerForAdminApi.md#listTelegramMessages) | **GET** /api/v2/admin/chat/tg/messages/{chatId} | List Telegram Messages
+[**findTelegramChat**](TelegramManagerForAdminApi.md#findTelegramChat) | **GET** /api/v3/admin/chat/tg/{backendId}/{tgChatId} | Find Telegram Chat
+[**listTelegramMessages**](TelegramManagerForAdminApi.md#listTelegramMessages) | **GET** /api/v3/admin/chat/tg/messages/{chatId} | List Telegram Messages
 
 
 

@@ -30,6 +30,8 @@ Character detailed content
 |**username** | **String** | Character owner |  [optional] |
 |**tags** | **List&lt;String&gt;** | Tag set |  [optional] |
 |**telegramUrl** | **String** | Telegram URL |  [optional] |
+|**isLiveEnabled** | **Boolean** | Whether the character&#39;s default backend enables realtime Live voice calls |  [optional] |
+|**liveVideoEnabled** | **Boolean** | Whether the character&#39;s default backend enables realtime Live video calls |  [optional] |
 |**profile** | **String** | Character profile |  [optional] |
 |**chatStyle** | **String** | Character chat-style |  [optional] |
 |**chatExample** | **String** | Character chat-example |  [optional] |

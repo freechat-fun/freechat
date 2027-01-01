@@ -37,7 +37,7 @@ export class TelegramManagerForAdminApiRequestFactory extends BaseAPIRequestFact
 
 
         // Path Params
-        const localVarPath = '/api/v2/admin/chat/tg/{backendId}/{tgChatId}'
+        const localVarPath = '/api/v3/admin/chat/tg/{backendId}/{tgChatId}'
             .replace('{backendId}', encodeURIComponent(String(backendId)))
             .replace('{tgChatId}', encodeURIComponent(String(tgChatId)));
 
@@ -80,7 +80,7 @@ export class TelegramManagerForAdminApiRequestFactory extends BaseAPIRequestFact
 
 
         // Path Params
-        const localVarPath = '/api/v2/admin/chat/tg/messages/{chatId}'
+        const localVarPath = '/api/v3/admin/chat/tg/messages/{chatId}'
             .replace('{chatId}', encodeURIComponent(String(chatId)));
 
         // Make Request Context

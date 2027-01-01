@@ -302,7 +302,8 @@ case $state in
             "disableAiApiKey[Disable Model Provider Credential]" \
             "enableAiApiKey[Enable Model Provider Credential]" \
             "getAiApiKey[Get credential of Model Provider]" \
-            "listAiApiKeys[List Credentials of Model Provider]"             "createToken[Create API Token]" \
+            "listAiApiKeys[List Credentials of Model Provider]" \
+            "listLiveCapabilities[List Realtime Live Model Capabilities]"             "createToken[Create API Token]" \
             "createToken1[Create API Token]" \
             "deleteToken[Delete API Token]" \
             "deleteTokenById[Delete API Token by Id]" \
@@ -355,7 +356,6 @@ case $state in
             "deleteCharacterDocument[Delete Character Document]" \
             "deleteCharacterPicture[Delete Character Picture]" \
             "deleteCharacterVideo[Delete Character Video]" \
-            "deleteCharacterVoice[Delete Character Voice]" \
             "existsCharacterName[Check If Character Name Exists]" \
             "exportCharacter[Export Character Configuration]" \
             "getCharacterDetails[Get Character Details]" \
@@ -369,7 +369,6 @@ case $state in
             "listCharacterPictures[List Character Pictures]" \
             "listCharacterVersionsByName[List Versions by Character Name]" \
             "listCharacterVideos[List Character Videos]" \
-            "listCharacterVoices[List Character Voices]" \
             "newCharacterName[Create New Character Name]" \
             "publishCharacter[Publish Character]" \
             "publishCharacter1[Publish Character]" \
@@ -383,8 +382,7 @@ case $state in
             "uploadCharacterAvatar[Upload Character Avatar]" \
             "uploadCharacterDocument[Upload Character Document]" \
             "uploadCharacterPicture[Upload Character Picture]" \
-            "uploadCharacterVideo[Upload Character Video]" \
-            "uploadCharacterVoice[Upload Character Voice]"             "clearMemory[Clear Memory]" \
+            "uploadCharacterVideo[Upload Character Video]"             "clearMemory[Clear Memory]" \
             "deleteChat[Delete Chat Session]" \
             "getDefaultChatId[Get Default Chat]" \
             "getMemoryUsage[Get Memory Usage]" \
@@ -401,7 +399,12 @@ case $state in
             "startChat[Start Chat Session]" \
             "streamSendAssistant[Send Assistant for Chat Message by Streaming Back]" \
             "streamSendMessage[Send Chat Message by Streaming Back]" \
-            "updateChat[Update Chat Session]"             "createConnector[Create My Connector]" \
+            "updateChat[Update Chat Session]"             "admitChatRun[Admit durable foreground chat run]" \
+            "cancelChatRun[Cooperatively cancel a durable chat run]" \
+            "getChatRunSnapshot[Get durable chat run snapshot]" \
+            "streamChatRunEvents[Subscribe to durable chat run v2 SSE stream]"             "createChatTask[Create detached background task]" \
+            "decideChatTaskToolApproval[Approve or reject a paused task tool call]" \
+            "retargetChatTask[Retarget an active background task]"             "createConnector[Create My Connector]" \
             "deleteConnector[Delete My Connector]" \
             "getConnector[Get My Connector]" \
             "listConnectors[List My Connectors]" \
@@ -423,7 +426,9 @@ case $state in
             "listPluginsByStatistic2[List Plugins by Statistics]" \
             "listPromptsByStatistic[List Prompts by Statistics]" \
             "listPromptsByStatistic1[List Prompts by Statistics]" \
-            "listPromptsByStatistic2[List Prompts by Statistics]"             "getOwners[Get My Superior Relationship]" \
+            "listPromptsByStatistic2[List Prompts by Statistics]"             "admitLiveSession[Admit realtime Live voice/video session]" \
+            "controlLiveSession[Control realtime Live session]" \
+            "streamLiveEvents[Subscribe to Live metadata events]"             "getOwners[Get My Superior Relationship]" \
             "getOwnersDot[Get DOT of Superior Relationship]" \
             "getSubordinateOwners[Get Superior Relationship]" \
             "getSubordinateSubordinates[Get Subordinate Relationship]" \
@@ -485,9 +490,7 @@ case $state in
             "getSkillAllowedHosts[Get Allowed Skill Source Hosts]" \
             "listSkills[List My Skills]" \
             "prepareSkill[Prepare Skill Installation]" \
-            "updateSkill[Update My Skill]"             "listTtsBuiltinSpeakers[List Builtin Speakers]" \
-            "playSample[Play Sample Audio]" \
-            "speakMessage[Speak Message]"             "createTag[Create Tag]" \
+            "updateSkill[Update My Skill]"             "createTag[Create Tag]" \
             "deleteTag[Delete Tag]"             "findTelegramChat[Find Telegram Chat]" \
             "listTelegramMessages[List Telegram Messages]" \
 
@@ -536,6 +539,13 @@ case $state in
         _op_arguments=(
           "provider=:[PATH] Model provider"
                     )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      listLiveCapabilities)
+        local -a _op_arguments
+        _op_arguments=(
+                    "provider=:[QUERY] Optional provider filter"
+          )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
       createToken)
@@ -697,14 +707,14 @@ case $state in
       listUsers1)
         local -a _op_arguments
         _op_arguments=(
-                              )
+          "pageSize=:[PATH] Maximum quantity"
+                    )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
       listUsers2)
         local -a _op_arguments
         _op_arguments=(
-          "pageSize=:[PATH] Maximum quantity"
-                    )
+                              )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
       updateAuthoritiesOfUser)
@@ -922,14 +932,6 @@ case $state in
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
-      deleteCharacterVoice)
-        local -a _op_arguments
-        _op_arguments=(
-          "characterBackendId=:[PATH] The characterBackendId"
-"key=:[PATH] Voice key"
-                    )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
       existsCharacterName)
         local -a _op_arguments
         _op_arguments=(
@@ -1021,13 +1023,6 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "characterUid=:[PATH] Character unique identifier"
-                    )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
-      listCharacterVoices)
-        local -a _op_arguments
-        _op_arguments=(
-          "characterBackendId=:[PATH] The characterBackendId"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1127,13 +1122,6 @@ case $state in
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
-      uploadCharacterVoice)
-        local -a _op_arguments
-        _op_arguments=(
-          "characterBackendId=:[PATH] The characterBackendId"
-                    )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
       clearMemory)
         local -a _op_arguments
         _op_arguments=(
@@ -1173,6 +1161,7 @@ case $state in
         _op_arguments=(
           "chatId=:[PATH] Chat session identifier"
 "limit=:[PATH] Messages limit"
+"offset=:[PATH] Messages offset (from new to old)"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1181,7 +1170,6 @@ case $state in
         _op_arguments=(
           "chatId=:[PATH] Chat session identifier"
 "limit=:[PATH] Messages limit"
-"offset=:[PATH] Messages offset (from new to old)"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1197,6 +1185,7 @@ case $state in
         _op_arguments=(
           "chatId=:[PATH] Chat session identifier"
 "limit=:[PATH] Messages limit"
+"offset=:[PATH] Messages offset (from new to old)"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1205,7 +1194,6 @@ case $state in
         _op_arguments=(
           "chatId=:[PATH] Chat session identifier"
 "limit=:[PATH] Messages limit"
-"offset=:[PATH] Messages offset (from new to old)"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1264,6 +1252,63 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "chatId=:[PATH] Chat session identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      admitChatRun)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      cancelChatRun)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"runId=:[PATH] Run identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      getChatRunSnapshot)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"runId=:[PATH] Run identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      streamChatRunEvents)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"runId=:[PATH] Run identifier"
+          "afterSeq=:[QUERY] "
+          "Last-Event-ID\::[HEADER] "
+)
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      createChatTask)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      decideChatTaskToolApproval)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"runId=:[PATH] Task run identifier"
+"toolCallId=:[PATH] Tool call identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      retargetChatTask)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"runId=:[PATH] Task run identifier"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
@@ -1365,6 +1410,7 @@ case $state in
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
 "pageSize=:[PATH] Maximum quantity"
+"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1374,7 +1420,6 @@ case $state in
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
 "pageSize=:[PATH] Maximum quantity"
-"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1391,6 +1436,8 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
+"pageSize=:[PATH] Maximum quantity"
+"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1408,8 +1455,6 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
-"pageSize=:[PATH] Maximum quantity"
-"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1437,6 +1482,7 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
+"pageSize=:[PATH] Maximum quantity"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1445,7 +1491,6 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
-"pageSize=:[PATH] Maximum quantity"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1454,6 +1499,8 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
+"pageSize=:[PATH] Maximum quantity"
+"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
@@ -1471,10 +1518,33 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "statsType=:[PATH] Statistics type: view_count | refer_count | recommend_count | score"
-"pageSize=:[PATH] Maximum quantity"
-"pageNum=:[PATH] Current page number"
           "asc=:[QUERY] Default is descending order, set asc&#x3D;1 for ascending order"
           )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      admitLiveSession)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      controlLiveSession)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"liveId=:[PATH] Live session identifier"
+                    )
+        _describe -t actions 'operations' _op_arguments -S '' && ret=0
+        ;;
+      streamLiveEvents)
+        local -a _op_arguments
+        _op_arguments=(
+          "chatId=:[PATH] Chat session identifier"
+"liveId=:[PATH] Live session identifier"
+          "afterSeq=:[QUERY] "
+          "Last-Event-ID\::[HEADER] "
+)
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;
       getOwners)
@@ -1927,27 +1997,6 @@ case $state in
         local -a _op_arguments
         _op_arguments=(
           "skillId=:[PATH] "
-                    )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
-      listTtsBuiltinSpeakers)
-        local -a _op_arguments
-        _op_arguments=(
-                              )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
-      playSample)
-        local -a _op_arguments
-        _op_arguments=(
-          "speakerType=:[PATH] The speaker type"
-"speaker=:[PATH] The speaker"
-                    )
-        _describe -t actions 'operations' _op_arguments -S '' && ret=0
-        ;;
-      speakMessage)
-        local -a _op_arguments
-        _op_arguments=(
-          "messageId=:[PATH] The message id"
                     )
         _describe -t actions 'operations' _op_arguments -S '' && ret=0
         ;;

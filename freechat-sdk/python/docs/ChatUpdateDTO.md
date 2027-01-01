@@ -14,6 +14,10 @@ Name | Type | Description | Notes
 **backend_id** | **str** | Character backend for this session | [optional]
 **api_key_name** | **str** | API-KEY name, priority: apiKeyName &gt; apiKeyValue | [optional]
 **api_key_value** | **str** | API-KEY value | [optional]
+**live_api_key_name** | **str** | Live API-KEY name for chatter BYOK | [optional]
+**live_api_key_value** | **str** | Live API-KEY value for chatter BYOK | [optional]
+**image_api_key_name** | **str** | Image model API-KEY name for chatter BYOK | [optional]
+**image_api_key_value** | **str** | Image model API-KEY value for chatter BYOK | [optional]
 **ext** | **str** | Extra info for this session | [optional]
 **gmt_read** | **datetime** | Read time | [optional]
 

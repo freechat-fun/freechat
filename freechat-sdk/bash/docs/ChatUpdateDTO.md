@@ -11,6 +11,10 @@ Name | Type | Description | Notes
 **backendId** | **string** |  | [optional] [default to null]
 **apiKeyName** | **string** |  | [optional] [default to null]
 **apiKeyValue** | **string** |  | [optional] [default to null]
+**liveApiKeyName** | **string** |  | [optional] [default to null]
+**liveApiKeyValue** | **string** |  | [optional] [default to null]
+**imageApiKeyName** | **string** |  | [optional] [default to null]
+**imageApiKeyValue** | **string** |  | [optional] [default to null]
 **ext** | **string** |  | [optional] [default to null]
 **gmtRead** | **string** |  | [optional] [default to null]
 

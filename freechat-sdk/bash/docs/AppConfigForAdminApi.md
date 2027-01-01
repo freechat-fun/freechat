@@ -4,7 +4,7 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getDefaultConfig**](AppConfigForAdminApi.md#getDefaultConfig) | **GET** /api/v2/admin/app/configs/default | Get Default Config
+[**getDefaultConfig**](AppConfigForAdminApi.md#getDefaultConfig) | **GET** /api/v3/admin/app/configs/default | Get Default Config
 
 
 

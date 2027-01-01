@@ -44,7 +44,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/{characterUid}'
+        const localVarPath = '/api/v3/character/backend/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -79,7 +79,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -93,7 +93,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/batch/details/search';
+        const localVarPath = '/api/v3/character/batch/details/search';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -127,7 +127,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param characterQueryDTO Query conditions
      */
@@ -141,7 +141,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/batch/search';
+        const localVarPath = '/api/v3/character/batch/search';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -189,7 +189,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/clone/{characterId}'
+        const localVarPath = '/api/v3/character/clone/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -227,7 +227,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/count';
+        const localVarPath = '/api/v3/character/count';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -275,7 +275,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/public/character/count';
+        const localVarPath = '/api/v3/public/character/count';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -323,7 +323,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character';
+        const localVarPath = '/api/v3/character';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -371,7 +371,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/{characterId}'
+        const localVarPath = '/api/v3/character/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -409,7 +409,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/name/{name}'
+        const localVarPath = '/api/v3/character/name/{name}'
             .replace('{name}', encodeURIComponent(String(name)));
 
         // Make Request Context
@@ -447,7 +447,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/uid/{characterUid}'
+        const localVarPath = '/api/v3/character/uid/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -485,7 +485,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/document/{key}'
+        const localVarPath = '/api/v3/character/document/{key}'
             .replace('{key}', encodeURIComponent(String(key)));
 
         // Make Request Context
@@ -523,7 +523,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/picture/{key}'
+        const localVarPath = '/api/v3/character/picture/{key}'
             .replace('{key}', encodeURIComponent(String(key)));
 
         // Make Request Context
@@ -561,53 +561,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/video/{key}'
-            .replace('{key}', encodeURIComponent(String(key)));
-
-        // Make Request Context
-        const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.DELETE);
-        requestContext.setHeaderParam("Accept", "application/json, */*;q=0.8")
-
-
-        let authMethod: SecurityAuthentication | undefined;
-        // Apply auth methods
-        authMethod = _config.authMethods["bearerAuth"]
-        if (authMethod?.applySecurityAuthentication) {
-            await authMethod?.applySecurityAuthentication(requestContext);
-        }
-
-        const defaultAuth: SecurityAuthentication | undefined = _config?.authMethods?.default
-        if (defaultAuth?.applySecurityAuthentication) {
-            await defaultAuth?.applySecurityAuthentication(requestContext);
-        }
-
-        return requestContext;
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param key Voice key
-     */
-    public async deleteCharacterVoice(characterBackendId: string, key: string, _options?: Configuration): Promise<RequestContext> {
-        let _config = _options || this.configuration;
-
-        // verify required parameter 'characterBackendId' is not null or undefined
-        if (characterBackendId === null || characterBackendId === undefined) {
-            throw new RequiredError("CharacterApi", "deleteCharacterVoice", "characterBackendId");
-        }
-
-
-        // verify required parameter 'key' is not null or undefined
-        if (key === null || key === undefined) {
-            throw new RequiredError("CharacterApi", "deleteCharacterVoice", "key");
-        }
-
-
-        // Path Params
-        const localVarPath = '/api/v2/character/voice/{characterBackendId}/{key}'
-            .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)))
+        const localVarPath = '/api/v3/character/video/{key}'
             .replace('{key}', encodeURIComponent(String(key)));
 
         // Make Request Context
@@ -645,7 +599,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/exists/name/{name}'
+        const localVarPath = '/api/v3/character/exists/name/{name}'
             .replace('{name}', encodeURIComponent(String(name)));
 
         // Make Request Context
@@ -687,7 +641,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/export/{characterId}'
+        const localVarPath = '/api/v3/character/export/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -735,7 +689,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/details/{characterId}'
+        const localVarPath = '/api/v3/character/details/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -773,7 +727,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/latest/{name}'
+        const localVarPath = '/api/v3/character/latest/{name}'
             .replace('{name}', encodeURIComponent(String(name)));
 
         // Make Request Context
@@ -811,7 +765,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/summary/{characterId}'
+        const localVarPath = '/api/v3/character/summary/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -849,7 +803,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/default/{characterUid}'
+        const localVarPath = '/api/v3/character/backend/default/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -887,7 +841,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/import';
+        const localVarPath = '/api/v3/character/import';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -951,7 +905,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/ids/{characterUid}'
+        const localVarPath = '/api/v3/character/backend/ids/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -989,7 +943,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backends/{characterUid}'
+        const localVarPath = '/api/v3/character/backends/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1027,7 +981,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/documents/{characterUid}'
+        const localVarPath = '/api/v3/character/documents/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1065,7 +1019,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/pictures/{characterUid}'
+        const localVarPath = '/api/v3/character/pictures/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1103,7 +1057,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/versions/{name}'
+        const localVarPath = '/api/v3/character/versions/{name}'
             .replace('{name}', encodeURIComponent(String(name)));
 
         // Make Request Context
@@ -1141,46 +1095,8 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/videos/{characterUid}'
+        const localVarPath = '/api/v3/character/videos/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
-
-        // Make Request Context
-        const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
-        requestContext.setHeaderParam("Accept", "application/json, */*;q=0.8")
-
-
-        let authMethod: SecurityAuthentication | undefined;
-        // Apply auth methods
-        authMethod = _config.authMethods["bearerAuth"]
-        if (authMethod?.applySecurityAuthentication) {
-            await authMethod?.applySecurityAuthentication(requestContext);
-        }
-
-        const defaultAuth: SecurityAuthentication | undefined = _config?.authMethods?.default
-        if (defaultAuth?.applySecurityAuthentication) {
-            await defaultAuth?.applySecurityAuthentication(requestContext);
-        }
-
-        return requestContext;
-    }
-
-    /**
-     * List voices of the character.
-     * List Character Voices
-     * @param characterBackendId The characterBackendId
-     */
-    public async listCharacterVoices(characterBackendId: string, _options?: Configuration): Promise<RequestContext> {
-        let _config = _options || this.configuration;
-
-        // verify required parameter 'characterBackendId' is not null or undefined
-        if (characterBackendId === null || characterBackendId === undefined) {
-            throw new RequiredError("CharacterApi", "listCharacterVoices", "characterBackendId");
-        }
-
-
-        // Path Params
-        const localVarPath = '/api/v2/character/voices/{characterBackendId}'
-            .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -1217,7 +1133,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/create/name/{desired}'
+        const localVarPath = '/api/v3/character/create/name/{desired}'
             .replace('{desired}', encodeURIComponent(String(desired)));
 
         // Make Request Context
@@ -1262,7 +1178,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/publish/{characterId}/{visibility}'
+        const localVarPath = '/api/v3/character/publish/{characterId}/{visibility}'
             .replace('{characterId}', encodeURIComponent(String(characterId)))
             .replace('{visibility}', encodeURIComponent(String(visibility)));
 
@@ -1301,7 +1217,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/publish/{characterId}'
+        const localVarPath = '/api/v3/character/publish/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -1339,7 +1255,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/{characterBackendId}'
+        const localVarPath = '/api/v3/character/backend/{characterBackendId}'
             .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)));
 
         // Make Request Context
@@ -1363,7 +1279,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -1377,7 +1293,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/details/search';
+        const localVarPath = '/api/v3/character/details/search';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -1425,7 +1341,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/search';
+        const localVarPath = '/api/v3/character/search';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -1473,7 +1389,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/public/character/search';
+        const localVarPath = '/api/v3/public/character/search';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -1521,7 +1437,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/default/{characterBackendId}'
+        const localVarPath = '/api/v3/character/backend/default/{characterBackendId}'
             .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)));
 
         // Make Request Context
@@ -1545,7 +1461,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param characterId The characterId to be updated
      * @param characterUpdateDTO The character information to be updated
@@ -1566,7 +1482,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/{characterId}'
+        const localVarPath = '/api/v3/character/{characterId}'
             .replace('{characterId}', encodeURIComponent(String(characterId)));
 
         // Make Request Context
@@ -1622,7 +1538,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/backend/{characterBackendId}'
+        const localVarPath = '/api/v3/character/backend/{characterBackendId}'
             .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)));
 
         // Make Request Context
@@ -1678,7 +1594,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/avatar/{characterUid}'
+        const localVarPath = '/api/v3/character/avatar/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1750,7 +1666,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/document/{characterUid}'
+        const localVarPath = '/api/v3/character/document/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1822,7 +1738,7 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/picture/{characterUid}'
+        const localVarPath = '/api/v3/character/picture/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
 
         // Make Request Context
@@ -1894,80 +1810,8 @@ export class CharacterApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/character/video/{characterUid}'
+        const localVarPath = '/api/v3/character/video/{characterUid}'
             .replace('{characterUid}', encodeURIComponent(String(characterUid)));
-
-        // Make Request Context
-        const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
-        requestContext.setHeaderParam("Accept", "application/json, */*;q=0.8")
-
-        // Form Params
-        const useForm = canConsumeForm([
-            'multipart/form-data',
-        ]);
-
-        let localVarFormParams
-        if (useForm) {
-            localVarFormParams = new FormData();
-        } else {
-            localVarFormParams = new URLSearchParams();
-        }
-
-        if (file !== undefined) {
-             // TODO: replace .append with .set
-             if (localVarFormParams instanceof FormData) {
-                 localVarFormParams.append('file', file, file.name);
-             }
-        }
-
-        requestContext.setBody(localVarFormParams);
-
-        if(!useForm) {
-            const contentType = ObjectSerializer.getPreferredMediaType([
-                "multipart/form-data"
-            ]);
-            requestContext.setHeaderParam("Content-Type", contentType);
-        }
-
-        let authMethod: SecurityAuthentication | undefined;
-        // Apply auth methods
-        authMethod = _config.authMethods["bearerAuth"]
-        if (authMethod?.applySecurityAuthentication) {
-            await authMethod?.applySecurityAuthentication(requestContext);
-        }
-
-        const defaultAuth: SecurityAuthentication | undefined = _config?.authMethods?.default
-        if (defaultAuth?.applySecurityAuthentication) {
-            await defaultAuth?.applySecurityAuthentication(requestContext);
-        }
-
-        return requestContext;
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param file Character voice
-     */
-    public async uploadCharacterVoice(characterBackendId: string, file: HttpFile, _options?: Configuration): Promise<RequestContext> {
-        let _config = _options || this.configuration;
-
-        // verify required parameter 'characterBackendId' is not null or undefined
-        if (characterBackendId === null || characterBackendId === undefined) {
-            throw new RequiredError("CharacterApi", "uploadCharacterVoice", "characterBackendId");
-        }
-
-
-        // verify required parameter 'file' is not null or undefined
-        if (file === null || file === undefined) {
-            throw new RequiredError("CharacterApi", "uploadCharacterVoice", "file");
-        }
-
-
-        // Path Params
-        const localVarPath = '/api/v2/character/voice/{characterBackendId}'
-            .replace('{characterBackendId}', encodeURIComponent(String(characterBackendId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -2401,35 +2245,6 @@ export class CharacterApiResponseProcessor {
      * Unwraps the actual response sent by the server from the response context and deserializes the response content
      * to the expected objects
      *
-     * @params response Response returned by the server for a request to deleteCharacterVoice
-     * @throws ApiException if the response code was not in [200, 299]
-     */
-     public async deleteCharacterVoiceWithHttpInfo(response: ResponseContext): Promise<HttpInfo<boolean >> {
-        const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
-        if (isCodeInRange("200", response.httpStatusCode)) {
-            const body: boolean = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "boolean", ""
-            ) as boolean;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        // Work around for missing responses in specification, e.g. for petstore.yaml
-        if (response.httpStatusCode >= 200 && response.httpStatusCode <= 299) {
-            const body: boolean = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "boolean", ""
-            ) as boolean;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        throw new ApiException<string | Blob | undefined>(response.httpStatusCode, "Unknown API Status Code!", await response.getBodyAsAny(), response.headers);
-    }
-
-    /**
-     * Unwraps the actual response sent by the server from the response context and deserializes the response content
-     * to the expected objects
-     *
      * @params response Response returned by the server for a request to existsCharacterName
      * @throws ApiException if the response code was not in [200, 299]
      */
@@ -2774,35 +2589,6 @@ export class CharacterApiResponseProcessor {
      * @throws ApiException if the response code was not in [200, 299]
      */
      public async listCharacterVideosWithHttpInfo(response: ResponseContext): Promise<HttpInfo<Array<string> >> {
-        const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
-        if (isCodeInRange("200", response.httpStatusCode)) {
-            const body: Array<string> = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "Array<string>", ""
-            ) as Array<string>;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        // Work around for missing responses in specification, e.g. for petstore.yaml
-        if (response.httpStatusCode >= 200 && response.httpStatusCode <= 299) {
-            const body: Array<string> = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "Array<string>", ""
-            ) as Array<string>;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        throw new ApiException<string | Blob | undefined>(response.httpStatusCode, "Unknown API Status Code!", await response.getBodyAsAny(), response.headers);
-    }
-
-    /**
-     * Unwraps the actual response sent by the server from the response context and deserializes the response content
-     * to the expected objects
-     *
-     * @params response Response returned by the server for a request to listCharacterVoices
-     * @throws ApiException if the response code was not in [200, 299]
-     */
-     public async listCharacterVoicesWithHttpInfo(response: ResponseContext): Promise<HttpInfo<Array<string> >> {
         const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
         if (isCodeInRange("200", response.httpStatusCode)) {
             const body: Array<string> = ObjectSerializer.deserialize(
@@ -3209,35 +2995,6 @@ export class CharacterApiResponseProcessor {
      * @throws ApiException if the response code was not in [200, 299]
      */
      public async uploadCharacterVideoWithHttpInfo(response: ResponseContext): Promise<HttpInfo<string >> {
-        const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
-        if (isCodeInRange("200", response.httpStatusCode)) {
-            const body: string = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "string", ""
-            ) as string;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        // Work around for missing responses in specification, e.g. for petstore.yaml
-        if (response.httpStatusCode >= 200 && response.httpStatusCode <= 299) {
-            const body: string = ObjectSerializer.deserialize(
-                ObjectSerializer.parse(await response.body.text(), contentType),
-                "string", ""
-            ) as string;
-            return new HttpInfo(response.httpStatusCode, response.headers, response.body, body);
-        }
-
-        throw new ApiException<string | Blob | undefined>(response.httpStatusCode, "Unknown API Status Code!", await response.getBodyAsAny(), response.headers);
-    }
-
-    /**
-     * Unwraps the actual response sent by the server from the response context and deserializes the response content
-     * to the expected objects
-     *
-     * @params response Response returned by the server for a request to uploadCharacterVoice
-     * @throws ApiException if the response code was not in [200, 299]
-     */
-     public async uploadCharacterVoiceWithHttpInfo(response: ResponseContext): Promise<HttpInfo<string >> {
         const contentType = ObjectSerializer.normalizeMediaType(response.headers["content-type"]);
         if (isCodeInRange("200", response.httpStatusCode)) {
             const body: string = ObjectSerializer.deserialize(

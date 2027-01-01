@@ -17,6 +17,12 @@ Name | Type | Description | Notes
 **apiKeyValue** | **string** |  | [optional] [default to null]
 **quota** | **integer** |  | [optional] [default to null]
 **quotaType** | **string** |  | [optional] [default to null]
+**liveApiKeyName** | **string** |  | [optional] [default to null]
+**liveApiKeyValue** | **string** |  | [optional] [default to null]
+**liveQuota** | **integer** |  | [optional] [default to null]
+**liveQuotaType** | **string** |  | [optional] [default to null]
+**imageApiKeyName** | **string** |  | [optional] [default to null]
+**imageApiKeyValue** | **string** |  | [optional] [default to null]
 **ext** | **string** |  | [optional] [default to null]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

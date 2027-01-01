@@ -40,6 +40,11 @@ import { ConnectorToolDTO } from '../models/ConnectorToolDTO.js';
 import { ConnectorWriteDTO } from '../models/ConnectorWriteDTO.js';
 import { HotTagDTO } from '../models/HotTagDTO.js';
 import { InteractiveStatsDTO } from '../models/InteractiveStatsDTO.js';
+import { LiveAdmissionDTO } from '../models/LiveAdmissionDTO.js';
+import { LiveAdmissionRequestDTO } from '../models/LiveAdmissionRequestDTO.js';
+import { LiveControlAckDTO } from '../models/LiveControlAckDTO.js';
+import { LiveControlRequestDTO } from '../models/LiveControlRequestDTO.js';
+import { LiveModelCapabilityDTO } from '../models/LiveModelCapabilityDTO.js';
 import { LlmResultDTO } from '../models/LlmResultDTO.js';
 import { MemoryUsageDTO } from '../models/MemoryUsageDTO.js';
 import { PluginCreateDTO } from '../models/PluginCreateDTO.js';
@@ -64,6 +69,10 @@ import { PromptTemplateDTO } from '../models/PromptTemplateDTO.js';
 import { PromptUpdateDTO } from '../models/PromptUpdateDTO.js';
 import { RagTaskDTO } from '../models/RagTaskDTO.js';
 import { RagTaskDetailsDTO } from '../models/RagTaskDetailsDTO.js';
+import { RunAdmissionDTO } from '../models/RunAdmissionDTO.js';
+import { RunCancelDTO } from '../models/RunCancelDTO.js';
+import { RunCreateDTO } from '../models/RunCreateDTO.js';
+import { RunSnapshotDTO } from '../models/RunSnapshotDTO.js';
 import { SkillConfirmDTO } from '../models/SkillConfirmDTO.js';
 import { SkillDetailsDTO } from '../models/SkillDetailsDTO.js';
 import { SkillDraftDTO } from '../models/SkillDraftDTO.js';
@@ -71,11 +80,17 @@ import { SkillInstallDTO } from '../models/SkillInstallDTO.js';
 import { SkillSummaryDTO } from '../models/SkillSummaryDTO.js';
 import { SkillUpdateDTO } from '../models/SkillUpdateDTO.js';
 import { SseEmitter } from '../models/SseEmitter.js';
+import { TaskCreateDTO } from '../models/TaskCreateDTO.js';
+import { TaskDTO } from '../models/TaskDTO.js';
+import { TaskRetargetDTO } from '../models/TaskRetargetDTO.js';
 import { TgMessageDTO } from '../models/TgMessageDTO.js';
 import { TokenUsageDTO } from '../models/TokenUsageDTO.js';
+import { ToolApprovalDTO } from '../models/ToolApprovalDTO.js';
+import { ToolApprovalDecisionDTO } from '../models/ToolApprovalDecisionDTO.js';
 import { UserBasicInfoDTO } from '../models/UserBasicInfoDTO.js';
 import { UserDetailsDTO } from '../models/UserDetailsDTO.js';
 import { UserFullDetailsDTO } from '../models/UserFullDetailsDTO.js';
+import { VoiceOptionDTO } from '../models/VoiceOptionDTO.js';
 
 import { ObservableAIServiceApi } from "./ObservableAPI.js";
 import { AIServiceApiRequestFactory, AIServiceApiResponseProcessor} from "../apis/AIServiceApi.js";
@@ -141,6 +156,16 @@ export interface AIServiceApiListAiApiKeysRequest {
      * @memberof AIServiceApilistAiApiKeys
      */
     provider: string
+}
+
+export interface AIServiceApiListLiveCapabilitiesRequest {
+    /**
+     * Optional provider filter
+     * Defaults to: undefined
+     * @type string
+     * @memberof AIServiceApilistLiveCapabilities
+     */
+    provider?: string
 }
 
 export class ObjectAIServiceApi {
@@ -256,6 +281,24 @@ export class ObjectAIServiceApi {
      */
     public listAiApiKeys(param: AIServiceApiListAiApiKeysRequest, options?: ConfigurationOptions): Promise<Array<AiApiKeyInfoDTO>> {
         return this.api.listAiApiKeys(param.provider,  options).toPromise();
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param param the request object
+     */
+    public listLiveCapabilitiesWithHttpInfo(param: AIServiceApiListLiveCapabilitiesRequest = {}, options?: ConfigurationOptions): Promise<HttpInfo<Array<LiveModelCapabilityDTO>>> {
+        return this.api.listLiveCapabilitiesWithHttpInfo(param.provider,  options).toPromise();
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param param the request object
+     */
+    public listLiveCapabilities(param: AIServiceApiListLiveCapabilitiesRequest = {}, options?: ConfigurationOptions): Promise<Array<LiveModelCapabilityDTO>> {
+        return this.api.listLiveCapabilities(param.provider,  options).toPromise();
     }
 
 }
@@ -728,16 +771,16 @@ export interface AccountManagerForAdminApiListUsersRequest {
 }
 
 export interface AccountManagerForAdminApiListUsers1Request {
-}
-
-export interface AccountManagerForAdminApiListUsers2Request {
     /**
      * Maximum quantity
      * Defaults to: undefined
      * @type number
-     * @memberof AccountManagerForAdminApilistUsers2
+     * @memberof AccountManagerForAdminApilistUsers1
      */
     pageSize: number
+}
+
+export interface AccountManagerForAdminApiListUsers2Request {
 }
 
 export interface AccountManagerForAdminApiUpdateAuthoritiesOfUserRequest {
@@ -957,8 +1000,8 @@ export class ObjectAccountManagerForAdminApi {
      * List User Information
      * @param param the request object
      */
-    public listUsers1WithHttpInfo(param: AccountManagerForAdminApiListUsers1Request = {}, options?: ConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
-        return this.api.listUsers1WithHttpInfo( options).toPromise();
+    public listUsers1WithHttpInfo(param: AccountManagerForAdminApiListUsers1Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
+        return this.api.listUsers1WithHttpInfo(param.pageSize,  options).toPromise();
     }
 
     /**
@@ -966,8 +1009,8 @@ export class ObjectAccountManagerForAdminApi {
      * List User Information
      * @param param the request object
      */
-    public listUsers1(param: AccountManagerForAdminApiListUsers1Request = {}, options?: ConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
-        return this.api.listUsers1( options).toPromise();
+    public listUsers1(param: AccountManagerForAdminApiListUsers1Request, options?: ConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
+        return this.api.listUsers1(param.pageSize,  options).toPromise();
     }
 
     /**
@@ -975,8 +1018,8 @@ export class ObjectAccountManagerForAdminApi {
      * List User Information
      * @param param the request object
      */
-    public listUsers2WithHttpInfo(param: AccountManagerForAdminApiListUsers2Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
-        return this.api.listUsers2WithHttpInfo(param.pageSize,  options).toPromise();
+    public listUsers2WithHttpInfo(param: AccountManagerForAdminApiListUsers2Request = {}, options?: ConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
+        return this.api.listUsers2WithHttpInfo( options).toPromise();
     }
 
     /**
@@ -984,8 +1027,8 @@ export class ObjectAccountManagerForAdminApi {
      * List User Information
      * @param param the request object
      */
-    public listUsers2(param: AccountManagerForAdminApiListUsers2Request, options?: ConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
-        return this.api.listUsers2(param.pageSize,  options).toPromise();
+    public listUsers2(param: AccountManagerForAdminApiListUsers2Request = {}, options?: ConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
+        return this.api.listUsers2( options).toPromise();
     }
 
     /**
@@ -1207,7 +1250,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param param the request object
      */
@@ -1216,7 +1259,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param param the request object
      */
@@ -1225,7 +1268,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param param the request object
      */
@@ -1234,7 +1277,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param param the request object
      */
@@ -1441,7 +1484,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param param the request object
      */
@@ -1450,7 +1493,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param param the request object
      */
@@ -1477,7 +1520,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param param the request object
      */
@@ -1486,7 +1529,7 @@ export class ObjectAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param param the request object
      */
@@ -1698,23 +1741,6 @@ export interface CharacterApiDeleteCharacterVideoRequest {
     key: string
 }
 
-export interface CharacterApiDeleteCharacterVoiceRequest {
-    /**
-     * The characterBackendId
-     * Defaults to: undefined
-     * @type string
-     * @memberof CharacterApideleteCharacterVoice
-     */
-    characterBackendId: string
-    /**
-     * Voice key
-     * Defaults to: undefined
-     * @type string
-     * @memberof CharacterApideleteCharacterVoice
-     */
-    key: string
-}
-
 export interface CharacterApiExistsCharacterNameRequest {
     /**
      * Name
@@ -1860,16 +1886,6 @@ export interface CharacterApiListCharacterVideosRequest {
      * @memberof CharacterApilistCharacterVideos
      */
     characterUid: string
-}
-
-export interface CharacterApiListCharacterVoicesRequest {
-    /**
-     * The characterBackendId
-     * Defaults to: undefined
-     * @type string
-     * @memberof CharacterApilistCharacterVoices
-     */
-    characterBackendId: string
 }
 
 export interface CharacterApiNewCharacterNameRequest {
@@ -2059,23 +2075,6 @@ export interface CharacterApiUploadCharacterVideoRequest {
     file: HttpFile
 }
 
-export interface CharacterApiUploadCharacterVoiceRequest {
-    /**
-     * The characterBackendId
-     * Defaults to: undefined
-     * @type string
-     * @memberof CharacterApiuploadCharacterVoice
-     */
-    characterBackendId: string
-    /**
-     * Character voice
-     * Defaults to: undefined
-     * @type HttpFile
-     * @memberof CharacterApiuploadCharacterVoice
-     */
-    file: HttpFile
-}
-
 export class ObjectCharacterApi {
     private api: ObservableCharacterApi
 
@@ -2102,7 +2101,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param param the request object
      */
@@ -2111,7 +2110,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param param the request object
      */
@@ -2120,7 +2119,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param param the request object
      */
@@ -2129,7 +2128,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param param the request object
      */
@@ -2315,24 +2314,6 @@ export class ObjectCharacterApi {
      */
     public deleteCharacterVideo(param: CharacterApiDeleteCharacterVideoRequest, options?: ConfigurationOptions): Promise<boolean> {
         return this.api.deleteCharacterVideo(param.key,  options).toPromise();
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param param the request object
-     */
-    public deleteCharacterVoiceWithHttpInfo(param: CharacterApiDeleteCharacterVoiceRequest, options?: ConfigurationOptions): Promise<HttpInfo<boolean>> {
-        return this.api.deleteCharacterVoiceWithHttpInfo(param.characterBackendId, param.key,  options).toPromise();
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param param the request object
-     */
-    public deleteCharacterVoice(param: CharacterApiDeleteCharacterVoiceRequest, options?: ConfigurationOptions): Promise<boolean> {
-        return this.api.deleteCharacterVoice(param.characterBackendId, param.key,  options).toPromise();
     }
 
     /**
@@ -2570,24 +2551,6 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * List voices of the character.
-     * List Character Voices
-     * @param param the request object
-     */
-    public listCharacterVoicesWithHttpInfo(param: CharacterApiListCharacterVoicesRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<string>>> {
-        return this.api.listCharacterVoicesWithHttpInfo(param.characterBackendId,  options).toPromise();
-    }
-
-    /**
-     * List voices of the character.
-     * List Character Voices
-     * @param param the request object
-     */
-    public listCharacterVoices(param: CharacterApiListCharacterVoicesRequest, options?: ConfigurationOptions): Promise<Array<string>> {
-        return this.api.listCharacterVoices(param.characterBackendId,  options).toPromise();
-    }
-
-    /**
      * Create a new character name starting with a desired name.
      * Create New Character Name
      * @param param the request object
@@ -2660,7 +2623,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param param the request object
      */
@@ -2669,7 +2632,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param param the request object
      */
@@ -2732,7 +2695,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param param the request object
      */
@@ -2741,7 +2704,7 @@ export class ObjectCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param param the request object
      */
@@ -2839,24 +2802,6 @@ export class ObjectCharacterApi {
         return this.api.uploadCharacterVideo(param.characterUid, param.file,  options).toPromise();
     }
 
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param param the request object
-     */
-    public uploadCharacterVoiceWithHttpInfo(param: CharacterApiUploadCharacterVoiceRequest, options?: ConfigurationOptions): Promise<HttpInfo<string>> {
-        return this.api.uploadCharacterVoiceWithHttpInfo(param.characterBackendId, param.file,  options).toPromise();
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param param the request object
-     */
-    public uploadCharacterVoice(param: CharacterApiUploadCharacterVoiceRequest, options?: ConfigurationOptions): Promise<string> {
-        return this.api.uploadCharacterVoice(param.characterBackendId, param.file,  options).toPromise();
-    }
-
 }
 
 import { ObservableChatApi } from "./ObservableAPI.js";
@@ -2920,6 +2865,13 @@ export interface ChatApiListDebugMessagesRequest {
      * @memberof ChatApilistDebugMessages
      */
     limit: number
+    /**
+     * Messages offset (from new to old)
+     * Defaults to: undefined
+     * @type number
+     * @memberof ChatApilistDebugMessages
+     */
+    offset: number
 }
 
 export interface ChatApiListDebugMessages1Request {
@@ -2937,13 +2889,6 @@ export interface ChatApiListDebugMessages1Request {
      * @memberof ChatApilistDebugMessages1
      */
     limit: number
-    /**
-     * Messages offset (from new to old)
-     * Defaults to: undefined
-     * @type number
-     * @memberof ChatApilistDebugMessages1
-     */
-    offset: number
 }
 
 export interface ChatApiListDebugMessages2Request {
@@ -2971,6 +2916,13 @@ export interface ChatApiListMessagesRequest {
      * @memberof ChatApilistMessages
      */
     limit: number
+    /**
+     * Messages offset (from new to old)
+     * Defaults to: undefined
+     * @type number
+     * @memberof ChatApilistMessages
+     */
+    offset: number
 }
 
 export interface ChatApiListMessages1Request {
@@ -2988,13 +2940,6 @@ export interface ChatApiListMessages1Request {
      * @memberof ChatApilistMessages1
      */
     limit: number
-    /**
-     * Messages offset (from new to old)
-     * Defaults to: undefined
-     * @type number
-     * @memberof ChatApilistMessages1
-     */
-    offset: number
 }
 
 export interface ChatApiListMessages2Request {
@@ -3219,7 +3164,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listDebugMessagesWithHttpInfo(param: ChatApiListDebugMessagesRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
-        return this.api.listDebugMessagesWithHttpInfo(param.chatId, param.limit,  options).toPromise();
+        return this.api.listDebugMessagesWithHttpInfo(param.chatId, param.limit, param.offset,  options).toPromise();
     }
 
     /**
@@ -3228,7 +3173,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listDebugMessages(param: ChatApiListDebugMessagesRequest, options?: ConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        return this.api.listDebugMessages(param.chatId, param.limit,  options).toPromise();
+        return this.api.listDebugMessages(param.chatId, param.limit, param.offset,  options).toPromise();
     }
 
     /**
@@ -3237,7 +3182,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listDebugMessages1WithHttpInfo(param: ChatApiListDebugMessages1Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
-        return this.api.listDebugMessages1WithHttpInfo(param.chatId, param.limit, param.offset,  options).toPromise();
+        return this.api.listDebugMessages1WithHttpInfo(param.chatId, param.limit,  options).toPromise();
     }
 
     /**
@@ -3246,7 +3191,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listDebugMessages1(param: ChatApiListDebugMessages1Request, options?: ConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        return this.api.listDebugMessages1(param.chatId, param.limit, param.offset,  options).toPromise();
+        return this.api.listDebugMessages1(param.chatId, param.limit,  options).toPromise();
     }
 
     /**
@@ -3273,7 +3218,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listMessagesWithHttpInfo(param: ChatApiListMessagesRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
-        return this.api.listMessagesWithHttpInfo(param.chatId, param.limit,  options).toPromise();
+        return this.api.listMessagesWithHttpInfo(param.chatId, param.limit, param.offset,  options).toPromise();
     }
 
     /**
@@ -3282,7 +3227,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listMessages(param: ChatApiListMessagesRequest, options?: ConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        return this.api.listMessages(param.chatId, param.limit,  options).toPromise();
+        return this.api.listMessages(param.chatId, param.limit, param.offset,  options).toPromise();
     }
 
     /**
@@ -3291,7 +3236,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listMessages1WithHttpInfo(param: ChatApiListMessages1Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
-        return this.api.listMessages1WithHttpInfo(param.chatId, param.limit, param.offset,  options).toPromise();
+        return this.api.listMessages1WithHttpInfo(param.chatId, param.limit,  options).toPromise();
     }
 
     /**
@@ -3300,7 +3245,7 @@ export class ObjectChatApi {
      * @param param the request object
      */
     public listMessages1(param: ChatApiListMessages1Request, options?: ConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        return this.api.listMessages1(param.chatId, param.limit, param.offset,  options).toPromise();
+        return this.api.listMessages1(param.chatId, param.limit,  options).toPromise();
     }
 
     /**
@@ -3445,6 +3390,312 @@ export class ObjectChatApi {
      */
     public updateChat(param: ChatApiUpdateChatRequest, options?: ConfigurationOptions): Promise<boolean> {
         return this.api.updateChat(param.chatId, param.chatUpdateDTO,  options).toPromise();
+    }
+
+}
+
+import { ObservableChatRunsApi } from "./ObservableAPI.js";
+import { ChatRunsApiRequestFactory, ChatRunsApiResponseProcessor} from "../apis/ChatRunsApi.js";
+
+export interface ChatRunsApiAdmitChatRunRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApiadmitChatRun
+     */
+    chatId: string
+    /**
+     *
+     * @type RunCreateDTO
+     * @memberof ChatRunsApiadmitChatRun
+     */
+    runCreateDTO: RunCreateDTO
+}
+
+export interface ChatRunsApiCancelChatRunRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApicancelChatRun
+     */
+    chatId: string
+    /**
+     * Run identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApicancelChatRun
+     */
+    runId: string
+    /**
+     *
+     * @type RunCancelDTO
+     * @memberof ChatRunsApicancelChatRun
+     */
+    runCancelDTO?: RunCancelDTO
+}
+
+export interface ChatRunsApiGetChatRunSnapshotRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApigetChatRunSnapshot
+     */
+    chatId: string
+    /**
+     * Run identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApigetChatRunSnapshot
+     */
+    runId: string
+}
+
+export interface ChatRunsApiStreamChatRunEventsRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApistreamChatRunEvents
+     */
+    chatId: string
+    /**
+     * Run identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApistreamChatRunEvents
+     */
+    runId: string
+    /**
+     *
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApistreamChatRunEvents
+     */
+    afterSeq?: string
+    /**
+     *
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatRunsApistreamChatRunEvents
+     */
+    lastEventID?: string
+}
+
+export class ObjectChatRunsApi {
+    private api: ObservableChatRunsApi
+
+    public constructor(configuration: Configuration, requestFactory?: ChatRunsApiRequestFactory, responseProcessor?: ChatRunsApiResponseProcessor) {
+        this.api = new ObservableChatRunsApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param param the request object
+     */
+    public admitChatRunWithHttpInfo(param: ChatRunsApiAdmitChatRunRequest, options?: ConfigurationOptions): Promise<HttpInfo<RunAdmissionDTO>> {
+        return this.api.admitChatRunWithHttpInfo(param.chatId, param.runCreateDTO,  options).toPromise();
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param param the request object
+     */
+    public admitChatRun(param: ChatRunsApiAdmitChatRunRequest, options?: ConfigurationOptions): Promise<RunAdmissionDTO> {
+        return this.api.admitChatRun(param.chatId, param.runCreateDTO,  options).toPromise();
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param param the request object
+     */
+    public cancelChatRunWithHttpInfo(param: ChatRunsApiCancelChatRunRequest, options?: ConfigurationOptions): Promise<HttpInfo<RunSnapshotDTO>> {
+        return this.api.cancelChatRunWithHttpInfo(param.chatId, param.runId, param.runCancelDTO,  options).toPromise();
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param param the request object
+     */
+    public cancelChatRun(param: ChatRunsApiCancelChatRunRequest, options?: ConfigurationOptions): Promise<RunSnapshotDTO> {
+        return this.api.cancelChatRun(param.chatId, param.runId, param.runCancelDTO,  options).toPromise();
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param param the request object
+     */
+    public getChatRunSnapshotWithHttpInfo(param: ChatRunsApiGetChatRunSnapshotRequest, options?: ConfigurationOptions): Promise<HttpInfo<RunSnapshotDTO>> {
+        return this.api.getChatRunSnapshotWithHttpInfo(param.chatId, param.runId,  options).toPromise();
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param param the request object
+     */
+    public getChatRunSnapshot(param: ChatRunsApiGetChatRunSnapshotRequest, options?: ConfigurationOptions): Promise<RunSnapshotDTO> {
+        return this.api.getChatRunSnapshot(param.chatId, param.runId,  options).toPromise();
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param param the request object
+     */
+    public streamChatRunEventsWithHttpInfo(param: ChatRunsApiStreamChatRunEventsRequest, options?: ConfigurationOptions): Promise<HttpInfo<SseEmitter>> {
+        return this.api.streamChatRunEventsWithHttpInfo(param.chatId, param.runId, param.afterSeq, param.lastEventID,  options).toPromise();
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param param the request object
+     */
+    public streamChatRunEvents(param: ChatRunsApiStreamChatRunEventsRequest, options?: ConfigurationOptions): Promise<SseEmitter> {
+        return this.api.streamChatRunEvents(param.chatId, param.runId, param.afterSeq, param.lastEventID,  options).toPromise();
+    }
+
+}
+
+import { ObservableChatTasksApi } from "./ObservableAPI.js";
+import { ChatTasksApiRequestFactory, ChatTasksApiResponseProcessor} from "../apis/ChatTasksApi.js";
+
+export interface ChatTasksApiCreateChatTaskRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApicreateChatTask
+     */
+    chatId: string
+    /**
+     *
+     * @type TaskCreateDTO
+     * @memberof ChatTasksApicreateChatTask
+     */
+    taskCreateDTO: TaskCreateDTO
+}
+
+export interface ChatTasksApiDecideChatTaskToolApprovalRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApidecideChatTaskToolApproval
+     */
+    chatId: string
+    /**
+     * Task run identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApidecideChatTaskToolApproval
+     */
+    runId: string
+    /**
+     * Tool call identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApidecideChatTaskToolApproval
+     */
+    toolCallId: string
+    /**
+     *
+     * @type ToolApprovalDecisionDTO
+     * @memberof ChatTasksApidecideChatTaskToolApproval
+     */
+    toolApprovalDecisionDTO: ToolApprovalDecisionDTO
+}
+
+export interface ChatTasksApiRetargetChatTaskRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApiretargetChatTask
+     */
+    chatId: string
+    /**
+     * Task run identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatTasksApiretargetChatTask
+     */
+    runId: string
+    /**
+     *
+     * @type TaskRetargetDTO
+     * @memberof ChatTasksApiretargetChatTask
+     */
+    taskRetargetDTO: TaskRetargetDTO
+}
+
+export class ObjectChatTasksApi {
+    private api: ObservableChatTasksApi
+
+    public constructor(configuration: Configuration, requestFactory?: ChatTasksApiRequestFactory, responseProcessor?: ChatTasksApiResponseProcessor) {
+        this.api = new ObservableChatTasksApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param param the request object
+     */
+    public createChatTaskWithHttpInfo(param: ChatTasksApiCreateChatTaskRequest, options?: ConfigurationOptions): Promise<HttpInfo<TaskDTO>> {
+        return this.api.createChatTaskWithHttpInfo(param.chatId, param.taskCreateDTO,  options).toPromise();
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param param the request object
+     */
+    public createChatTask(param: ChatTasksApiCreateChatTaskRequest, options?: ConfigurationOptions): Promise<TaskDTO> {
+        return this.api.createChatTask(param.chatId, param.taskCreateDTO,  options).toPromise();
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param param the request object
+     */
+    public decideChatTaskToolApprovalWithHttpInfo(param: ChatTasksApiDecideChatTaskToolApprovalRequest, options?: ConfigurationOptions): Promise<HttpInfo<ToolApprovalDTO>> {
+        return this.api.decideChatTaskToolApprovalWithHttpInfo(param.chatId, param.runId, param.toolCallId, param.toolApprovalDecisionDTO,  options).toPromise();
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param param the request object
+     */
+    public decideChatTaskToolApproval(param: ChatTasksApiDecideChatTaskToolApprovalRequest, options?: ConfigurationOptions): Promise<ToolApprovalDTO> {
+        return this.api.decideChatTaskToolApproval(param.chatId, param.runId, param.toolCallId, param.toolApprovalDecisionDTO,  options).toPromise();
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param param the request object
+     */
+    public retargetChatTaskWithHttpInfo(param: ChatTasksApiRetargetChatTaskRequest, options?: ConfigurationOptions): Promise<HttpInfo<TaskDTO>> {
+        return this.api.retargetChatTaskWithHttpInfo(param.chatId, param.runId, param.taskRetargetDTO,  options).toPromise();
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param param the request object
+     */
+    public retargetChatTask(param: ChatTasksApiRetargetChatTaskRequest, options?: ConfigurationOptions): Promise<TaskDTO> {
+        return this.api.retargetChatTask(param.chatId, param.runId, param.taskRetargetDTO,  options).toPromise();
     }
 
 }
@@ -3809,6 +4060,13 @@ export interface InteractiveStatisticsApiListAgentsByStatisticRequest {
      */
     pageSize: number
     /**
+     * Current page number
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistAgentsByStatistic
+     */
+    pageNum: number
+    /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
      * @type string
@@ -3832,13 +4090,6 @@ export interface InteractiveStatisticsApiListAgentsByStatistic1Request {
      * @memberof InteractiveStatisticsApilistAgentsByStatistic1
      */
     pageSize: number
-    /**
-     * Current page number
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistAgentsByStatistic1
-     */
-    pageNum: number
     /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
@@ -3873,6 +4124,20 @@ export interface InteractiveStatisticsApiListCharactersByStatisticRequest {
      * @memberof InteractiveStatisticsApilistCharactersByStatistic
      */
     statsType: string
+    /**
+     * Maximum quantity
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistCharactersByStatistic
+     */
+    pageSize: number
+    /**
+     * Current page number
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistCharactersByStatistic
+     */
+    pageNum: number
     /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
@@ -3914,20 +4179,6 @@ export interface InteractiveStatisticsApiListCharactersByStatistic2Request {
      * @memberof InteractiveStatisticsApilistCharactersByStatistic2
      */
     statsType: string
-    /**
-     * Maximum quantity
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistCharactersByStatistic2
-     */
-    pageSize: number
-    /**
-     * Current page number
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistCharactersByStatistic2
-     */
-    pageNum: number
     /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
@@ -4001,6 +4252,13 @@ export interface InteractiveStatisticsApiListPluginsByStatistic1Request {
      */
     statsType: string
     /**
+     * Maximum quantity
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistPluginsByStatistic1
+     */
+    pageSize: number
+    /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
      * @type string
@@ -4018,13 +4276,6 @@ export interface InteractiveStatisticsApiListPluginsByStatistic2Request {
      */
     statsType: string
     /**
-     * Maximum quantity
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistPluginsByStatistic2
-     */
-    pageSize: number
-    /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
      * @type string
@@ -4041,6 +4292,20 @@ export interface InteractiveStatisticsApiListPromptsByStatisticRequest {
      * @memberof InteractiveStatisticsApilistPromptsByStatistic
      */
     statsType: string
+    /**
+     * Maximum quantity
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistPromptsByStatistic
+     */
+    pageSize: number
+    /**
+     * Current page number
+     * Defaults to: undefined
+     * @type number
+     * @memberof InteractiveStatisticsApilistPromptsByStatistic
+     */
+    pageNum: number
     /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
@@ -4082,20 +4347,6 @@ export interface InteractiveStatisticsApiListPromptsByStatistic2Request {
      * @memberof InteractiveStatisticsApilistPromptsByStatistic2
      */
     statsType: string
-    /**
-     * Maximum quantity
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistPromptsByStatistic2
-     */
-    pageSize: number
-    /**
-     * Current page number
-     * Defaults to: undefined
-     * @type number
-     * @memberof InteractiveStatisticsApilistPromptsByStatistic2
-     */
-    pageNum: number
     /**
      * Default is descending order, set asc&#x3D;1 for ascending order
      * Defaults to: undefined
@@ -4208,7 +4459,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listAgentsByStatisticWithHttpInfo(param: InteractiveStatisticsApiListAgentsByStatisticRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
-        return this.api.listAgentsByStatisticWithHttpInfo(param.statsType, param.pageSize, param.asc,  options).toPromise();
+        return this.api.listAgentsByStatisticWithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4217,7 +4468,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listAgentsByStatistic(param: InteractiveStatisticsApiListAgentsByStatisticRequest, options?: ConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
-        return this.api.listAgentsByStatistic(param.statsType, param.pageSize, param.asc,  options).toPromise();
+        return this.api.listAgentsByStatistic(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4226,7 +4477,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listAgentsByStatistic1WithHttpInfo(param: InteractiveStatisticsApiListAgentsByStatistic1Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
-        return this.api.listAgentsByStatistic1WithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listAgentsByStatistic1WithHttpInfo(param.statsType, param.pageSize, param.asc,  options).toPromise();
     }
 
     /**
@@ -4235,7 +4486,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listAgentsByStatistic1(param: InteractiveStatisticsApiListAgentsByStatistic1Request, options?: ConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
-        return this.api.listAgentsByStatistic1(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listAgentsByStatistic1(param.statsType, param.pageSize, param.asc,  options).toPromise();
     }
 
     /**
@@ -4262,7 +4513,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listCharactersByStatisticWithHttpInfo(param: InteractiveStatisticsApiListCharactersByStatisticRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
-        return this.api.listCharactersByStatisticWithHttpInfo(param.statsType, param.asc,  options).toPromise();
+        return this.api.listCharactersByStatisticWithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4271,7 +4522,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listCharactersByStatistic(param: InteractiveStatisticsApiListCharactersByStatisticRequest, options?: ConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
-        return this.api.listCharactersByStatistic(param.statsType, param.asc,  options).toPromise();
+        return this.api.listCharactersByStatistic(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4298,7 +4549,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listCharactersByStatistic2WithHttpInfo(param: InteractiveStatisticsApiListCharactersByStatistic2Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
-        return this.api.listCharactersByStatistic2WithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listCharactersByStatistic2WithHttpInfo(param.statsType, param.asc,  options).toPromise();
     }
 
     /**
@@ -4307,7 +4558,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listCharactersByStatistic2(param: InteractiveStatisticsApiListCharactersByStatistic2Request, options?: ConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
-        return this.api.listCharactersByStatistic2(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listCharactersByStatistic2(param.statsType, param.asc,  options).toPromise();
     }
 
     /**
@@ -4352,7 +4603,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPluginsByStatistic1WithHttpInfo(param: InteractiveStatisticsApiListPluginsByStatistic1Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
-        return this.api.listPluginsByStatistic1WithHttpInfo(param.statsType, param.asc,  options).toPromise();
+        return this.api.listPluginsByStatistic1WithHttpInfo(param.statsType, param.pageSize, param.asc,  options).toPromise();
     }
 
     /**
@@ -4361,7 +4612,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPluginsByStatistic1(param: InteractiveStatisticsApiListPluginsByStatistic1Request, options?: ConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
-        return this.api.listPluginsByStatistic1(param.statsType, param.asc,  options).toPromise();
+        return this.api.listPluginsByStatistic1(param.statsType, param.pageSize, param.asc,  options).toPromise();
     }
 
     /**
@@ -4370,7 +4621,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPluginsByStatistic2WithHttpInfo(param: InteractiveStatisticsApiListPluginsByStatistic2Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
-        return this.api.listPluginsByStatistic2WithHttpInfo(param.statsType, param.pageSize, param.asc,  options).toPromise();
+        return this.api.listPluginsByStatistic2WithHttpInfo(param.statsType, param.asc,  options).toPromise();
     }
 
     /**
@@ -4379,7 +4630,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPluginsByStatistic2(param: InteractiveStatisticsApiListPluginsByStatistic2Request, options?: ConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
-        return this.api.listPluginsByStatistic2(param.statsType, param.pageSize, param.asc,  options).toPromise();
+        return this.api.listPluginsByStatistic2(param.statsType, param.asc,  options).toPromise();
     }
 
     /**
@@ -4388,7 +4639,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPromptsByStatisticWithHttpInfo(param: InteractiveStatisticsApiListPromptsByStatisticRequest, options?: ConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
-        return this.api.listPromptsByStatisticWithHttpInfo(param.statsType, param.asc,  options).toPromise();
+        return this.api.listPromptsByStatisticWithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4397,7 +4648,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPromptsByStatistic(param: InteractiveStatisticsApiListPromptsByStatisticRequest, options?: ConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
-        return this.api.listPromptsByStatistic(param.statsType, param.asc,  options).toPromise();
+        return this.api.listPromptsByStatistic(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
     }
 
     /**
@@ -4424,7 +4675,7 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPromptsByStatistic2WithHttpInfo(param: InteractiveStatisticsApiListPromptsByStatistic2Request, options?: ConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
-        return this.api.listPromptsByStatistic2WithHttpInfo(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listPromptsByStatistic2WithHttpInfo(param.statsType, param.asc,  options).toPromise();
     }
 
     /**
@@ -4433,7 +4684,143 @@ export class ObjectInteractiveStatisticsApi {
      * @param param the request object
      */
     public listPromptsByStatistic2(param: InteractiveStatisticsApiListPromptsByStatistic2Request, options?: ConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
-        return this.api.listPromptsByStatistic2(param.statsType, param.pageSize, param.pageNum, param.asc,  options).toPromise();
+        return this.api.listPromptsByStatistic2(param.statsType, param.asc,  options).toPromise();
+    }
+
+}
+
+import { ObservableLiveChatApi } from "./ObservableAPI.js";
+import { LiveChatApiRequestFactory, LiveChatApiResponseProcessor} from "../apis/LiveChatApi.js";
+
+export interface LiveChatApiAdmitLiveSessionRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApiadmitLiveSession
+     */
+    chatId: string
+    /**
+     *
+     * @type LiveAdmissionRequestDTO
+     * @memberof LiveChatApiadmitLiveSession
+     */
+    liveAdmissionRequestDTO: LiveAdmissionRequestDTO
+}
+
+export interface LiveChatApiControlLiveSessionRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApicontrolLiveSession
+     */
+    chatId: string
+    /**
+     * Live session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApicontrolLiveSession
+     */
+    liveId: string
+    /**
+     *
+     * @type LiveControlRequestDTO
+     * @memberof LiveChatApicontrolLiveSession
+     */
+    liveControlRequestDTO: LiveControlRequestDTO
+}
+
+export interface LiveChatApiStreamLiveEventsRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApistreamLiveEvents
+     */
+    chatId: string
+    /**
+     * Live session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApistreamLiveEvents
+     */
+    liveId: string
+    /**
+     *
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApistreamLiveEvents
+     */
+    afterSeq?: string
+    /**
+     *
+     * Defaults to: undefined
+     * @type string
+     * @memberof LiveChatApistreamLiveEvents
+     */
+    lastEventID?: string
+}
+
+export class ObjectLiveChatApi {
+    private api: ObservableLiveChatApi
+
+    public constructor(configuration: Configuration, requestFactory?: LiveChatApiRequestFactory, responseProcessor?: LiveChatApiResponseProcessor) {
+        this.api = new ObservableLiveChatApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param param the request object
+     */
+    public admitLiveSessionWithHttpInfo(param: LiveChatApiAdmitLiveSessionRequest, options?: ConfigurationOptions): Promise<HttpInfo<LiveAdmissionDTO>> {
+        return this.api.admitLiveSessionWithHttpInfo(param.chatId, param.liveAdmissionRequestDTO,  options).toPromise();
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param param the request object
+     */
+    public admitLiveSession(param: LiveChatApiAdmitLiveSessionRequest, options?: ConfigurationOptions): Promise<LiveAdmissionDTO> {
+        return this.api.admitLiveSession(param.chatId, param.liveAdmissionRequestDTO,  options).toPromise();
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param param the request object
+     */
+    public controlLiveSessionWithHttpInfo(param: LiveChatApiControlLiveSessionRequest, options?: ConfigurationOptions): Promise<HttpInfo<LiveControlAckDTO>> {
+        return this.api.controlLiveSessionWithHttpInfo(param.chatId, param.liveId, param.liveControlRequestDTO,  options).toPromise();
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param param the request object
+     */
+    public controlLiveSession(param: LiveChatApiControlLiveSessionRequest, options?: ConfigurationOptions): Promise<LiveControlAckDTO> {
+        return this.api.controlLiveSession(param.chatId, param.liveId, param.liveControlRequestDTO,  options).toPromise();
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param param the request object
+     */
+    public streamLiveEventsWithHttpInfo(param: LiveChatApiStreamLiveEventsRequest, options?: ConfigurationOptions): Promise<HttpInfo<SseEmitter>> {
+        return this.api.streamLiveEventsWithHttpInfo(param.chatId, param.liveId, param.afterSeq, param.lastEventID,  options).toPromise();
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param param the request object
+     */
+    public streamLiveEvents(param: LiveChatApiStreamLiveEventsRequest, options?: ConfigurationOptions): Promise<SseEmitter> {
+        return this.api.streamLiveEvents(param.chatId, param.liveId, param.afterSeq, param.lastEventID,  options).toPromise();
     }
 
 }
@@ -4609,7 +4996,7 @@ export class ObjectOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param param the request object
      */
@@ -4618,7 +5005,7 @@ export class ObjectOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param param the request object
      */
@@ -4681,7 +5068,7 @@ export class ObjectOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param param the request object
      */
@@ -4690,7 +5077,7 @@ export class ObjectOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param param the request object
      */
@@ -4934,7 +5321,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param param the request object
      */
@@ -4943,7 +5330,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param param the request object
      */
@@ -4952,7 +5339,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param param the request object
      */
@@ -4961,7 +5348,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param param the request object
      */
@@ -5114,7 +5501,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param param the request object
      */
@@ -5123,7 +5510,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param param the request object
      */
@@ -5150,7 +5537,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param param the request object
      */
@@ -5159,7 +5546,7 @@ export class ObjectPluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param param the request object
      */
@@ -5470,7 +5857,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param param the request object
      */
@@ -5479,7 +5866,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param param the request object
      */
@@ -5488,7 +5875,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param param the request object
      */
@@ -5497,7 +5884,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param param the request object
      */
@@ -5776,7 +6163,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param param the request object
      */
@@ -5785,7 +6172,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param param the request object
      */
@@ -5848,7 +6235,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param param the request object
      */
@@ -5857,7 +6244,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param param the request object
      */
@@ -5866,7 +6253,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param param the request object
      */
@@ -5875,7 +6262,7 @@ export class ObjectPromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param param the request object
      */
@@ -6476,103 +6863,6 @@ export class ObjectSkillApi {
      */
     public updateSkill(param: SkillApiUpdateSkillRequest, options?: ConfigurationOptions): Promise<SkillDetailsDTO> {
         return this.api.updateSkill(param.skillId, param.skillUpdateDTO,  options).toPromise();
-    }
-
-}
-
-import { ObservableTTSServiceApi } from "./ObservableAPI.js";
-import { TTSServiceApiRequestFactory, TTSServiceApiResponseProcessor} from "../apis/TTSServiceApi.js";
-
-export interface TTSServiceApiListTtsBuiltinSpeakersRequest {
-}
-
-export interface TTSServiceApiPlaySampleRequest {
-    /**
-     * The speaker type
-     * Defaults to: undefined
-     * @type string
-     * @memberof TTSServiceApiplaySample
-     */
-    speakerType: string
-    /**
-     * The speaker
-     * Defaults to: undefined
-     * @type string
-     * @memberof TTSServiceApiplaySample
-     */
-    speaker: string
-}
-
-export interface TTSServiceApiSpeakMessageRequest {
-    /**
-     * The message id
-     * Minimum: 0
-     * Defaults to: undefined
-     * @type number
-     * @memberof TTSServiceApispeakMessage
-     */
-    messageId: number
-}
-
-export class ObjectTTSServiceApi {
-    private api: ObservableTTSServiceApi
-
-    public constructor(configuration: Configuration, requestFactory?: TTSServiceApiRequestFactory, responseProcessor?: TTSServiceApiResponseProcessor) {
-        this.api = new ObservableTTSServiceApi(configuration, requestFactory, responseProcessor);
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     * @param param the request object
-     */
-    public listTtsBuiltinSpeakersWithHttpInfo(param: TTSServiceApiListTtsBuiltinSpeakersRequest = {}, options?: ConfigurationOptions): Promise<HttpInfo<Array<string>>> {
-        return this.api.listTtsBuiltinSpeakersWithHttpInfo( options).toPromise();
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     * @param param the request object
-     */
-    public listTtsBuiltinSpeakers(param: TTSServiceApiListTtsBuiltinSpeakersRequest = {}, options?: ConfigurationOptions): Promise<Array<string>> {
-        return this.api.listTtsBuiltinSpeakers( options).toPromise();
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param param the request object
-     */
-    public playSampleWithHttpInfo(param: TTSServiceApiPlaySampleRequest, options?: ConfigurationOptions): Promise<HttpInfo<any>> {
-        return this.api.playSampleWithHttpInfo(param.speakerType, param.speaker,  options).toPromise();
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param param the request object
-     */
-    public playSample(param: TTSServiceApiPlaySampleRequest, options?: ConfigurationOptions): Promise<any> {
-        return this.api.playSample(param.speakerType, param.speaker,  options).toPromise();
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param param the request object
-     */
-    public speakMessageWithHttpInfo(param: TTSServiceApiSpeakMessageRequest, options?: ConfigurationOptions): Promise<HttpInfo<any>> {
-        return this.api.speakMessageWithHttpInfo(param.messageId,  options).toPromise();
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param param the request object
-     */
-    public speakMessage(param: TTSServiceApiSpeakMessageRequest, options?: ConfigurationOptions): Promise<any> {
-        return this.api.speakMessage(param.messageId,  options).toPromise();
     }
 
 }

@@ -4,31 +4,31 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**applyPromptRef**](PromptApi.md#applyPromptRef) | **POST** /api/v2/prompt/apply/ref | Apply Parameters to Prompt Record
-[**applyPromptTemplate**](PromptApi.md#applyPromptTemplate) | **POST** /api/v2/prompt/apply/template | Apply Parameters to Prompt Template
-[**batchSearchPromptDetails**](PromptApi.md#batchSearchPromptDetails) | **POST** /api/v2/prompt/batch/details/search | Batch Search Prompt Details
-[**batchSearchPromptSummary**](PromptApi.md#batchSearchPromptSummary) | **POST** /api/v2/prompt/batch/search | Batch Search Prompt Summaries
-[**clonePrompt**](PromptApi.md#clonePrompt) | **POST** /api/v2/prompt/clone/{promptId} | Clone Prompt
-[**clonePrompts**](PromptApi.md#clonePrompts) | **POST** /api/v2/prompt/batch/clone | Batch Clone Prompts
-[**countPrompts**](PromptApi.md#countPrompts) | **POST** /api/v2/prompt/count | Calculate Number of Prompts
-[**countPublicPrompts**](PromptApi.md#countPublicPrompts) | **POST** /api/v2/public/prompt/count | Calculate Number of Public Prompts
-[**createPrompt**](PromptApi.md#createPrompt) | **POST** /api/v2/prompt | Create Prompt
-[**createPrompts**](PromptApi.md#createPrompts) | **POST** /api/v2/prompt/batch | Batch Create Prompts
-[**deletePrompt**](PromptApi.md#deletePrompt) | **DELETE** /api/v2/prompt/{promptId} | Delete Prompt
-[**deletePromptByName**](PromptApi.md#deletePromptByName) | **DELETE** /api/v2/prompt/name/{name} | Delete Prompt by Name
-[**deletePrompts**](PromptApi.md#deletePrompts) | **DELETE** /api/v2/prompt/batch | Batch Delete Prompts
-[**existsPromptName**](PromptApi.md#existsPromptName) | **GET** /api/v2/prompt/exists/name/{name} | Check If Prompt Name Exists
-[**getPromptDetails**](PromptApi.md#getPromptDetails) | **GET** /api/v2/prompt/details/{promptId} | Get Prompt Details
-[**getPromptSummary**](PromptApi.md#getPromptSummary) | **GET** /api/v2/prompt/summary/{promptId} | Get Prompt Summary
-[**listPromptVersionsByName**](PromptApi.md#listPromptVersionsByName) | **POST** /api/v2/prompt/versions/{name} | List Versions by Prompt Name
-[**newPromptName**](PromptApi.md#newPromptName) | **GET** /api/v2/prompt/create/name/{desired} | Create New Prompt Name
-[**publishPrompt**](PromptApi.md#publishPrompt) | **POST** /api/v2/prompt/publish/{promptId}/{visibility} | Publish Prompt
-[**searchPromptDetails**](PromptApi.md#searchPromptDetails) | **POST** /api/v2/prompt/details/search | Search Prompt Details
-[**searchPromptSummary**](PromptApi.md#searchPromptSummary) | **POST** /api/v2/prompt/search | Search Prompt Summary
-[**searchPublicPromptSummary**](PromptApi.md#searchPublicPromptSummary) | **POST** /api/v2/public/prompt/search | Search Public Prompt Summary
-[**sendPrompt**](PromptApi.md#sendPrompt) | **POST** /api/v2/prompt/send | Send Prompt
-[**streamSendPrompt**](PromptApi.md#streamSendPrompt) | **POST** /api/v2/prompt/send/stream | Send Prompt by Streaming Back
-[**updatePrompt**](PromptApi.md#updatePrompt) | **PUT** /api/v2/prompt/{promptId} | Update Prompt
+[**applyPromptRef**](PromptApi.md#applyPromptRef) | **POST** /api/v3/prompt/apply/ref | Apply Parameters to Prompt Record
+[**applyPromptTemplate**](PromptApi.md#applyPromptTemplate) | **POST** /api/v3/prompt/apply/template | Apply Parameters to Prompt Template
+[**batchSearchPromptDetails**](PromptApi.md#batchSearchPromptDetails) | **POST** /api/v3/prompt/batch/details/search | Batch Search Prompt Details
+[**batchSearchPromptSummary**](PromptApi.md#batchSearchPromptSummary) | **POST** /api/v3/prompt/batch/search | Batch Search Prompt Summaries
+[**clonePrompt**](PromptApi.md#clonePrompt) | **POST** /api/v3/prompt/clone/{promptId} | Clone Prompt
+[**clonePrompts**](PromptApi.md#clonePrompts) | **POST** /api/v3/prompt/batch/clone | Batch Clone Prompts
+[**countPrompts**](PromptApi.md#countPrompts) | **POST** /api/v3/prompt/count | Calculate Number of Prompts
+[**countPublicPrompts**](PromptApi.md#countPublicPrompts) | **POST** /api/v3/public/prompt/count | Calculate Number of Public Prompts
+[**createPrompt**](PromptApi.md#createPrompt) | **POST** /api/v3/prompt | Create Prompt
+[**createPrompts**](PromptApi.md#createPrompts) | **POST** /api/v3/prompt/batch | Batch Create Prompts
+[**deletePrompt**](PromptApi.md#deletePrompt) | **DELETE** /api/v3/prompt/{promptId} | Delete Prompt
+[**deletePromptByName**](PromptApi.md#deletePromptByName) | **DELETE** /api/v3/prompt/name/{name} | Delete Prompt by Name
+[**deletePrompts**](PromptApi.md#deletePrompts) | **DELETE** /api/v3/prompt/batch | Batch Delete Prompts
+[**existsPromptName**](PromptApi.md#existsPromptName) | **GET** /api/v3/prompt/exists/name/{name} | Check If Prompt Name Exists
+[**getPromptDetails**](PromptApi.md#getPromptDetails) | **GET** /api/v3/prompt/details/{promptId} | Get Prompt Details
+[**getPromptSummary**](PromptApi.md#getPromptSummary) | **GET** /api/v3/prompt/summary/{promptId} | Get Prompt Summary
+[**listPromptVersionsByName**](PromptApi.md#listPromptVersionsByName) | **POST** /api/v3/prompt/versions/{name} | List Versions by Prompt Name
+[**newPromptName**](PromptApi.md#newPromptName) | **GET** /api/v3/prompt/create/name/{desired} | Create New Prompt Name
+[**publishPrompt**](PromptApi.md#publishPrompt) | **POST** /api/v3/prompt/publish/{promptId}/{visibility} | Publish Prompt
+[**searchPromptDetails**](PromptApi.md#searchPromptDetails) | **POST** /api/v3/prompt/details/search | Search Prompt Details
+[**searchPromptSummary**](PromptApi.md#searchPromptSummary) | **POST** /api/v3/prompt/search | Search Prompt Summary
+[**searchPublicPromptSummary**](PromptApi.md#searchPublicPromptSummary) | **POST** /api/v3/public/prompt/search | Search Public Prompt Summary
+[**sendPrompt**](PromptApi.md#sendPrompt) | **POST** /api/v3/prompt/send | Send Prompt
+[**streamSendPrompt**](PromptApi.md#streamSendPrompt) | **POST** /api/v3/prompt/send/stream | Send Prompt by Streaming Back
+[**updatePrompt**](PromptApi.md#updatePrompt) | **PUT** /api/v3/prompt/{promptId} | Update Prompt
 
 
 
@@ -106,7 +106,7 @@ Name | Type | Description  | Notes
 
 Batch Search Prompt Details
 
-Batch call shortcut for /api/v2/prompt/details/search.
+Batch call shortcut for /api/v3/prompt/details/search.
 
 ### Example
 
@@ -141,7 +141,7 @@ Name | Type | Description  | Notes
 
 Batch Search Prompt Summaries
 
-Batch call shortcut for /api/v2/prompt/search.
+Batch call shortcut for /api/v3/prompt/search.
 
 ### Example
 
@@ -719,7 +719,7 @@ Name | Type | Description  | Notes
 
 Search Prompt Details
 
-Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+Same as /api/v3/prompt/search, but returns detailed information of the prompt.
 
 ### Example
 
@@ -883,7 +883,7 @@ Name | Type | Description  | Notes
 
 Send Prompt by Streaming Back
 
-Refer to /api/v2/prompt/send, stream back chunks of the response.
+Refer to /api/v3/prompt/send, stream back chunks of the response.
 
 ### Example
 
@@ -918,7 +918,7 @@ Name | Type | Description  | Notes
 
 Update Prompt
 
-Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
 
 ### Example
 

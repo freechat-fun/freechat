@@ -4,13 +4,13 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**confirm_skill**](SkillApi.md#confirm_skill) | **POST** /api/v2/skill/install/{draftId} | Confirm Skill Installation
-[**delete_skill**](SkillApi.md#delete_skill) | **DELETE** /api/v2/skill/{skillId} | Delete My Skill
-[**get_skill**](SkillApi.md#get_skill) | **GET** /api/v2/skill/{skillId} | Get My Skill
-[**get_skill_allowed_hosts**](SkillApi.md#get_skill_allowed_hosts) | **GET** /api/v2/skill/sources/allowed-hosts | Get Allowed Skill Source Hosts
-[**list_skills**](SkillApi.md#list_skills) | **GET** /api/v2/skill | List My Skills
-[**prepare_skill**](SkillApi.md#prepare_skill) | **POST** /api/v2/skill/install | Prepare Skill Installation
-[**update_skill**](SkillApi.md#update_skill) | **PUT** /api/v2/skill/{skillId} | Update My Skill
+[**confirm_skill**](SkillApi.md#confirm_skill) | **POST** /api/v3/skill/install/{draftId} | Confirm Skill Installation
+[**delete_skill**](SkillApi.md#delete_skill) | **DELETE** /api/v3/skill/{skillId} | Delete My Skill
+[**get_skill**](SkillApi.md#get_skill) | **GET** /api/v3/skill/{skillId} | Get My Skill
+[**get_skill_allowed_hosts**](SkillApi.md#get_skill_allowed_hosts) | **GET** /api/v3/skill/sources/allowed-hosts | Get Allowed Skill Source Hosts
+[**list_skills**](SkillApi.md#list_skills) | **GET** /api/v3/skill | List My Skills
+[**prepare_skill**](SkillApi.md#prepare_skill) | **POST** /api/v3/skill/install | Prepare Skill Installation
+[**update_skill**](SkillApi.md#update_skill) | **PUT** /api/v3/skill/{skillId} | Update My Skill
 
 
 # **confirm_skill**

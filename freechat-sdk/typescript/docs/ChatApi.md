@@ -4,24 +4,24 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**clearMemory**](ChatApi.md#clearMemory) | **DELETE** /api/v2/chat/memory/{chatId} | Clear Memory
-[**deleteChat**](ChatApi.md#deleteChat) | **DELETE** /api/v2/chat/{chatId} | Delete Chat Session
-[**getDefaultChatId**](ChatApi.md#getDefaultChatId) | **GET** /api/v2/chat/{characterUid} | Get Default Chat
-[**getMemoryUsage**](ChatApi.md#getMemoryUsage) | **GET** /api/v2/chat/memory/usage/{chatId} | Get Memory Usage
-[**listChats**](ChatApi.md#listChats) | **GET** /api/v2/chat | List Chats
-[**listDebugMessages**](ChatApi.md#listDebugMessages) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages
-[**listDebugMessages1**](ChatApi.md#listDebugMessages1) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages
-[**listDebugMessages2**](ChatApi.md#listDebugMessages2) | **GET** /api/v2/chat/messages/debug/{chatId} | List Chat Debug Messages
-[**listMessages**](ChatApi.md#listMessages) | **GET** /api/v2/chat/messages/{chatId}/{limit} | List Chat Messages
-[**listMessages1**](ChatApi.md#listMessages1) | **GET** /api/v2/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages
-[**listMessages2**](ChatApi.md#listMessages2) | **GET** /api/v2/chat/messages/{chatId} | List Chat Messages
-[**rollbackMessages**](ChatApi.md#rollbackMessages) | **POST** /api/v2/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages
-[**sendAssistant**](ChatApi.md#sendAssistant) | **GET** /api/v2/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message
-[**sendMessage**](ChatApi.md#sendMessage) | **POST** /api/v2/chat/send/{chatId} | Send Chat Message
-[**startChat**](ChatApi.md#startChat) | **POST** /api/v2/chat | Start Chat Session
-[**streamSendAssistant**](ChatApi.md#streamSendAssistant) | **GET** /api/v2/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back
-[**streamSendMessage**](ChatApi.md#streamSendMessage) | **POST** /api/v2/chat/send/stream/{chatId} | Send Chat Message by Streaming Back
-[**updateChat**](ChatApi.md#updateChat) | **PUT** /api/v2/chat/{chatId} | Update Chat Session
+[**clearMemory**](ChatApi.md#clearMemory) | **DELETE** /api/v3/chat/memory/{chatId} | Clear Memory
+[**deleteChat**](ChatApi.md#deleteChat) | **DELETE** /api/v3/chat/{chatId} | Delete Chat Session
+[**getDefaultChatId**](ChatApi.md#getDefaultChatId) | **GET** /api/v3/chat/{characterUid} | Get Default Chat
+[**getMemoryUsage**](ChatApi.md#getMemoryUsage) | **GET** /api/v3/chat/memory/usage/{chatId} | Get Memory Usage
+[**listChats**](ChatApi.md#listChats) | **GET** /api/v3/chat | List Chats
+[**listDebugMessages**](ChatApi.md#listDebugMessages) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages
+[**listDebugMessages1**](ChatApi.md#listDebugMessages1) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages
+[**listDebugMessages2**](ChatApi.md#listDebugMessages2) | **GET** /api/v3/chat/messages/debug/{chatId} | List Chat Debug Messages
+[**listMessages**](ChatApi.md#listMessages) | **GET** /api/v3/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages
+[**listMessages1**](ChatApi.md#listMessages1) | **GET** /api/v3/chat/messages/{chatId}/{limit} | List Chat Messages
+[**listMessages2**](ChatApi.md#listMessages2) | **GET** /api/v3/chat/messages/{chatId} | List Chat Messages
+[**rollbackMessages**](ChatApi.md#rollbackMessages) | **POST** /api/v3/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages
+[**sendAssistant**](ChatApi.md#sendAssistant) | **GET** /api/v3/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message
+[**sendMessage**](ChatApi.md#sendMessage) | **POST** /api/v3/chat/send/{chatId} | Send Chat Message
+[**startChat**](ChatApi.md#startChat) | **POST** /api/v3/chat | Start Chat Session
+[**streamSendAssistant**](ChatApi.md#streamSendAssistant) | **GET** /api/v3/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back
+[**streamSendMessage**](ChatApi.md#streamSendMessage) | **POST** /api/v3/chat/send/stream/{chatId} | Send Chat Message by Streaming Back
+[**updateChat**](ChatApi.md#updateChat) | **PUT** /api/v3/chat/{chatId} | Update Chat Session
 
 
 # **clearMemory**
@@ -302,6 +302,8 @@ const request: ChatApiListDebugMessagesRequest = {
   chatId: "chatId_example",
     // Messages limit
   limit: 1,
+    // Messages offset (from new to old)
+  offset: 1,
 };
 
 const data = await apiInstance.listDebugMessages(request);
@@ -315,6 +317,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatId** | [**string**] | Chat session identifier | defaults to undefined
  **limit** | [**number**] | Messages limit | defaults to undefined
+ **offset** | [**number**] | Messages offset (from new to old) | defaults to undefined
 
 
 ### Return type
@@ -358,8 +361,6 @@ const request: ChatApiListDebugMessages1Request = {
   chatId: "chatId_example",
     // Messages limit
   limit: 1,
-    // Messages offset (from new to old)
-  offset: 1,
 };
 
 const data = await apiInstance.listDebugMessages1(request);
@@ -373,7 +374,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatId** | [**string**] | Chat session identifier | defaults to undefined
  **limit** | [**number**] | Messages limit | defaults to undefined
- **offset** | [**number**] | Messages offset (from new to old) | defaults to undefined
 
 
 ### Return type
@@ -470,6 +470,8 @@ const request: ChatApiListMessagesRequest = {
   chatId: "chatId_example",
     // Messages limit
   limit: 1,
+    // Messages offset (from new to old)
+  offset: 1,
 };
 
 const data = await apiInstance.listMessages(request);
@@ -483,6 +485,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatId** | [**string**] | Chat session identifier | defaults to undefined
  **limit** | [**number**] | Messages limit | defaults to undefined
+ **offset** | [**number**] | Messages offset (from new to old) | defaults to undefined
 
 
 ### Return type
@@ -526,8 +529,6 @@ const request: ChatApiListMessages1Request = {
   chatId: "chatId_example",
     // Messages limit
   limit: 1,
-    // Messages offset (from new to old)
-  offset: 1,
 };
 
 const data = await apiInstance.listMessages1(request);
@@ -541,7 +542,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatId** | [**string**] | Chat session identifier | defaults to undefined
  **limit** | [**number**] | Messages limit | defaults to undefined
- **offset** | [**number**] | Messages offset (from new to old) | defaults to undefined
 
 
 ### Return type
@@ -831,6 +831,10 @@ const request: ChatApiStartChatRequest = {
     backendId: "backendId_example",
     apiKeyName: "apiKeyName_example",
     apiKeyValue: "apiKeyValue_example",
+    liveApiKeyName: "liveApiKeyName_example",
+    liveApiKeyValue: "liveApiKeyValue_example",
+    imageApiKeyName: "imageApiKeyName_example",
+    imageApiKeyValue: "imageApiKeyValue_example",
     ext: "ext_example",
   },
 };
@@ -1027,6 +1031,10 @@ const request: ChatApiUpdateChatRequest = {
     backendId: "backendId_example",
     apiKeyName: "apiKeyName_example",
     apiKeyValue: "apiKeyValue_example",
+    liveApiKeyName: "liveApiKeyName_example",
+    liveApiKeyValue: "liveApiKeyValue_example",
+    imageApiKeyName: "imageApiKeyName_example",
+    imageApiKeyValue: "imageApiKeyValue_example",
     ext: "ext_example",
     gmtRead: new Date('1970-01-01T00:00:00.00Z'),
   },

@@ -4,24 +4,24 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**clearMemory**](ChatApi.md#clearMemory) | **DELETE** /api/v2/chat/memory/{chatId} | Clear Memory |
-| [**deleteChat**](ChatApi.md#deleteChat) | **DELETE** /api/v2/chat/{chatId} | Delete Chat Session |
-| [**getDefaultChatId**](ChatApi.md#getDefaultChatId) | **GET** /api/v2/chat/{characterUid} | Get Default Chat |
-| [**getMemoryUsage**](ChatApi.md#getMemoryUsage) | **GET** /api/v2/chat/memory/usage/{chatId} | Get Memory Usage |
-| [**listChats**](ChatApi.md#listChats) | **GET** /api/v2/chat | List Chats |
-| [**listDebugMessages**](ChatApi.md#listDebugMessages) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages |
-| [**listDebugMessages1**](ChatApi.md#listDebugMessages1) | **GET** /api/v2/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages |
-| [**listDebugMessages2**](ChatApi.md#listDebugMessages2) | **GET** /api/v2/chat/messages/debug/{chatId} | List Chat Debug Messages |
-| [**listMessages**](ChatApi.md#listMessages) | **GET** /api/v2/chat/messages/{chatId}/{limit} | List Chat Messages |
-| [**listMessages1**](ChatApi.md#listMessages1) | **GET** /api/v2/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages |
-| [**listMessages2**](ChatApi.md#listMessages2) | **GET** /api/v2/chat/messages/{chatId} | List Chat Messages |
-| [**rollbackMessages**](ChatApi.md#rollbackMessages) | **POST** /api/v2/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages |
-| [**sendAssistant**](ChatApi.md#sendAssistant) | **GET** /api/v2/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message |
-| [**sendMessage**](ChatApi.md#sendMessage) | **POST** /api/v2/chat/send/{chatId} | Send Chat Message |
-| [**startChat**](ChatApi.md#startChat) | **POST** /api/v2/chat | Start Chat Session |
-| [**streamSendAssistant**](ChatApi.md#streamSendAssistant) | **GET** /api/v2/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back |
-| [**streamSendMessage**](ChatApi.md#streamSendMessage) | **POST** /api/v2/chat/send/stream/{chatId} | Send Chat Message by Streaming Back |
-| [**updateChat**](ChatApi.md#updateChat) | **PUT** /api/v2/chat/{chatId} | Update Chat Session |
+| [**clearMemory**](ChatApi.md#clearMemory) | **DELETE** /api/v3/chat/memory/{chatId} | Clear Memory |
+| [**deleteChat**](ChatApi.md#deleteChat) | **DELETE** /api/v3/chat/{chatId} | Delete Chat Session |
+| [**getDefaultChatId**](ChatApi.md#getDefaultChatId) | **GET** /api/v3/chat/{characterUid} | Get Default Chat |
+| [**getMemoryUsage**](ChatApi.md#getMemoryUsage) | **GET** /api/v3/chat/memory/usage/{chatId} | Get Memory Usage |
+| [**listChats**](ChatApi.md#listChats) | **GET** /api/v3/chat | List Chats |
+| [**listDebugMessages**](ChatApi.md#listDebugMessages) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit}/{offset} | List Chat Debug Messages |
+| [**listDebugMessages1**](ChatApi.md#listDebugMessages1) | **GET** /api/v3/chat/messages/debug/{chatId}/{limit} | List Chat Debug Messages |
+| [**listDebugMessages2**](ChatApi.md#listDebugMessages2) | **GET** /api/v3/chat/messages/debug/{chatId} | List Chat Debug Messages |
+| [**listMessages**](ChatApi.md#listMessages) | **GET** /api/v3/chat/messages/{chatId}/{limit}/{offset} | List Chat Messages |
+| [**listMessages1**](ChatApi.md#listMessages1) | **GET** /api/v3/chat/messages/{chatId}/{limit} | List Chat Messages |
+| [**listMessages2**](ChatApi.md#listMessages2) | **GET** /api/v3/chat/messages/{chatId} | List Chat Messages |
+| [**rollbackMessages**](ChatApi.md#rollbackMessages) | **POST** /api/v3/chat/messages/rollback/{chatId}/{count} | Rollback Chat Messages |
+| [**sendAssistant**](ChatApi.md#sendAssistant) | **GET** /api/v3/chat/send/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message |
+| [**sendMessage**](ChatApi.md#sendMessage) | **POST** /api/v3/chat/send/{chatId} | Send Chat Message |
+| [**startChat**](ChatApi.md#startChat) | **POST** /api/v3/chat | Start Chat Session |
+| [**streamSendAssistant**](ChatApi.md#streamSendAssistant) | **GET** /api/v3/chat/send/stream/assistant/{chatId}/{assistantUid} | Send Assistant for Chat Message by Streaming Back |
+| [**streamSendMessage**](ChatApi.md#streamSendMessage) | **POST** /api/v3/chat/send/stream/{chatId} | Send Chat Message by Streaming Back |
+| [**updateChat**](ChatApi.md#updateChat) | **PUT** /api/v3/chat/{chatId} | Update Chat Session |
 
 
 <a id="clearMemory"></a>
@@ -357,76 +357,7 @@ This endpoint does not need any parameter.
 
 <a id="listDebugMessages"></a>
 # **listDebugMessages**
-> List&lt;ChatMessageRecordDTO&gt; listDebugMessages(chatId, limit)
-
-List Chat Debug Messages
-
-List debug messages of a chat.
-
-### Example
-```java
-// Import classes:
-import fun.freechat.client.ApiClient;
-import fun.freechat.client.ApiException;
-import fun.freechat.client.Configuration;
-import fun.freechat.client.auth.*;
-import fun.freechat.client.models.*;
-import fun.freechat.client.api.ChatApi;
-
-public class Example {
-  public static void main(String[] args) {
-    ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("http://127.0.0.1:8080");
-    
-    // Configure HTTP bearer authorization: bearerAuth
-    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
-    bearerAuth.setBearerToken("BEARER TOKEN");
-
-    ChatApi apiInstance = new ChatApi(defaultClient);
-    String chatId = "chatId_example"; // String | Chat session identifier
-    Integer limit = 56; // Integer | Messages limit
-    try {
-      List<ChatMessageRecordDTO> result = apiInstance.listDebugMessages(chatId, limit);
-      System.out.println(result);
-    } catch (ApiException e) {
-      System.err.println("Exception when calling ChatApi#listDebugMessages");
-      System.err.println("Status code: " + e.getCode());
-      System.err.println("Reason: " + e.getResponseBody());
-      System.err.println("Response headers: " + e.getResponseHeaders());
-      e.printStackTrace();
-    }
-  }
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **chatId** | **String**| Chat session identifier | |
-| **limit** | **Integer**| Messages limit | |
-
-### Return type
-
-[**List&lt;ChatMessageRecordDTO&gt;**](ChatMessageRecordDTO.md)
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-<a id="listDebugMessages1"></a>
-# **listDebugMessages1**
-> List&lt;ChatMessageRecordDTO&gt; listDebugMessages1(chatId, limit, offset)
+> List&lt;ChatMessageRecordDTO&gt; listDebugMessages(chatId, limit, offset)
 
 List Chat Debug Messages
 
@@ -456,7 +387,77 @@ public class Example {
     Integer limit = 56; // Integer | Messages limit
     Integer offset = 56; // Integer | Messages offset (from new to old)
     try {
-      List<ChatMessageRecordDTO> result = apiInstance.listDebugMessages1(chatId, limit, offset);
+      List<ChatMessageRecordDTO> result = apiInstance.listDebugMessages(chatId, limit, offset);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling ChatApi#listDebugMessages");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **chatId** | **String**| Chat session identifier | |
+| **limit** | **Integer**| Messages limit | |
+| **offset** | **Integer**| Messages offset (from new to old) | |
+
+### Return type
+
+[**List&lt;ChatMessageRecordDTO&gt;**](ChatMessageRecordDTO.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listDebugMessages1"></a>
+# **listDebugMessages1**
+> List&lt;ChatMessageRecordDTO&gt; listDebugMessages1(chatId, limit)
+
+List Chat Debug Messages
+
+List debug messages of a chat.
+
+### Example
+```java
+// Import classes:
+import fun.freechat.client.ApiClient;
+import fun.freechat.client.ApiException;
+import fun.freechat.client.Configuration;
+import fun.freechat.client.auth.*;
+import fun.freechat.client.models.*;
+import fun.freechat.client.api.ChatApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://127.0.0.1:8080");
+    
+    // Configure HTTP bearer authorization: bearerAuth
+    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
+    bearerAuth.setBearerToken("BEARER TOKEN");
+
+    ChatApi apiInstance = new ChatApi(defaultClient);
+    String chatId = "chatId_example"; // String | Chat session identifier
+    Integer limit = 56; // Integer | Messages limit
+    try {
+      List<ChatMessageRecordDTO> result = apiInstance.listDebugMessages1(chatId, limit);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling ChatApi#listDebugMessages1");
@@ -475,7 +476,6 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **chatId** | **String**| Chat session identifier | |
 | **limit** | **Integer**| Messages limit | |
-| **offset** | **Integer**| Messages offset (from new to old) | |
 
 ### Return type
 
@@ -564,76 +564,7 @@ public class Example {
 
 <a id="listMessages"></a>
 # **listMessages**
-> List&lt;ChatMessageRecordDTO&gt; listMessages(chatId, limit)
-
-List Chat Messages
-
-List messages of a chat.
-
-### Example
-```java
-// Import classes:
-import fun.freechat.client.ApiClient;
-import fun.freechat.client.ApiException;
-import fun.freechat.client.Configuration;
-import fun.freechat.client.auth.*;
-import fun.freechat.client.models.*;
-import fun.freechat.client.api.ChatApi;
-
-public class Example {
-  public static void main(String[] args) {
-    ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("http://127.0.0.1:8080");
-    
-    // Configure HTTP bearer authorization: bearerAuth
-    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
-    bearerAuth.setBearerToken("BEARER TOKEN");
-
-    ChatApi apiInstance = new ChatApi(defaultClient);
-    String chatId = "chatId_example"; // String | Chat session identifier
-    Integer limit = 56; // Integer | Messages limit
-    try {
-      List<ChatMessageRecordDTO> result = apiInstance.listMessages(chatId, limit);
-      System.out.println(result);
-    } catch (ApiException e) {
-      System.err.println("Exception when calling ChatApi#listMessages");
-      System.err.println("Status code: " + e.getCode());
-      System.err.println("Reason: " + e.getResponseBody());
-      System.err.println("Response headers: " + e.getResponseHeaders());
-      e.printStackTrace();
-    }
-  }
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **chatId** | **String**| Chat session identifier | |
-| **limit** | **Integer**| Messages limit | |
-
-### Return type
-
-[**List&lt;ChatMessageRecordDTO&gt;**](ChatMessageRecordDTO.md)
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-<a id="listMessages1"></a>
-# **listMessages1**
-> List&lt;ChatMessageRecordDTO&gt; listMessages1(chatId, limit, offset)
+> List&lt;ChatMessageRecordDTO&gt; listMessages(chatId, limit, offset)
 
 List Chat Messages
 
@@ -663,7 +594,77 @@ public class Example {
     Integer limit = 56; // Integer | Messages limit
     Integer offset = 56; // Integer | Messages offset (from new to old)
     try {
-      List<ChatMessageRecordDTO> result = apiInstance.listMessages1(chatId, limit, offset);
+      List<ChatMessageRecordDTO> result = apiInstance.listMessages(chatId, limit, offset);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling ChatApi#listMessages");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **chatId** | **String**| Chat session identifier | |
+| **limit** | **Integer**| Messages limit | |
+| **offset** | **Integer**| Messages offset (from new to old) | |
+
+### Return type
+
+[**List&lt;ChatMessageRecordDTO&gt;**](ChatMessageRecordDTO.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listMessages1"></a>
+# **listMessages1**
+> List&lt;ChatMessageRecordDTO&gt; listMessages1(chatId, limit)
+
+List Chat Messages
+
+List messages of a chat.
+
+### Example
+```java
+// Import classes:
+import fun.freechat.client.ApiClient;
+import fun.freechat.client.ApiException;
+import fun.freechat.client.Configuration;
+import fun.freechat.client.auth.*;
+import fun.freechat.client.models.*;
+import fun.freechat.client.api.ChatApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://127.0.0.1:8080");
+    
+    // Configure HTTP bearer authorization: bearerAuth
+    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
+    bearerAuth.setBearerToken("BEARER TOKEN");
+
+    ChatApi apiInstance = new ChatApi(defaultClient);
+    String chatId = "chatId_example"; // String | Chat session identifier
+    Integer limit = 56; // Integer | Messages limit
+    try {
+      List<ChatMessageRecordDTO> result = apiInstance.listMessages1(chatId, limit);
       System.out.println(result);
     } catch (ApiException e) {
       System.err.println("Exception when calling ChatApi#listMessages1");
@@ -682,7 +683,6 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **chatId** | **String**| Chat session identifier | |
 | **limit** | **Integer**| Messages limit | |
-| **offset** | **Integer**| Messages offset (from new to old) | |
 
 ### Return type
 

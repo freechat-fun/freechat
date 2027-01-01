@@ -42,7 +42,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/skill/install/{draftId}'
+        const localVarPath = '/api/v3/skill/install/{draftId}'
             .replace('{draftId}', encodeURIComponent(String(draftId)));
 
         // Make Request Context
@@ -98,7 +98,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/skill/{skillId}'
+        const localVarPath = '/api/v3/skill/{skillId}'
             .replace('{skillId}', encodeURIComponent(String(skillId)));
 
         // Make Request Context
@@ -141,7 +141,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/skill/{skillId}'
+        const localVarPath = '/api/v3/skill/{skillId}'
             .replace('{skillId}', encodeURIComponent(String(skillId)));
 
         // Make Request Context
@@ -172,7 +172,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/skill/sources/allowed-hosts';
+        const localVarPath = '/api/v3/skill/sources/allowed-hosts';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -202,7 +202,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
         let _config = _options || this.configuration;
 
         // Path Params
-        const localVarPath = '/api/v2/skill';
+        const localVarPath = '/api/v3/skill';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -239,7 +239,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/skill/install';
+        const localVarPath = '/api/v3/skill/install';
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -294,7 +294,7 @@ export class SkillApiRequestFactory extends BaseAPIRequestFactory {
 
 
         // Path Params
-        const localVarPath = '/api/v2/skill/{skillId}'
+        const localVarPath = '/api/v3/skill/{skillId}'
             .replace('{skillId}', encodeURIComponent(String(skillId)));
 
         // Make Request Context

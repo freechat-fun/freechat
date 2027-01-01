@@ -28,6 +28,8 @@ Name | Type | Description | Notes
 **username** | **str** | Character owner | [optional]
 **tags** | **List[str]** | Tag set | [optional]
 **telegram_url** | **str** | Telegram URL | [optional]
+**is_live_enabled** | **bool** | Whether the character&#39;s default backend enables realtime Live voice calls | [optional]
+**live_video_enabled** | **bool** | Whether the character&#39;s default backend enables realtime Live video calls | [optional]
 **profile** | **str** | Character profile | [optional]
 **chat_style** | **str** | Character chat-style | [optional]
 **chat_example** | **str** | Character chat-example | [optional]

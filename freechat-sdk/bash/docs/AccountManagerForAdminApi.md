@@ -4,20 +4,20 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**createTokenForUser**](AccountManagerForAdminApi.md#createTokenForUser) | **POST** /api/v2/admin/token/{username}/{duration} | Create API Token for User.
-[**createUser**](AccountManagerForAdminApi.md#createUser) | **POST** /api/v2/admin/user | Create User
-[**deleteTokenForUser**](AccountManagerForAdminApi.md#deleteTokenForUser) | **DELETE** /api/v2/admin/token/{token} | Delete API Token
-[**deleteUser**](AccountManagerForAdminApi.md#deleteUser) | **DELETE** /api/v2/admin/user/{username} | Delete User
-[**disableTokenForUser**](AccountManagerForAdminApi.md#disableTokenForUser) | **PUT** /api/v2/admin/token/{token} | Disable API Token
-[**getDetailsOfUser**](AccountManagerForAdminApi.md#getDetailsOfUser) | **GET** /api/v2/admin/user/{username} | Get User Details
-[**getUserByToken**](AccountManagerForAdminApi.md#getUserByToken) | **GET** /api/v2/admin/tokenBy/{token} | Get User by API Token
-[**listAuthoritiesOfUser**](AccountManagerForAdminApi.md#listAuthoritiesOfUser) | **GET** /api/v2/admin/authority/{username} | List User Permissions
-[**listTokensOfUser**](AccountManagerForAdminApi.md#listTokensOfUser) | **GET** /api/v2/admin/token/{username} | Get API Token of User
-[**listUsers**](AccountManagerForAdminApi.md#listUsers) | **GET** /api/v2/admin/users/{pageSize}/{pageNum} | List User Information
-[**listUsers1**](AccountManagerForAdminApi.md#listUsers1) | **GET** /api/v2/admin/users | List User Information
-[**listUsers2**](AccountManagerForAdminApi.md#listUsers2) | **GET** /api/v2/admin/users/{pageSize} | List User Information
-[**updateAuthoritiesOfUser**](AccountManagerForAdminApi.md#updateAuthoritiesOfUser) | **PUT** /api/v2/admin/authority/{username} | Update User Permissions
-[**updateUser**](AccountManagerForAdminApi.md#updateUser) | **PUT** /api/v2/admin/user | Update User
+[**createTokenForUser**](AccountManagerForAdminApi.md#createTokenForUser) | **POST** /api/v3/admin/token/{username}/{duration} | Create API Token for User.
+[**createUser**](AccountManagerForAdminApi.md#createUser) | **POST** /api/v3/admin/user | Create User
+[**deleteTokenForUser**](AccountManagerForAdminApi.md#deleteTokenForUser) | **DELETE** /api/v3/admin/token/{token} | Delete API Token
+[**deleteUser**](AccountManagerForAdminApi.md#deleteUser) | **DELETE** /api/v3/admin/user/{username} | Delete User
+[**disableTokenForUser**](AccountManagerForAdminApi.md#disableTokenForUser) | **PUT** /api/v3/admin/token/{token} | Disable API Token
+[**getDetailsOfUser**](AccountManagerForAdminApi.md#getDetailsOfUser) | **GET** /api/v3/admin/user/{username} | Get User Details
+[**getUserByToken**](AccountManagerForAdminApi.md#getUserByToken) | **GET** /api/v3/admin/tokenBy/{token} | Get User by API Token
+[**listAuthoritiesOfUser**](AccountManagerForAdminApi.md#listAuthoritiesOfUser) | **GET** /api/v3/admin/authority/{username} | List User Permissions
+[**listTokensOfUser**](AccountManagerForAdminApi.md#listTokensOfUser) | **GET** /api/v3/admin/token/{username} | Get API Token of User
+[**listUsers**](AccountManagerForAdminApi.md#listUsers) | **GET** /api/v3/admin/users/{pageSize}/{pageNum} | List User Information
+[**listUsers1**](AccountManagerForAdminApi.md#listUsers1) | **GET** /api/v3/admin/users/{pageSize} | List User Information
+[**listUsers2**](AccountManagerForAdminApi.md#listUsers2) | **GET** /api/v3/admin/users | List User Information
+[**updateAuthoritiesOfUser**](AccountManagerForAdminApi.md#updateAuthoritiesOfUser) | **PUT** /api/v3/admin/authority/{username} | Update User Permissions
+[**updateUser**](AccountManagerForAdminApi.md#updateUser) | **PUT** /api/v3/admin/user | Update User
 
 
 
@@ -382,12 +382,15 @@ Return user information by page, return the pageNum page, up to pageSize user in
 ### Example
 
 ```bash
-freechat-cli listUsers1
+freechat-cli listUsers1 pageSize=value
 ```
 
 ### Parameters
 
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **pageSize** | **integer** | Maximum quantity | [default to null]
 
 ### Return type
 
@@ -414,15 +417,12 @@ Return user information by page, return the pageNum page, up to pageSize user in
 ### Example
 
 ```bash
-freechat-cli listUsers2 pageSize=value
+freechat-cli listUsers2
 ```
 
 ### Parameters
 
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **pageSize** | **integer** | Maximum quantity | [default to null]
+This endpoint does not need any parameter.
 
 ### Return type
 

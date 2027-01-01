@@ -4,8 +4,8 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**find_telegram_chat**](TelegramManagerForAdminApi.md#find_telegram_chat) | **GET** /api/v2/admin/chat/tg/{backendId}/{tgChatId} | Find Telegram Chat
-[**list_telegram_messages**](TelegramManagerForAdminApi.md#list_telegram_messages) | **GET** /api/v2/admin/chat/tg/messages/{chatId} | List Telegram Messages
+[**find_telegram_chat**](TelegramManagerForAdminApi.md#find_telegram_chat) | **GET** /api/v3/admin/chat/tg/{backendId}/{tgChatId} | Find Telegram Chat
+[**list_telegram_messages**](TelegramManagerForAdminApi.md#list_telegram_messages) | **GET** /api/v3/admin/chat/tg/messages/{chatId} | List Telegram Messages
 
 
 # **find_telegram_chat**

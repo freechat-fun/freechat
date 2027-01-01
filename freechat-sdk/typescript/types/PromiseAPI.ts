@@ -40,6 +40,11 @@ import { ConnectorToolDTO } from '../models/ConnectorToolDTO.js';
 import { ConnectorWriteDTO } from '../models/ConnectorWriteDTO.js';
 import { HotTagDTO } from '../models/HotTagDTO.js';
 import { InteractiveStatsDTO } from '../models/InteractiveStatsDTO.js';
+import { LiveAdmissionDTO } from '../models/LiveAdmissionDTO.js';
+import { LiveAdmissionRequestDTO } from '../models/LiveAdmissionRequestDTO.js';
+import { LiveControlAckDTO } from '../models/LiveControlAckDTO.js';
+import { LiveControlRequestDTO } from '../models/LiveControlRequestDTO.js';
+import { LiveModelCapabilityDTO } from '../models/LiveModelCapabilityDTO.js';
 import { LlmResultDTO } from '../models/LlmResultDTO.js';
 import { MemoryUsageDTO } from '../models/MemoryUsageDTO.js';
 import { PluginCreateDTO } from '../models/PluginCreateDTO.js';
@@ -64,6 +69,10 @@ import { PromptTemplateDTO } from '../models/PromptTemplateDTO.js';
 import { PromptUpdateDTO } from '../models/PromptUpdateDTO.js';
 import { RagTaskDTO } from '../models/RagTaskDTO.js';
 import { RagTaskDetailsDTO } from '../models/RagTaskDetailsDTO.js';
+import { RunAdmissionDTO } from '../models/RunAdmissionDTO.js';
+import { RunCancelDTO } from '../models/RunCancelDTO.js';
+import { RunCreateDTO } from '../models/RunCreateDTO.js';
+import { RunSnapshotDTO } from '../models/RunSnapshotDTO.js';
 import { SkillConfirmDTO } from '../models/SkillConfirmDTO.js';
 import { SkillDetailsDTO } from '../models/SkillDetailsDTO.js';
 import { SkillDraftDTO } from '../models/SkillDraftDTO.js';
@@ -71,11 +80,17 @@ import { SkillInstallDTO } from '../models/SkillInstallDTO.js';
 import { SkillSummaryDTO } from '../models/SkillSummaryDTO.js';
 import { SkillUpdateDTO } from '../models/SkillUpdateDTO.js';
 import { SseEmitter } from '../models/SseEmitter.js';
+import { TaskCreateDTO } from '../models/TaskCreateDTO.js';
+import { TaskDTO } from '../models/TaskDTO.js';
+import { TaskRetargetDTO } from '../models/TaskRetargetDTO.js';
 import { TgMessageDTO } from '../models/TgMessageDTO.js';
 import { TokenUsageDTO } from '../models/TokenUsageDTO.js';
+import { ToolApprovalDTO } from '../models/ToolApprovalDTO.js';
+import { ToolApprovalDecisionDTO } from '../models/ToolApprovalDecisionDTO.js';
 import { UserBasicInfoDTO } from '../models/UserBasicInfoDTO.js';
 import { UserDetailsDTO } from '../models/UserDetailsDTO.js';
 import { UserFullDetailsDTO } from '../models/UserFullDetailsDTO.js';
+import { VoiceOptionDTO } from '../models/VoiceOptionDTO.js';
 import { ObservableAIServiceApi } from './ObservableAPI.js';
 
 import { AIServiceApiRequestFactory, AIServiceApiResponseProcessor} from "../apis/AIServiceApi.js";
@@ -219,6 +234,28 @@ export class PromiseAIServiceApi {
     public listAiApiKeys(provider: string, _options?: PromiseConfigurationOptions): Promise<Array<AiApiKeyInfoDTO>> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.listAiApiKeys(provider, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param [provider] Optional provider filter
+     */
+    public listLiveCapabilitiesWithHttpInfo(provider?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<LiveModelCapabilityDTO>>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listLiveCapabilitiesWithHttpInfo(provider, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param [provider] Optional provider filter
+     */
+    public listLiveCapabilities(provider?: string, _options?: PromiseConfigurationOptions): Promise<Array<LiveModelCapabilityDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listLiveCapabilities(provider, observableOptions);
         return result.toPromise();
     }
 
@@ -765,20 +802,11 @@ export class PromiseAccountManagerForAdminApi {
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
+     * @param pageSize Maximum quantity
      */
-    public listUsers1WithHttpInfo(_options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
+    public listUsers1WithHttpInfo(pageSize: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listUsers1WithHttpInfo(observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Return user information by page, return the pageNum page, up to pageSize user information.
-     * List User Information
-     */
-    public listUsers1(_options?: PromiseConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listUsers1(observableOptions);
+        const result = this.api.listUsers1WithHttpInfo(pageSize, observableOptions);
         return result.toPromise();
     }
 
@@ -787,20 +815,29 @@ export class PromiseAccountManagerForAdminApi {
      * List User Information
      * @param pageSize Maximum quantity
      */
-    public listUsers2WithHttpInfo(pageSize: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
+    public listUsers1(pageSize: number, _options?: PromiseConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listUsers2WithHttpInfo(pageSize, observableOptions);
+        const result = this.api.listUsers1(pageSize, observableOptions);
         return result.toPromise();
     }
 
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
-     * @param pageSize Maximum quantity
      */
-    public listUsers2(pageSize: number, _options?: PromiseConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
+    public listUsers2WithHttpInfo(_options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<UserBasicInfoDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listUsers2(pageSize, observableOptions);
+        const result = this.api.listUsers2WithHttpInfo(observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Return user information by page, return the pageNum page, up to pageSize user information.
+     * List User Information
+     */
+    public listUsers2(_options?: PromiseConfigurationOptions): Promise<Array<UserBasicInfoDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listUsers2(observableOptions);
         return result.toPromise();
     }
 
@@ -870,7 +907,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -881,7 +918,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -892,7 +929,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param agentQueryDTO Query conditions
      */
@@ -903,7 +940,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param agentQueryDTO Query conditions
      */
@@ -1158,7 +1195,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1169,7 +1206,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1202,7 +1239,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param agentId AgentId to be updated
      * @param agentUpdateDTO Agent information to be updated
@@ -1214,7 +1251,7 @@ export class PromiseAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param agentId AgentId to be updated
      * @param agentUpdateDTO Agent information to be updated
@@ -1347,7 +1384,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -1358,7 +1395,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -1369,7 +1406,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param characterQueryDTO Query conditions
      */
@@ -1380,7 +1417,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param characterQueryDTO Query conditions
      */
@@ -1607,30 +1644,6 @@ export class PromiseCharacterApi {
     public deleteCharacterVideo(key: string, _options?: PromiseConfigurationOptions): Promise<boolean> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.deleteCharacterVideo(key, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param key Voice key
-     */
-    public deleteCharacterVoiceWithHttpInfo(characterBackendId: string, key: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<boolean>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.deleteCharacterVoiceWithHttpInfo(characterBackendId, key, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param key Voice key
-     */
-    public deleteCharacterVoice(characterBackendId: string, key: string, _options?: PromiseConfigurationOptions): Promise<boolean> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.deleteCharacterVoice(characterBackendId, key, observableOptions);
         return result.toPromise();
     }
 
@@ -1925,28 +1938,6 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * List voices of the character.
-     * List Character Voices
-     * @param characterBackendId The characterBackendId
-     */
-    public listCharacterVoicesWithHttpInfo(characterBackendId: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<string>>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharacterVoicesWithHttpInfo(characterBackendId, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List voices of the character.
-     * List Character Voices
-     * @param characterBackendId The characterBackendId
-     */
-    public listCharacterVoices(characterBackendId: string, _options?: PromiseConfigurationOptions): Promise<Array<string>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharacterVoices(characterBackendId, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
      * Create a new character name starting with a desired name.
      * Create New Character Name
      * @param desired Desired name
@@ -2037,7 +2028,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -2048,7 +2039,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -2125,7 +2116,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param characterId The characterId to be updated
      * @param characterUpdateDTO The character information to be updated
@@ -2137,7 +2128,7 @@ export class PromiseCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param characterId The characterId to be updated
      * @param characterUpdateDTO The character information to be updated
@@ -2265,30 +2256,6 @@ export class PromiseCharacterApi {
     public uploadCharacterVideo(characterUid: string, file: HttpFile, _options?: PromiseConfigurationOptions): Promise<string> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.uploadCharacterVideo(characterUid, file, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param file Character voice
-     */
-    public uploadCharacterVoiceWithHttpInfo(characterBackendId: string, file: HttpFile, _options?: PromiseConfigurationOptions): Promise<HttpInfo<string>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.uploadCharacterVoiceWithHttpInfo(characterBackendId, file, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param file Character voice
-     */
-    public uploadCharacterVoice(characterBackendId: string, file: HttpFile, _options?: PromiseConfigurationOptions): Promise<string> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.uploadCharacterVoice(characterBackendId, file, observableOptions);
         return result.toPromise();
     }
 
@@ -2424,22 +2391,11 @@ export class PromiseChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessagesWithHttpInfo(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listDebugMessagesWithHttpInfo(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listDebugMessagesWithHttpInfo(chatId, limit, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List debug messages of a chat.
-     * List Chat Debug Messages
-     * @param chatId Chat session identifier
-     * @param limit Messages limit
-     */
-    public listDebugMessages(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listDebugMessages(chatId, limit, observableOptions);
+        const result = this.api.listDebugMessagesWithHttpInfo(chatId, limit, offset, observableOptions);
         return result.toPromise();
     }
 
@@ -2450,9 +2406,9 @@ export class PromiseChatApi {
      * @param limit Messages limit
      * @param offset Messages offset (from new to old)
      */
-    public listDebugMessages1WithHttpInfo(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listDebugMessages(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listDebugMessages1WithHttpInfo(chatId, limit, offset, observableOptions);
+        const result = this.api.listDebugMessages(chatId, limit, offset, observableOptions);
         return result.toPromise();
     }
 
@@ -2461,11 +2417,22 @@ export class PromiseChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessages1(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
+    public listDebugMessages1WithHttpInfo(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listDebugMessages1(chatId, limit, offset, observableOptions);
+        const result = this.api.listDebugMessages1WithHttpInfo(chatId, limit, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * List debug messages of a chat.
+     * List Chat Debug Messages
+     * @param chatId Chat session identifier
+     * @param limit Messages limit
+     */
+    public listDebugMessages1(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listDebugMessages1(chatId, limit, observableOptions);
         return result.toPromise();
     }
 
@@ -2496,22 +2463,11 @@ export class PromiseChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listMessagesWithHttpInfo(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listMessagesWithHttpInfo(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listMessagesWithHttpInfo(chatId, limit, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List messages of a chat.
-     * List Chat Messages
-     * @param chatId Chat session identifier
-     * @param limit Messages limit
-     */
-    public listMessages(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listMessages(chatId, limit, observableOptions);
+        const result = this.api.listMessagesWithHttpInfo(chatId, limit, offset, observableOptions);
         return result.toPromise();
     }
 
@@ -2522,9 +2478,9 @@ export class PromiseChatApi {
      * @param limit Messages limit
      * @param offset Messages offset (from new to old)
      */
-    public listMessages1WithHttpInfo(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listMessages(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listMessages1WithHttpInfo(chatId, limit, offset, observableOptions);
+        const result = this.api.listMessages(chatId, limit, offset, observableOptions);
         return result.toPromise();
     }
 
@@ -2533,11 +2489,22 @@ export class PromiseChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listMessages1(chatId: string, limit: number, offset: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
+    public listMessages1WithHttpInfo(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listMessages1(chatId, limit, offset, observableOptions);
+        const result = this.api.listMessages1WithHttpInfo(chatId, limit, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * List messages of a chat.
+     * List Chat Messages
+     * @param chatId Chat session identifier
+     * @param limit Messages limit
+     */
+    public listMessages1(chatId: string, limit: number, _options?: PromiseConfigurationOptions): Promise<Array<ChatMessageRecordDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listMessages1(chatId, limit, observableOptions);
         return result.toPromise();
     }
 
@@ -2726,6 +2693,224 @@ export class PromiseChatApi {
     public updateChat(chatId: string, chatUpdateDTO: ChatUpdateDTO, _options?: PromiseConfigurationOptions): Promise<boolean> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.updateChat(chatId, chatUpdateDTO, observableOptions);
+        return result.toPromise();
+    }
+
+
+}
+
+
+
+import { ObservableChatRunsApi } from './ObservableAPI.js';
+
+import { ChatRunsApiRequestFactory, ChatRunsApiResponseProcessor} from "../apis/ChatRunsApi.js";
+export class PromiseChatRunsApi {
+    private api: ObservableChatRunsApi
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: ChatRunsApiRequestFactory,
+        responseProcessor?: ChatRunsApiResponseProcessor
+    ) {
+        this.api = new ObservableChatRunsApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param chatId Chat session identifier
+     * @param runCreateDTO
+     */
+    public admitChatRunWithHttpInfo(chatId: string, runCreateDTO: RunCreateDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<RunAdmissionDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.admitChatRunWithHttpInfo(chatId, runCreateDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param chatId Chat session identifier
+     * @param runCreateDTO
+     */
+    public admitChatRun(chatId: string, runCreateDTO: RunCreateDTO, _options?: PromiseConfigurationOptions): Promise<RunAdmissionDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.admitChatRun(chatId, runCreateDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [runCancelDTO]
+     */
+    public cancelChatRunWithHttpInfo(chatId: string, runId: string, runCancelDTO?: RunCancelDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<RunSnapshotDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.cancelChatRunWithHttpInfo(chatId, runId, runCancelDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [runCancelDTO]
+     */
+    public cancelChatRun(chatId: string, runId: string, runCancelDTO?: RunCancelDTO, _options?: PromiseConfigurationOptions): Promise<RunSnapshotDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.cancelChatRun(chatId, runId, runCancelDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     */
+    public getChatRunSnapshotWithHttpInfo(chatId: string, runId: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<RunSnapshotDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.getChatRunSnapshotWithHttpInfo(chatId, runId, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     */
+    public getChatRunSnapshot(chatId: string, runId: string, _options?: PromiseConfigurationOptions): Promise<RunSnapshotDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.getChatRunSnapshot(chatId, runId, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamChatRunEventsWithHttpInfo(chatId: string, runId: string, afterSeq?: string, lastEventID?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<SseEmitter>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.streamChatRunEventsWithHttpInfo(chatId, runId, afterSeq, lastEventID, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamChatRunEvents(chatId: string, runId: string, afterSeq?: string, lastEventID?: string, _options?: PromiseConfigurationOptions): Promise<SseEmitter> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.streamChatRunEvents(chatId, runId, afterSeq, lastEventID, observableOptions);
+        return result.toPromise();
+    }
+
+
+}
+
+
+
+import { ObservableChatTasksApi } from './ObservableAPI.js';
+
+import { ChatTasksApiRequestFactory, ChatTasksApiResponseProcessor} from "../apis/ChatTasksApi.js";
+export class PromiseChatTasksApi {
+    private api: ObservableChatTasksApi
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: ChatTasksApiRequestFactory,
+        responseProcessor?: ChatTasksApiResponseProcessor
+    ) {
+        this.api = new ObservableChatTasksApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param chatId Chat session identifier
+     * @param taskCreateDTO
+     */
+    public createChatTaskWithHttpInfo(chatId: string, taskCreateDTO: TaskCreateDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<TaskDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.createChatTaskWithHttpInfo(chatId, taskCreateDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param chatId Chat session identifier
+     * @param taskCreateDTO
+     */
+    public createChatTask(chatId: string, taskCreateDTO: TaskCreateDTO, _options?: PromiseConfigurationOptions): Promise<TaskDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.createChatTask(chatId, taskCreateDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param toolCallId Tool call identifier
+     * @param toolApprovalDecisionDTO
+     */
+    public decideChatTaskToolApprovalWithHttpInfo(chatId: string, runId: string, toolCallId: string, toolApprovalDecisionDTO: ToolApprovalDecisionDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<ToolApprovalDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.decideChatTaskToolApprovalWithHttpInfo(chatId, runId, toolCallId, toolApprovalDecisionDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param toolCallId Tool call identifier
+     * @param toolApprovalDecisionDTO
+     */
+    public decideChatTaskToolApproval(chatId: string, runId: string, toolCallId: string, toolApprovalDecisionDTO: ToolApprovalDecisionDTO, _options?: PromiseConfigurationOptions): Promise<ToolApprovalDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.decideChatTaskToolApproval(chatId, runId, toolCallId, toolApprovalDecisionDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param taskRetargetDTO
+     */
+    public retargetChatTaskWithHttpInfo(chatId: string, runId: string, taskRetargetDTO: TaskRetargetDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<TaskDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.retargetChatTaskWithHttpInfo(chatId, runId, taskRetargetDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param taskRetargetDTO
+     */
+    public retargetChatTask(chatId: string, runId: string, taskRetargetDTO: TaskRetargetDTO, _options?: PromiseConfigurationOptions): Promise<TaskDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.retargetChatTask(chatId, runId, taskRetargetDTO, observableOptions);
         return result.toPromise();
     }
 
@@ -3073,24 +3258,12 @@ export class PromiseInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatisticWithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
+    public listAgentsByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listAgentsByStatisticWithHttpInfo(statsType, pageSize, asc, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List agents based on statistics, including interactive statistical data.
-     * List Agents by Statistics
-     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
-     */
-    public listAgentsByStatistic(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listAgentsByStatistic(statsType, pageSize, asc, observableOptions);
+        const result = this.api.listAgentsByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3102,9 +3275,9 @@ export class PromiseInteractiveStatisticsApi {
      * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatistic1WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
+    public listAgentsByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listAgentsByStatistic1WithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listAgentsByStatistic(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3113,12 +3286,24 @@ export class PromiseInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatistic1(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
+    public listAgentsByStatistic1WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<AgentSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listAgentsByStatistic1(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listAgentsByStatistic1WithHttpInfo(statsType, pageSize, asc, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * List agents based on statistics, including interactive statistical data.
+     * List Agents by Statistics
+     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
+     */
+    public listAgentsByStatistic1(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<AgentSummaryStatsDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listAgentsByStatistic1(statsType, pageSize, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3150,11 +3335,13 @@ export class PromiseInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatisticWithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
+    public listCharactersByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharactersByStatisticWithHttpInfo(statsType, asc, observableOptions);
+        const result = this.api.listCharactersByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3162,11 +3349,13 @@ export class PromiseInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
+    public listCharactersByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharactersByStatistic(statsType, asc, observableOptions);
+        const result = this.api.listCharactersByStatistic(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3200,13 +3389,11 @@ export class PromiseInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic2WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
+    public listCharactersByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharactersByStatistic2WithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listCharactersByStatistic2WithHttpInfo(statsType, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3214,13 +3401,11 @@ export class PromiseInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic2(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
+    public listCharactersByStatistic2(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<CharacterSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listCharactersByStatistic2(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listCharactersByStatistic2(statsType, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3282,23 +3467,12 @@ export class PromiseInteractiveStatisticsApi {
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic1WithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
+    public listPluginsByStatistic1WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPluginsByStatistic1WithHttpInfo(statsType, asc, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List plugins based on statistics, including interactive statistical data.
-     * List Plugins by Statistics
-     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
-     */
-    public listPluginsByStatistic1(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listPluginsByStatistic1(statsType, asc, observableOptions);
+        const result = this.api.listPluginsByStatistic1WithHttpInfo(statsType, pageSize, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3309,9 +3483,9 @@ export class PromiseInteractiveStatisticsApi {
      * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic2WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
+    public listPluginsByStatistic1(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPluginsByStatistic2WithHttpInfo(statsType, pageSize, asc, observableOptions);
+        const result = this.api.listPluginsByStatistic1(statsType, pageSize, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3319,12 +3493,37 @@ export class PromiseInteractiveStatisticsApi {
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
+     */
+    public listPluginsByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PluginSummaryStatsDTO>>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listPluginsByStatistic2WithHttpInfo(statsType, asc, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * List plugins based on statistics, including interactive statistical data.
+     * List Plugins by Statistics
+     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
+     */
+    public listPluginsByStatistic2(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.listPluginsByStatistic2(statsType, asc, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * List prompts based on statistics, including interactive statistical data.
+     * List Prompts by Statistics
+     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic2(statsType: string, pageSize: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PluginSummaryStatsDTO>> {
+    public listPromptsByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPluginsByStatistic2(statsType, pageSize, asc, observableOptions);
+        const result = this.api.listPromptsByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3332,23 +3531,13 @@ export class PromiseInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatisticWithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
+    public listPromptsByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPromptsByStatisticWithHttpInfo(statsType, asc, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * List prompts based on statistics, including interactive statistical data.
-     * List Prompts by Statistics
-     * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
-     */
-    public listPromptsByStatistic(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listPromptsByStatistic(statsType, asc, observableOptions);
+        const result = this.api.listPromptsByStatistic(statsType, pageSize, pageNum, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3382,13 +3571,11 @@ export class PromiseInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatistic2WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
+    public listPromptsByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<PromptSummaryStatsDTO>>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPromptsByStatistic2WithHttpInfo(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listPromptsByStatistic2WithHttpInfo(statsType, asc, observableOptions);
         return result.toPromise();
     }
 
@@ -3396,13 +3583,108 @@ export class PromiseInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatistic2(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
+    public listPromptsByStatistic2(statsType: string, asc?: string, _options?: PromiseConfigurationOptions): Promise<Array<PromptSummaryStatsDTO>> {
         const observableOptions = wrapOptions(_options);
-        const result = this.api.listPromptsByStatistic2(statsType, pageSize, pageNum, asc, observableOptions);
+        const result = this.api.listPromptsByStatistic2(statsType, asc, observableOptions);
+        return result.toPromise();
+    }
+
+
+}
+
+
+
+import { ObservableLiveChatApi } from './ObservableAPI.js';
+
+import { LiveChatApiRequestFactory, LiveChatApiResponseProcessor} from "../apis/LiveChatApi.js";
+export class PromiseLiveChatApi {
+    private api: ObservableLiveChatApi
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: LiveChatApiRequestFactory,
+        responseProcessor?: LiveChatApiResponseProcessor
+    ) {
+        this.api = new ObservableLiveChatApi(configuration, requestFactory, responseProcessor);
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param chatId Chat session identifier
+     * @param liveAdmissionRequestDTO
+     */
+    public admitLiveSessionWithHttpInfo(chatId: string, liveAdmissionRequestDTO: LiveAdmissionRequestDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<LiveAdmissionDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.admitLiveSessionWithHttpInfo(chatId, liveAdmissionRequestDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param chatId Chat session identifier
+     * @param liveAdmissionRequestDTO
+     */
+    public admitLiveSession(chatId: string, liveAdmissionRequestDTO: LiveAdmissionRequestDTO, _options?: PromiseConfigurationOptions): Promise<LiveAdmissionDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.admitLiveSession(chatId, liveAdmissionRequestDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param liveControlRequestDTO
+     */
+    public controlLiveSessionWithHttpInfo(chatId: string, liveId: string, liveControlRequestDTO: LiveControlRequestDTO, _options?: PromiseConfigurationOptions): Promise<HttpInfo<LiveControlAckDTO>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.controlLiveSessionWithHttpInfo(chatId, liveId, liveControlRequestDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param liveControlRequestDTO
+     */
+    public controlLiveSession(chatId: string, liveId: string, liveControlRequestDTO: LiveControlRequestDTO, _options?: PromiseConfigurationOptions): Promise<LiveControlAckDTO> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.controlLiveSession(chatId, liveId, liveControlRequestDTO, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamLiveEventsWithHttpInfo(chatId: string, liveId: string, afterSeq?: string, lastEventID?: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<SseEmitter>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.streamLiveEventsWithHttpInfo(chatId, liveId, afterSeq, lastEventID, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamLiveEvents(chatId: string, liveId: string, afterSeq?: string, lastEventID?: string, _options?: PromiseConfigurationOptions): Promise<SseEmitter> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.streamLiveEvents(chatId, liveId, afterSeq, lastEventID, observableOptions);
         return result.toPromise();
     }
 
@@ -3448,7 +3730,7 @@ export class PromiseOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param [all] Whether to return virtual reported owners
      */
@@ -3459,7 +3741,7 @@ export class PromiseOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param [all] Whether to return virtual reported owners
      */
@@ -3540,7 +3822,7 @@ export class PromiseOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param [all] Whether to return virtual managed subordinates
      */
@@ -3551,7 +3833,7 @@ export class PromiseOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param [all] Whether to return virtual managed subordinates
      */
@@ -3697,7 +3979,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -3708,7 +3990,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -3719,7 +4001,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param pluginQueryDTO Query conditions
      */
@@ -3730,7 +4012,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param pluginQueryDTO Query conditions
      */
@@ -3917,7 +4199,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -3928,7 +4210,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -3961,7 +4243,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param pluginId The pluginId to be updated
      * @param pluginUpdateDTO The plugin information to be updated
@@ -3973,7 +4255,7 @@ export class PromisePluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param pluginId The pluginId to be updated
      * @param pluginUpdateDTO The plugin information to be updated
@@ -4048,7 +4330,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -4059,7 +4341,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -4070,7 +4352,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param promptQueryDTO Query conditions
      */
@@ -4081,7 +4363,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param promptQueryDTO Query conditions
      */
@@ -4424,7 +4706,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -4435,7 +4717,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -4512,7 +4794,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param promptAiParamDTO Call parameters
      */
@@ -4523,7 +4805,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param promptAiParamDTO Call parameters
      */
@@ -4534,7 +4816,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param promptId The promptId to be updated
      * @param promptUpdateDTO The prompt information to be updated
@@ -4546,7 +4828,7 @@ export class PromisePromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param promptId The promptId to be updated
      * @param promptUpdateDTO The prompt information to be updated
@@ -5037,91 +5319,6 @@ export class PromiseSkillApi {
     public updateSkill(skillId: string, skillUpdateDTO: SkillUpdateDTO, _options?: PromiseConfigurationOptions): Promise<SkillDetailsDTO> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.updateSkill(skillId, skillUpdateDTO, observableOptions);
-        return result.toPromise();
-    }
-
-
-}
-
-
-
-import { ObservableTTSServiceApi } from './ObservableAPI.js';
-
-import { TTSServiceApiRequestFactory, TTSServiceApiResponseProcessor} from "../apis/TTSServiceApi.js";
-export class PromiseTTSServiceApi {
-    private api: ObservableTTSServiceApi
-
-    public constructor(
-        configuration: Configuration,
-        requestFactory?: TTSServiceApiRequestFactory,
-        responseProcessor?: TTSServiceApiResponseProcessor
-    ) {
-        this.api = new ObservableTTSServiceApi(configuration, requestFactory, responseProcessor);
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     */
-    public listTtsBuiltinSpeakersWithHttpInfo(_options?: PromiseConfigurationOptions): Promise<HttpInfo<Array<string>>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listTtsBuiltinSpeakersWithHttpInfo(observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     */
-    public listTtsBuiltinSpeakers(_options?: PromiseConfigurationOptions): Promise<Array<string>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.listTtsBuiltinSpeakers(observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param speakerType The speaker type
-     * @param speaker The speaker
-     */
-    public playSampleWithHttpInfo(speakerType: string, speaker: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<any>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.playSampleWithHttpInfo(speakerType, speaker, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param speakerType The speaker type
-     * @param speaker The speaker
-     */
-    public playSample(speakerType: string, speaker: string, _options?: PromiseConfigurationOptions): Promise<any> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.playSample(speakerType, speaker, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param messageId The message id
-     */
-    public speakMessageWithHttpInfo(messageId: number, _options?: PromiseConfigurationOptions): Promise<HttpInfo<any>> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.speakMessageWithHttpInfo(messageId, observableOptions);
-        return result.toPromise();
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param messageId The message id
-     */
-    public speakMessage(messageId: number, _options?: PromiseConfigurationOptions): Promise<any> {
-        const observableOptions = wrapOptions(_options);
-        const result = this.api.speakMessage(messageId, observableOptions);
         return result.toPromise();
     }
 

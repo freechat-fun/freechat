@@ -75,6 +75,7 @@ _freechat-cli()
     operations["enableAiApiKey"]=1
     operations["getAiApiKey"]=1
     operations["listAiApiKeys"]=1
+    operations["listLiveCapabilities"]=1
     operations["createToken"]=1
     operations["createToken1"]=1
     operations["deleteToken"]=1
@@ -133,7 +134,6 @@ _freechat-cli()
     operations["deleteCharacterDocument"]=1
     operations["deleteCharacterPicture"]=1
     operations["deleteCharacterVideo"]=1
-    operations["deleteCharacterVoice"]=1
     operations["existsCharacterName"]=1
     operations["exportCharacter"]=1
     operations["getCharacterDetails"]=1
@@ -147,7 +147,6 @@ _freechat-cli()
     operations["listCharacterPictures"]=1
     operations["listCharacterVersionsByName"]=1
     operations["listCharacterVideos"]=1
-    operations["listCharacterVoices"]=1
     operations["newCharacterName"]=1
     operations["publishCharacter"]=1
     operations["publishCharacter1"]=1
@@ -162,7 +161,6 @@ _freechat-cli()
     operations["uploadCharacterDocument"]=1
     operations["uploadCharacterPicture"]=1
     operations["uploadCharacterVideo"]=1
-    operations["uploadCharacterVoice"]=1
     operations["clearMemory"]=1
     operations["deleteChat"]=1
     operations["getDefaultChatId"]=1
@@ -181,6 +179,13 @@ _freechat-cli()
     operations["streamSendAssistant"]=1
     operations["streamSendMessage"]=1
     operations["updateChat"]=1
+    operations["admitChatRun"]=1
+    operations["cancelChatRun"]=1
+    operations["getChatRunSnapshot"]=1
+    operations["streamChatRunEvents"]=1
+    operations["createChatTask"]=1
+    operations["decideChatTaskToolApproval"]=1
+    operations["retargetChatTask"]=1
     operations["createConnector"]=1
     operations["deleteConnector"]=1
     operations["getConnector"]=1
@@ -206,6 +211,9 @@ _freechat-cli()
     operations["listPromptsByStatistic"]=1
     operations["listPromptsByStatistic1"]=1
     operations["listPromptsByStatistic2"]=1
+    operations["admitLiveSession"]=1
+    operations["controlLiveSession"]=1
+    operations["streamLiveEvents"]=1
     operations["getOwners"]=1
     operations["getOwnersDot"]=1
     operations["getSubordinateOwners"]=1
@@ -274,9 +282,6 @@ _freechat-cli()
     operations["listSkills"]=1
     operations["prepareSkill"]=1
     operations["updateSkill"]=1
-    operations["listTtsBuiltinSpeakers"]=1
-    operations["playSample"]=1
-    operations["speakMessage"]=1
     operations["createTag"]=1
     operations["deleteTag"]=1
     operations["findTelegramChat"]=1
@@ -291,6 +296,7 @@ _freechat-cli()
     operation_parameters["enableAiApiKey"]="id= "
     operation_parameters["getAiApiKey"]="id= "
     operation_parameters["listAiApiKeys"]="provider= "
+    operation_parameters["listLiveCapabilities"]="provider= "
     operation_parameters["createToken"]="duration= "
     operation_parameters["createToken1"]=""
     operation_parameters["deleteToken"]="token= "
@@ -314,8 +320,8 @@ _freechat-cli()
     operation_parameters["listAuthoritiesOfUser"]="username= "
     operation_parameters["listTokensOfUser"]="username= "
     operation_parameters["listUsers"]="pageSize= pageNum= "
-    operation_parameters["listUsers1"]=""
-    operation_parameters["listUsers2"]="pageSize= "
+    operation_parameters["listUsers1"]="pageSize= "
+    operation_parameters["listUsers2"]=""
     operation_parameters["updateAuthoritiesOfUser"]="username= "
     operation_parameters["updateUser"]=""
     operation_parameters["batchSearchAgentDetails"]=""
@@ -349,7 +355,6 @@ _freechat-cli()
     operation_parameters["deleteCharacterDocument"]="key= "
     operation_parameters["deleteCharacterPicture"]="key= "
     operation_parameters["deleteCharacterVideo"]="key= "
-    operation_parameters["deleteCharacterVoice"]="characterBackendId= key= "
     operation_parameters["existsCharacterName"]="name= "
     operation_parameters["exportCharacter"]="characterId= includeConnectors= force= "
     operation_parameters["getCharacterDetails"]="characterId= "
@@ -363,7 +368,6 @@ _freechat-cli()
     operation_parameters["listCharacterPictures"]="characterUid= "
     operation_parameters["listCharacterVersionsByName"]="name= "
     operation_parameters["listCharacterVideos"]="characterUid= "
-    operation_parameters["listCharacterVoices"]="characterBackendId= "
     operation_parameters["newCharacterName"]="desired= "
     operation_parameters["publishCharacter"]="characterId= visibility= "
     operation_parameters["publishCharacter1"]="characterId= "
@@ -378,17 +382,16 @@ _freechat-cli()
     operation_parameters["uploadCharacterDocument"]="characterUid= "
     operation_parameters["uploadCharacterPicture"]="characterUid= "
     operation_parameters["uploadCharacterVideo"]="characterUid= "
-    operation_parameters["uploadCharacterVoice"]="characterBackendId= "
     operation_parameters["clearMemory"]="chatId= "
     operation_parameters["deleteChat"]="chatId= "
     operation_parameters["getDefaultChatId"]="characterUid= "
     operation_parameters["getMemoryUsage"]="chatId= "
     operation_parameters["listChats"]=""
-    operation_parameters["listDebugMessages"]="chatId= limit= "
-    operation_parameters["listDebugMessages1"]="chatId= limit= offset= "
+    operation_parameters["listDebugMessages"]="chatId= limit= offset= "
+    operation_parameters["listDebugMessages1"]="chatId= limit= "
     operation_parameters["listDebugMessages2"]="chatId= "
-    operation_parameters["listMessages"]="chatId= limit= "
-    operation_parameters["listMessages1"]="chatId= limit= offset= "
+    operation_parameters["listMessages"]="chatId= limit= offset= "
+    operation_parameters["listMessages1"]="chatId= limit= "
     operation_parameters["listMessages2"]="chatId= "
     operation_parameters["rollbackMessages"]="chatId= count= "
     operation_parameters["sendAssistant"]="chatId= assistantUid= "
@@ -397,6 +400,13 @@ _freechat-cli()
     operation_parameters["streamSendAssistant"]="chatId= assistantUid= "
     operation_parameters["streamSendMessage"]="chatId= "
     operation_parameters["updateChat"]="chatId= "
+    operation_parameters["admitChatRun"]="chatId= "
+    operation_parameters["cancelChatRun"]="chatId= runId= "
+    operation_parameters["getChatRunSnapshot"]="chatId= runId= "
+    operation_parameters["streamChatRunEvents"]="chatId= runId= afterSeq= Last-Event-ID: "
+    operation_parameters["createChatTask"]="chatId= "
+    operation_parameters["decideChatTaskToolApproval"]="chatId= runId= toolCallId= "
+    operation_parameters["retargetChatTask"]="chatId= runId= "
     operation_parameters["createConnector"]=""
     operation_parameters["deleteConnector"]="connectorId= expectedRevision= "
     operation_parameters["getConnector"]="connectorId= "
@@ -409,19 +419,22 @@ _freechat-cli()
     operation_parameters["getStatistic"]="infoType= infoId= statsType= "
     operation_parameters["getStatistics"]="infoType= infoId= "
     operation_parameters["increaseStatistic"]="infoType= infoId= statsType= "
-    operation_parameters["listAgentsByStatistic"]="statsType= pageSize= asc= "
-    operation_parameters["listAgentsByStatistic1"]="statsType= pageSize= pageNum= asc= "
+    operation_parameters["listAgentsByStatistic"]="statsType= pageSize= pageNum= asc= "
+    operation_parameters["listAgentsByStatistic1"]="statsType= pageSize= asc= "
     operation_parameters["listAgentsByStatistic2"]="statsType= asc= "
-    operation_parameters["listCharactersByStatistic"]="statsType= asc= "
+    operation_parameters["listCharactersByStatistic"]="statsType= pageSize= pageNum= asc= "
     operation_parameters["listCharactersByStatistic1"]="statsType= pageSize= asc= "
-    operation_parameters["listCharactersByStatistic2"]="statsType= pageSize= pageNum= asc= "
+    operation_parameters["listCharactersByStatistic2"]="statsType= asc= "
     operation_parameters["listHotTags"]="infoType= pageSize= text= "
     operation_parameters["listPluginsByStatistic"]="statsType= pageSize= pageNum= asc= "
-    operation_parameters["listPluginsByStatistic1"]="statsType= asc= "
-    operation_parameters["listPluginsByStatistic2"]="statsType= pageSize= asc= "
-    operation_parameters["listPromptsByStatistic"]="statsType= asc= "
+    operation_parameters["listPluginsByStatistic1"]="statsType= pageSize= asc= "
+    operation_parameters["listPluginsByStatistic2"]="statsType= asc= "
+    operation_parameters["listPromptsByStatistic"]="statsType= pageSize= pageNum= asc= "
     operation_parameters["listPromptsByStatistic1"]="statsType= pageSize= asc= "
-    operation_parameters["listPromptsByStatistic2"]="statsType= pageSize= pageNum= asc= "
+    operation_parameters["listPromptsByStatistic2"]="statsType= asc= "
+    operation_parameters["admitLiveSession"]="chatId= "
+    operation_parameters["controlLiveSession"]="chatId= liveId= "
+    operation_parameters["streamLiveEvents"]="chatId= liveId= afterSeq= Last-Event-ID: "
     operation_parameters["getOwners"]="all= "
     operation_parameters["getOwnersDot"]="all= "
     operation_parameters["getSubordinateOwners"]="username= all= "
@@ -490,9 +503,6 @@ _freechat-cli()
     operation_parameters["listSkills"]=""
     operation_parameters["prepareSkill"]=""
     operation_parameters["updateSkill"]="skillId= "
-    operation_parameters["listTtsBuiltinSpeakers"]=""
-    operation_parameters["playSample"]="speakerType= speaker= "
-    operation_parameters["speakMessage"]="messageId= "
     operation_parameters["createTag"]="referType= referId= tag= "
     operation_parameters["deleteTag"]="referType= referId= tag= "
     operation_parameters["findTelegramChat"]="backendId= tgChatId= "

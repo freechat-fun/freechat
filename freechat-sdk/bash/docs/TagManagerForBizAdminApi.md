@@ -4,8 +4,8 @@ All URIs are relative to **
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**createTag**](TagManagerForBizAdminApi.md#createTag) | **POST** /api/v2/biz/admin/tag/{referType}/{referId}/{tag} | Create Tag
-[**deleteTag**](TagManagerForBizAdminApi.md#deleteTag) | **DELETE** /api/v2/biz/admin/tag/{referType}/{referId}/{tag} | Delete Tag
+[**createTag**](TagManagerForBizAdminApi.md#createTag) | **POST** /api/v3/biz/admin/tag/{referType}/{referId}/{tag} | Create Tag
+[**deleteTag**](TagManagerForBizAdminApi.md#deleteTag) | **DELETE** /api/v3/biz/admin/tag/{referType}/{referId}/{tag} | Delete Tag
 
 
 

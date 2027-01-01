@@ -4,12 +4,13 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**addAiApiKey**](AiServiceApi.md#addAiApiKey) | **POST** /api/v2/ai/apikey | Add Model Provider Credential |
-| [**deleteAiApiKey**](AiServiceApi.md#deleteAiApiKey) | **DELETE** /api/v2/ai/apikey/{id} | Delete Credential of Model Provider |
-| [**disableAiApiKey**](AiServiceApi.md#disableAiApiKey) | **PUT** /api/v2/ai/apikey/disable/{id} | Disable Model Provider Credential |
-| [**enableAiApiKey**](AiServiceApi.md#enableAiApiKey) | **PUT** /api/v2/ai/apikey/enable/{id} | Enable Model Provider Credential |
-| [**getAiApiKey**](AiServiceApi.md#getAiApiKey) | **GET** /api/v2/ai/apikey/{id} | Get credential of Model Provider |
-| [**listAiApiKeys**](AiServiceApi.md#listAiApiKeys) | **GET** /api/v2/ai/apikeys/{provider} | List Credentials of Model Provider |
+| [**addAiApiKey**](AiServiceApi.md#addAiApiKey) | **POST** /api/v3/ai/apikey | Add Model Provider Credential |
+| [**deleteAiApiKey**](AiServiceApi.md#deleteAiApiKey) | **DELETE** /api/v3/ai/apikey/{id} | Delete Credential of Model Provider |
+| [**disableAiApiKey**](AiServiceApi.md#disableAiApiKey) | **PUT** /api/v3/ai/apikey/disable/{id} | Disable Model Provider Credential |
+| [**enableAiApiKey**](AiServiceApi.md#enableAiApiKey) | **PUT** /api/v3/ai/apikey/enable/{id} | Enable Model Provider Credential |
+| [**getAiApiKey**](AiServiceApi.md#getAiApiKey) | **GET** /api/v3/ai/apikey/{id} | Get credential of Model Provider |
+| [**listAiApiKeys**](AiServiceApi.md#listAiApiKeys) | **GET** /api/v3/ai/apikeys/{provider} | List Credentials of Model Provider |
+| [**listLiveCapabilities**](AiServiceApi.md#listLiveCapabilities) | **GET** /api/v3/ai/live/capabilities | List Realtime Live Model Capabilities |
 
 
 <a id="addAiApiKey"></a>
@@ -399,6 +400,73 @@ public class Example {
 ### Return type
 
 [**List&lt;AiApiKeyInfoDTO&gt;**](AiApiKeyInfoDTO.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
+
+<a id="listLiveCapabilities"></a>
+# **listLiveCapabilities**
+> List&lt;LiveModelCapabilityDTO&gt; listLiveCapabilities(provider)
+
+List Realtime Live Model Capabilities
+
+Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+
+### Example
+```java
+// Import classes:
+import fun.freechat.client.ApiClient;
+import fun.freechat.client.ApiException;
+import fun.freechat.client.Configuration;
+import fun.freechat.client.auth.*;
+import fun.freechat.client.models.*;
+import fun.freechat.client.api.AiServiceApi;
+
+public class Example {
+  public static void main(String[] args) {
+    ApiClient defaultClient = Configuration.getDefaultApiClient();
+    defaultClient.setBasePath("http://127.0.0.1:8080");
+    
+    // Configure HTTP bearer authorization: bearerAuth
+    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
+    bearerAuth.setBearerToken("BEARER TOKEN");
+
+    AiServiceApi apiInstance = new AiServiceApi(defaultClient);
+    String provider = "provider_example"; // String | Optional provider filter
+    try {
+      List<LiveModelCapabilityDTO> result = apiInstance.listLiveCapabilities(provider);
+      System.out.println(result);
+    } catch (ApiException e) {
+      System.err.println("Exception when calling AiServiceApi#listLiveCapabilities");
+      System.err.println("Status code: " + e.getCode());
+      System.err.println("Reason: " + e.getResponseBody());
+      System.err.println("Response headers: " + e.getResponseHeaders());
+      e.printStackTrace();
+    }
+  }
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **provider** | **String**| Optional provider filter | [optional] |
+
+### Return type
+
+[**List&lt;LiveModelCapabilityDTO&gt;**](LiveModelCapabilityDTO.md)
 
 ### Authorization
 

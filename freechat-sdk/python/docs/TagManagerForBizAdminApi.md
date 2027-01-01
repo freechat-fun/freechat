@@ -4,8 +4,8 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**create_tag**](TagManagerForBizAdminApi.md#create_tag) | **POST** /api/v2/biz/admin/tag/{referType}/{referId}/{tag} | Create Tag
-[**delete_tag**](TagManagerForBizAdminApi.md#delete_tag) | **DELETE** /api/v2/biz/admin/tag/{referType}/{referId}/{tag} | Delete Tag
+[**create_tag**](TagManagerForBizAdminApi.md#create_tag) | **POST** /api/v3/biz/admin/tag/{referType}/{referId}/{tag} | Create Tag
+[**delete_tag**](TagManagerForBizAdminApi.md#delete_tag) | **DELETE** /api/v3/biz/admin/tag/{referType}/{referId}/{tag} | Delete Tag
 
 
 # **create_tag**

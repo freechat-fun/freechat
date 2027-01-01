@@ -36,6 +36,11 @@ export * from '../models/ConnectorToolDTO.js';
 export * from '../models/ConnectorWriteDTO.js';
 export * from '../models/HotTagDTO.js';
 export * from '../models/InteractiveStatsDTO.js';
+export * from '../models/LiveAdmissionDTO.js';
+export * from '../models/LiveAdmissionRequestDTO.js';
+export * from '../models/LiveControlAckDTO.js';
+export * from '../models/LiveControlRequestDTO.js';
+export * from '../models/LiveModelCapabilityDTO.js';
 export * from '../models/LlmResultDTO.js';
 export * from '../models/MemoryUsageDTO.js';
 export * from '../models/PluginCreateDTO.js';
@@ -60,6 +65,10 @@ export * from '../models/PromptTemplateDTO.js';
 export * from '../models/PromptUpdateDTO.js';
 export * from '../models/RagTaskDTO.js';
 export * from '../models/RagTaskDetailsDTO.js';
+export * from '../models/RunAdmissionDTO.js';
+export * from '../models/RunCancelDTO.js';
+export * from '../models/RunCreateDTO.js';
+export * from '../models/RunSnapshotDTO.js';
 export * from '../models/SkillConfirmDTO.js';
 export * from '../models/SkillDetailsDTO.js';
 export * from '../models/SkillDraftDTO.js';
@@ -67,11 +76,17 @@ export * from '../models/SkillInstallDTO.js';
 export * from '../models/SkillSummaryDTO.js';
 export * from '../models/SkillUpdateDTO.js';
 export * from '../models/SseEmitter.js';
+export * from '../models/TaskCreateDTO.js';
+export * from '../models/TaskDTO.js';
+export * from '../models/TaskRetargetDTO.js';
 export * from '../models/TgMessageDTO.js';
 export * from '../models/TokenUsageDTO.js';
+export * from '../models/ToolApprovalDTO.js';
+export * from '../models/ToolApprovalDecisionDTO.js';
 export * from '../models/UserBasicInfoDTO.js';
 export * from '../models/UserDetailsDTO.js';
 export * from '../models/UserFullDetailsDTO.js';
+export * from '../models/VoiceOptionDTO.js';
 
 import { AgentCreateDTO } from '../models/AgentCreateDTO.js';
 import { AgentDetailsDTO } from '../models/AgentDetailsDTO.js';
@@ -111,6 +126,11 @@ import { ConnectorToolDTO } from '../models/ConnectorToolDTO.js';
 import { ConnectorWriteDTO , ConnectorWriteDTOTransportEnum         } from '../models/ConnectorWriteDTO.js';
 import { HotTagDTO } from '../models/HotTagDTO.js';
 import { InteractiveStatsDTO } from '../models/InteractiveStatsDTO.js';
+import { LiveAdmissionDTO } from '../models/LiveAdmissionDTO.js';
+import { LiveAdmissionRequestDTO } from '../models/LiveAdmissionRequestDTO.js';
+import { LiveControlAckDTO } from '../models/LiveControlAckDTO.js';
+import { LiveControlRequestDTO } from '../models/LiveControlRequestDTO.js';
+import { LiveModelCapabilityDTO } from '../models/LiveModelCapabilityDTO.js';
 import { LlmResultDTO } from '../models/LlmResultDTO.js';
 import { MemoryUsageDTO } from '../models/MemoryUsageDTO.js';
 import { PluginCreateDTO } from '../models/PluginCreateDTO.js';
@@ -135,6 +155,10 @@ import { PromptTemplateDTO } from '../models/PromptTemplateDTO.js';
 import { PromptUpdateDTO } from '../models/PromptUpdateDTO.js';
 import { RagTaskDTO } from '../models/RagTaskDTO.js';
 import { RagTaskDetailsDTO } from '../models/RagTaskDetailsDTO.js';
+import { RunAdmissionDTO } from '../models/RunAdmissionDTO.js';
+import { RunCancelDTO } from '../models/RunCancelDTO.js';
+import { RunCreateDTO } from '../models/RunCreateDTO.js';
+import { RunSnapshotDTO } from '../models/RunSnapshotDTO.js';
 import { SkillConfirmDTO } from '../models/SkillConfirmDTO.js';
 import { SkillDetailsDTO } from '../models/SkillDetailsDTO.js';
 import { SkillDraftDTO } from '../models/SkillDraftDTO.js';
@@ -142,11 +166,17 @@ import { SkillInstallDTO } from '../models/SkillInstallDTO.js';
 import { SkillSummaryDTO } from '../models/SkillSummaryDTO.js';
 import { SkillUpdateDTO } from '../models/SkillUpdateDTO.js';
 import { SseEmitter } from '../models/SseEmitter.js';
+import { TaskCreateDTO } from '../models/TaskCreateDTO.js';
+import { TaskDTO } from '../models/TaskDTO.js';
+import { TaskRetargetDTO } from '../models/TaskRetargetDTO.js';
 import { TgMessageDTO } from '../models/TgMessageDTO.js';
 import { TokenUsageDTO } from '../models/TokenUsageDTO.js';
+import { ToolApprovalDTO } from '../models/ToolApprovalDTO.js';
+import { ToolApprovalDecisionDTO } from '../models/ToolApprovalDecisionDTO.js';
 import { UserBasicInfoDTO } from '../models/UserBasicInfoDTO.js';
 import { UserDetailsDTO } from '../models/UserDetailsDTO.js';
 import { UserFullDetailsDTO } from '../models/UserFullDetailsDTO.js';
+import { VoiceOptionDTO } from '../models/VoiceOptionDTO.js';
 
 /* tslint:disable:no-unused-variable */
 let primitives = [
@@ -203,6 +233,11 @@ let typeMap: {[index: string]: any} = {
     "ConnectorWriteDTO": ConnectorWriteDTO,
     "HotTagDTO": HotTagDTO,
     "InteractiveStatsDTO": InteractiveStatsDTO,
+    "LiveAdmissionDTO": LiveAdmissionDTO,
+    "LiveAdmissionRequestDTO": LiveAdmissionRequestDTO,
+    "LiveControlAckDTO": LiveControlAckDTO,
+    "LiveControlRequestDTO": LiveControlRequestDTO,
+    "LiveModelCapabilityDTO": LiveModelCapabilityDTO,
     "LlmResultDTO": LlmResultDTO,
     "MemoryUsageDTO": MemoryUsageDTO,
     "PluginCreateDTO": PluginCreateDTO,
@@ -227,6 +262,10 @@ let typeMap: {[index: string]: any} = {
     "PromptUpdateDTO": PromptUpdateDTO,
     "RagTaskDTO": RagTaskDTO,
     "RagTaskDetailsDTO": RagTaskDetailsDTO,
+    "RunAdmissionDTO": RunAdmissionDTO,
+    "RunCancelDTO": RunCancelDTO,
+    "RunCreateDTO": RunCreateDTO,
+    "RunSnapshotDTO": RunSnapshotDTO,
     "SkillConfirmDTO": SkillConfirmDTO,
     "SkillDetailsDTO": SkillDetailsDTO,
     "SkillDraftDTO": SkillDraftDTO,
@@ -234,11 +273,17 @@ let typeMap: {[index: string]: any} = {
     "SkillSummaryDTO": SkillSummaryDTO,
     "SkillUpdateDTO": SkillUpdateDTO,
     "SseEmitter": SseEmitter,
+    "TaskCreateDTO": TaskCreateDTO,
+    "TaskDTO": TaskDTO,
+    "TaskRetargetDTO": TaskRetargetDTO,
     "TgMessageDTO": TgMessageDTO,
     "TokenUsageDTO": TokenUsageDTO,
+    "ToolApprovalDTO": ToolApprovalDTO,
+    "ToolApprovalDecisionDTO": ToolApprovalDecisionDTO,
     "UserBasicInfoDTO": UserBasicInfoDTO,
     "UserDetailsDTO": UserDetailsDTO,
     "UserFullDetailsDTO": UserFullDetailsDTO,
+    "VoiceOptionDTO": VoiceOptionDTO,
 }
 
 type MimeTypeDescriptor = {

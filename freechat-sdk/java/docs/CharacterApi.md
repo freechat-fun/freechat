@@ -4,49 +4,46 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
-| [**addCharacterBackend**](CharacterApi.md#addCharacterBackend) | **POST** /api/v2/character/backend/{characterUid} | Add Character Backend |
-| [**batchSearchCharacterDetails**](CharacterApi.md#batchSearchCharacterDetails) | **POST** /api/v2/character/batch/details/search | Batch Search Character Details |
-| [**batchSearchCharacterSummary**](CharacterApi.md#batchSearchCharacterSummary) | **POST** /api/v2/character/batch/search | Batch Search Character Summaries |
-| [**cloneCharacter**](CharacterApi.md#cloneCharacter) | **POST** /api/v2/character/clone/{characterId} | Clone Character |
-| [**countCharacters**](CharacterApi.md#countCharacters) | **POST** /api/v2/character/count | Calculate Number of Characters |
-| [**countPublicCharacters**](CharacterApi.md#countPublicCharacters) | **POST** /api/v2/public/character/count | Calculate Number of Public Characters |
-| [**createCharacter**](CharacterApi.md#createCharacter) | **POST** /api/v2/character | Create Character |
-| [**deleteCharacter**](CharacterApi.md#deleteCharacter) | **DELETE** /api/v2/character/{characterId} | Delete Character |
-| [**deleteCharacterByName**](CharacterApi.md#deleteCharacterByName) | **DELETE** /api/v2/character/name/{name} | Delete Character by Name |
-| [**deleteCharacterByUid**](CharacterApi.md#deleteCharacterByUid) | **DELETE** /api/v2/character/uid/{characterUid} | Delete Character by Uid |
-| [**deleteCharacterDocument**](CharacterApi.md#deleteCharacterDocument) | **DELETE** /api/v2/character/document/{key} | Delete Character Document |
-| [**deleteCharacterPicture**](CharacterApi.md#deleteCharacterPicture) | **DELETE** /api/v2/character/picture/{key} | Delete Character Picture |
-| [**deleteCharacterVideo**](CharacterApi.md#deleteCharacterVideo) | **DELETE** /api/v2/character/video/{key} | Delete Character Video |
-| [**deleteCharacterVoice**](CharacterApi.md#deleteCharacterVoice) | **DELETE** /api/v2/character/voice/{characterBackendId}/{key} | Delete Character Voice |
-| [**existsCharacterName**](CharacterApi.md#existsCharacterName) | **GET** /api/v2/character/exists/name/{name} | Check If Character Name Exists |
-| [**exportCharacter**](CharacterApi.md#exportCharacter) | **GET** /api/v2/character/export/{characterId} | Export Character Configuration |
-| [**getCharacterDetails**](CharacterApi.md#getCharacterDetails) | **GET** /api/v2/character/details/{characterId} | Get Character Details |
-| [**getCharacterLatestIdByName**](CharacterApi.md#getCharacterLatestIdByName) | **POST** /api/v2/character/latest/{name} | Get Latest Character Id by Name |
-| [**getCharacterSummary**](CharacterApi.md#getCharacterSummary) | **GET** /api/v2/character/summary/{characterId} | Get Character Summary |
-| [**getDefaultCharacterBackend**](CharacterApi.md#getDefaultCharacterBackend) | **GET** /api/v2/character/backend/default/{characterUid} | Get Default Character Backend |
-| [**importCharacter**](CharacterApi.md#importCharacter) | **POST** /api/v2/character/import | Import Character Configuration |
-| [**listCharacterBackendIds**](CharacterApi.md#listCharacterBackendIds) | **GET** /api/v2/character/backend/ids/{characterUid} | List Character Backend ids |
-| [**listCharacterBackends**](CharacterApi.md#listCharacterBackends) | **GET** /api/v2/character/backends/{characterUid} | List Character Backends |
-| [**listCharacterDocuments**](CharacterApi.md#listCharacterDocuments) | **GET** /api/v2/character/documents/{characterUid} | List Character Documents |
-| [**listCharacterPictures**](CharacterApi.md#listCharacterPictures) | **GET** /api/v2/character/pictures/{characterUid} | List Character Pictures |
-| [**listCharacterVersionsByName**](CharacterApi.md#listCharacterVersionsByName) | **POST** /api/v2/character/versions/{name} | List Versions by Character Name |
-| [**listCharacterVideos**](CharacterApi.md#listCharacterVideos) | **GET** /api/v2/character/videos/{characterUid} | List Character Videos |
-| [**listCharacterVoices**](CharacterApi.md#listCharacterVoices) | **GET** /api/v2/character/voices/{characterBackendId} | List Character Voices |
-| [**newCharacterName**](CharacterApi.md#newCharacterName) | **GET** /api/v2/character/create/name/{desired} | Create New Character Name |
-| [**publishCharacter**](CharacterApi.md#publishCharacter) | **POST** /api/v2/character/publish/{characterId}/{visibility} | Publish Character |
-| [**publishCharacter1**](CharacterApi.md#publishCharacter1) | **POST** /api/v2/character/publish/{characterId} | Publish Character |
-| [**removeCharacterBackend**](CharacterApi.md#removeCharacterBackend) | **DELETE** /api/v2/character/backend/{characterBackendId} | Remove Character Backend |
-| [**searchCharacterDetails**](CharacterApi.md#searchCharacterDetails) | **POST** /api/v2/character/details/search | Search Character Details |
-| [**searchCharacterSummary**](CharacterApi.md#searchCharacterSummary) | **POST** /api/v2/character/search | Search Character Summary |
-| [**searchPublicCharacterSummary**](CharacterApi.md#searchPublicCharacterSummary) | **POST** /api/v2/public/character/search | Search Public Character Summary |
-| [**setDefaultCharacterBackend**](CharacterApi.md#setDefaultCharacterBackend) | **PUT** /api/v2/character/backend/default/{characterBackendId} | Set Default Character Backend |
-| [**updateCharacter**](CharacterApi.md#updateCharacter) | **PUT** /api/v2/character/{characterId} | Update Character |
-| [**updateCharacterBackend**](CharacterApi.md#updateCharacterBackend) | **PUT** /api/v2/character/backend/{characterBackendId} | Update Character Backend |
-| [**uploadCharacterAvatar**](CharacterApi.md#uploadCharacterAvatar) | **POST** /api/v2/character/avatar/{characterUid} | Upload Character Avatar |
-| [**uploadCharacterDocument**](CharacterApi.md#uploadCharacterDocument) | **POST** /api/v2/character/document/{characterUid} | Upload Character Document |
-| [**uploadCharacterPicture**](CharacterApi.md#uploadCharacterPicture) | **POST** /api/v2/character/picture/{characterUid} | Upload Character Picture |
-| [**uploadCharacterVideo**](CharacterApi.md#uploadCharacterVideo) | **POST** /api/v2/character/video/{characterUid} | Upload Character Video |
-| [**uploadCharacterVoice**](CharacterApi.md#uploadCharacterVoice) | **POST** /api/v2/character/voice/{characterBackendId} | Upload Character Voice |
+| [**addCharacterBackend**](CharacterApi.md#addCharacterBackend) | **POST** /api/v3/character/backend/{characterUid} | Add Character Backend |
+| [**batchSearchCharacterDetails**](CharacterApi.md#batchSearchCharacterDetails) | **POST** /api/v3/character/batch/details/search | Batch Search Character Details |
+| [**batchSearchCharacterSummary**](CharacterApi.md#batchSearchCharacterSummary) | **POST** /api/v3/character/batch/search | Batch Search Character Summaries |
+| [**cloneCharacter**](CharacterApi.md#cloneCharacter) | **POST** /api/v3/character/clone/{characterId} | Clone Character |
+| [**countCharacters**](CharacterApi.md#countCharacters) | **POST** /api/v3/character/count | Calculate Number of Characters |
+| [**countPublicCharacters**](CharacterApi.md#countPublicCharacters) | **POST** /api/v3/public/character/count | Calculate Number of Public Characters |
+| [**createCharacter**](CharacterApi.md#createCharacter) | **POST** /api/v3/character | Create Character |
+| [**deleteCharacter**](CharacterApi.md#deleteCharacter) | **DELETE** /api/v3/character/{characterId} | Delete Character |
+| [**deleteCharacterByName**](CharacterApi.md#deleteCharacterByName) | **DELETE** /api/v3/character/name/{name} | Delete Character by Name |
+| [**deleteCharacterByUid**](CharacterApi.md#deleteCharacterByUid) | **DELETE** /api/v3/character/uid/{characterUid} | Delete Character by Uid |
+| [**deleteCharacterDocument**](CharacterApi.md#deleteCharacterDocument) | **DELETE** /api/v3/character/document/{key} | Delete Character Document |
+| [**deleteCharacterPicture**](CharacterApi.md#deleteCharacterPicture) | **DELETE** /api/v3/character/picture/{key} | Delete Character Picture |
+| [**deleteCharacterVideo**](CharacterApi.md#deleteCharacterVideo) | **DELETE** /api/v3/character/video/{key} | Delete Character Video |
+| [**existsCharacterName**](CharacterApi.md#existsCharacterName) | **GET** /api/v3/character/exists/name/{name} | Check If Character Name Exists |
+| [**exportCharacter**](CharacterApi.md#exportCharacter) | **GET** /api/v3/character/export/{characterId} | Export Character Configuration |
+| [**getCharacterDetails**](CharacterApi.md#getCharacterDetails) | **GET** /api/v3/character/details/{characterId} | Get Character Details |
+| [**getCharacterLatestIdByName**](CharacterApi.md#getCharacterLatestIdByName) | **POST** /api/v3/character/latest/{name} | Get Latest Character Id by Name |
+| [**getCharacterSummary**](CharacterApi.md#getCharacterSummary) | **GET** /api/v3/character/summary/{characterId} | Get Character Summary |
+| [**getDefaultCharacterBackend**](CharacterApi.md#getDefaultCharacterBackend) | **GET** /api/v3/character/backend/default/{characterUid} | Get Default Character Backend |
+| [**importCharacter**](CharacterApi.md#importCharacter) | **POST** /api/v3/character/import | Import Character Configuration |
+| [**listCharacterBackendIds**](CharacterApi.md#listCharacterBackendIds) | **GET** /api/v3/character/backend/ids/{characterUid} | List Character Backend ids |
+| [**listCharacterBackends**](CharacterApi.md#listCharacterBackends) | **GET** /api/v3/character/backends/{characterUid} | List Character Backends |
+| [**listCharacterDocuments**](CharacterApi.md#listCharacterDocuments) | **GET** /api/v3/character/documents/{characterUid} | List Character Documents |
+| [**listCharacterPictures**](CharacterApi.md#listCharacterPictures) | **GET** /api/v3/character/pictures/{characterUid} | List Character Pictures |
+| [**listCharacterVersionsByName**](CharacterApi.md#listCharacterVersionsByName) | **POST** /api/v3/character/versions/{name} | List Versions by Character Name |
+| [**listCharacterVideos**](CharacterApi.md#listCharacterVideos) | **GET** /api/v3/character/videos/{characterUid} | List Character Videos |
+| [**newCharacterName**](CharacterApi.md#newCharacterName) | **GET** /api/v3/character/create/name/{desired} | Create New Character Name |
+| [**publishCharacter**](CharacterApi.md#publishCharacter) | **POST** /api/v3/character/publish/{characterId}/{visibility} | Publish Character |
+| [**publishCharacter1**](CharacterApi.md#publishCharacter1) | **POST** /api/v3/character/publish/{characterId} | Publish Character |
+| [**removeCharacterBackend**](CharacterApi.md#removeCharacterBackend) | **DELETE** /api/v3/character/backend/{characterBackendId} | Remove Character Backend |
+| [**searchCharacterDetails**](CharacterApi.md#searchCharacterDetails) | **POST** /api/v3/character/details/search | Search Character Details |
+| [**searchCharacterSummary**](CharacterApi.md#searchCharacterSummary) | **POST** /api/v3/character/search | Search Character Summary |
+| [**searchPublicCharacterSummary**](CharacterApi.md#searchPublicCharacterSummary) | **POST** /api/v3/public/character/search | Search Public Character Summary |
+| [**setDefaultCharacterBackend**](CharacterApi.md#setDefaultCharacterBackend) | **PUT** /api/v3/character/backend/default/{characterBackendId} | Set Default Character Backend |
+| [**updateCharacter**](CharacterApi.md#updateCharacter) | **PUT** /api/v3/character/{characterId} | Update Character |
+| [**updateCharacterBackend**](CharacterApi.md#updateCharacterBackend) | **PUT** /api/v3/character/backend/{characterBackendId} | Update Character Backend |
+| [**uploadCharacterAvatar**](CharacterApi.md#uploadCharacterAvatar) | **POST** /api/v3/character/avatar/{characterUid} | Upload Character Avatar |
+| [**uploadCharacterDocument**](CharacterApi.md#uploadCharacterDocument) | **POST** /api/v3/character/document/{characterUid} | Upload Character Document |
+| [**uploadCharacterPicture**](CharacterApi.md#uploadCharacterPicture) | **POST** /api/v3/character/picture/{characterUid} | Upload Character Picture |
+| [**uploadCharacterVideo**](CharacterApi.md#uploadCharacterVideo) | **POST** /api/v3/character/video/{characterUid} | Upload Character Video |
 
 
 <a id="addCharacterBackend"></a>
@@ -124,7 +121,7 @@ public class Example {
 
 Batch Search Character Details
 
-Batch call shortcut for /api/v2/character/details/search.
+Batch call shortcut for /api/v3/character/details/search.
 
 ### Example
 ```java
@@ -191,7 +188,7 @@ public class Example {
 
 Batch Search Character Summaries
 
-Batch call shortcut for /api/v2/character/search.
+Batch call shortcut for /api/v3/character/search.
 
 ### Example
 ```java
@@ -903,75 +900,6 @@ public class Example {
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **key** | **String**| Video key | |
-
-### Return type
-
-**Boolean**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-<a id="deleteCharacterVoice"></a>
-# **deleteCharacterVoice**
-> Boolean deleteCharacterVoice(characterBackendId, key)
-
-Delete Character Voice
-
-Delete a voice of the character by key.
-
-### Example
-```java
-// Import classes:
-import fun.freechat.client.ApiClient;
-import fun.freechat.client.ApiException;
-import fun.freechat.client.Configuration;
-import fun.freechat.client.auth.*;
-import fun.freechat.client.models.*;
-import fun.freechat.client.api.CharacterApi;
-
-public class Example {
-  public static void main(String[] args) {
-    ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("http://127.0.0.1:8080");
-    
-    // Configure HTTP bearer authorization: bearerAuth
-    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
-    bearerAuth.setBearerToken("BEARER TOKEN");
-
-    CharacterApi apiInstance = new CharacterApi(defaultClient);
-    String characterBackendId = "characterBackendId_example"; // String | The characterBackendId
-    String key = "key_example"; // String | Voice key
-    try {
-      Boolean result = apiInstance.deleteCharacterVoice(characterBackendId, key);
-      System.out.println(result);
-    } catch (ApiException e) {
-      System.err.println("Exception when calling CharacterApi#deleteCharacterVoice");
-      System.err.println("Status code: " + e.getCode());
-      System.err.println("Reason: " + e.getResponseBody());
-      System.err.println("Response headers: " + e.getResponseHeaders());
-      e.printStackTrace();
-    }
-  }
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **characterBackendId** | **String**| The characterBackendId | |
-| **key** | **String**| Voice key | |
 
 ### Return type
 
@@ -1865,73 +1793,6 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | OK |  -  |
 
-<a id="listCharacterVoices"></a>
-# **listCharacterVoices**
-> List&lt;String&gt; listCharacterVoices(characterBackendId)
-
-List Character Voices
-
-List voices of the character.
-
-### Example
-```java
-// Import classes:
-import fun.freechat.client.ApiClient;
-import fun.freechat.client.ApiException;
-import fun.freechat.client.Configuration;
-import fun.freechat.client.auth.*;
-import fun.freechat.client.models.*;
-import fun.freechat.client.api.CharacterApi;
-
-public class Example {
-  public static void main(String[] args) {
-    ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("http://127.0.0.1:8080");
-    
-    // Configure HTTP bearer authorization: bearerAuth
-    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
-    bearerAuth.setBearerToken("BEARER TOKEN");
-
-    CharacterApi apiInstance = new CharacterApi(defaultClient);
-    String characterBackendId = "characterBackendId_example"; // String | The characterBackendId
-    try {
-      List<String> result = apiInstance.listCharacterVoices(characterBackendId);
-      System.out.println(result);
-    } catch (ApiException e) {
-      System.err.println("Exception when calling CharacterApi#listCharacterVoices");
-      System.err.println("Status code: " + e.getCode());
-      System.err.println("Reason: " + e.getResponseBody());
-      System.err.println("Response headers: " + e.getResponseHeaders());
-      e.printStackTrace();
-    }
-  }
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **characterBackendId** | **String**| The characterBackendId | |
-
-### Return type
-
-**List&lt;String&gt;**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
 <a id="newCharacterName"></a>
 # **newCharacterName**
 > String newCharacterName(desired)
@@ -2208,7 +2069,7 @@ public class Example {
 
 Search Character Details
 
-Same as /api/v2/character/search, but returns detailed information of the character.
+Same as /api/v3/character/search, but returns detailed information of the character.
 
 ### Example
 ```java
@@ -2476,7 +2337,7 @@ public class Example {
 
 Update Character
 
-Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
 
 ### Example
 ```java
@@ -2865,75 +2726,6 @@ public class Example {
 |------------- | ------------- | ------------- | -------------|
 | **characterUid** | **String**| Character unique identifier | |
 | **_file** | **File**| Character video | |
-
-### Return type
-
-**String**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: multipart/form-data
- - **Accept**: text/plain
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | OK |  -  |
-
-<a id="uploadCharacterVoice"></a>
-# **uploadCharacterVoice**
-> String uploadCharacterVoice(characterBackendId, _file)
-
-Upload Character Voice
-
-Upload a voice of the character.
-
-### Example
-```java
-// Import classes:
-import fun.freechat.client.ApiClient;
-import fun.freechat.client.ApiException;
-import fun.freechat.client.Configuration;
-import fun.freechat.client.auth.*;
-import fun.freechat.client.models.*;
-import fun.freechat.client.api.CharacterApi;
-
-public class Example {
-  public static void main(String[] args) {
-    ApiClient defaultClient = Configuration.getDefaultApiClient();
-    defaultClient.setBasePath("http://127.0.0.1:8080");
-    
-    // Configure HTTP bearer authorization: bearerAuth
-    HttpBearerAuth bearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("bearerAuth");
-    bearerAuth.setBearerToken("BEARER TOKEN");
-
-    CharacterApi apiInstance = new CharacterApi(defaultClient);
-    String characterBackendId = "characterBackendId_example"; // String | The characterBackendId
-    File _file = new File("/path/to/file"); // File | Character voice
-    try {
-      String result = apiInstance.uploadCharacterVoice(characterBackendId, _file);
-      System.out.println(result);
-    } catch (ApiException e) {
-      System.err.println("Exception when calling CharacterApi#uploadCharacterVoice");
-      System.err.println("Status code: " + e.getCode());
-      System.err.println("Reason: " + e.getResponseBody());
-      System.err.println("Response headers: " + e.getResponseHeaders());
-      e.printStackTrace();
-    }
-  }
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **characterBackendId** | **String**| The characterBackendId | |
-| **_file** | **File**| Character voice | |
 
 ### Return type
 

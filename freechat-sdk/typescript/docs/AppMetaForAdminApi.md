@@ -4,7 +4,7 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**getAppMeta**](AppMetaForAdminApi.md#getAppMeta) | **GET** /api/v2/admin/app/meta | Get Application Information
+[**getAppMeta**](AppMetaForAdminApi.md#getAppMeta) | **GET** /api/v3/admin/app/meta | Get Application Information
 
 
 # **getAppMeta**

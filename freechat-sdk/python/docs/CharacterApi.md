@@ -4,49 +4,46 @@ All URIs are relative to *http://127.0.0.1:8080*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**add_character_backend**](CharacterApi.md#add_character_backend) | **POST** /api/v2/character/backend/{characterUid} | Add Character Backend
-[**batch_search_character_details**](CharacterApi.md#batch_search_character_details) | **POST** /api/v2/character/batch/details/search | Batch Search Character Details
-[**batch_search_character_summary**](CharacterApi.md#batch_search_character_summary) | **POST** /api/v2/character/batch/search | Batch Search Character Summaries
-[**clone_character**](CharacterApi.md#clone_character) | **POST** /api/v2/character/clone/{characterId} | Clone Character
-[**count_characters**](CharacterApi.md#count_characters) | **POST** /api/v2/character/count | Calculate Number of Characters
-[**count_public_characters**](CharacterApi.md#count_public_characters) | **POST** /api/v2/public/character/count | Calculate Number of Public Characters
-[**create_character**](CharacterApi.md#create_character) | **POST** /api/v2/character | Create Character
-[**delete_character**](CharacterApi.md#delete_character) | **DELETE** /api/v2/character/{characterId} | Delete Character
-[**delete_character_by_name**](CharacterApi.md#delete_character_by_name) | **DELETE** /api/v2/character/name/{name} | Delete Character by Name
-[**delete_character_by_uid**](CharacterApi.md#delete_character_by_uid) | **DELETE** /api/v2/character/uid/{characterUid} | Delete Character by Uid
-[**delete_character_document**](CharacterApi.md#delete_character_document) | **DELETE** /api/v2/character/document/{key} | Delete Character Document
-[**delete_character_picture**](CharacterApi.md#delete_character_picture) | **DELETE** /api/v2/character/picture/{key} | Delete Character Picture
-[**delete_character_video**](CharacterApi.md#delete_character_video) | **DELETE** /api/v2/character/video/{key} | Delete Character Video
-[**delete_character_voice**](CharacterApi.md#delete_character_voice) | **DELETE** /api/v2/character/voice/{characterBackendId}/{key} | Delete Character Voice
-[**exists_character_name**](CharacterApi.md#exists_character_name) | **GET** /api/v2/character/exists/name/{name} | Check If Character Name Exists
-[**export_character**](CharacterApi.md#export_character) | **GET** /api/v2/character/export/{characterId} | Export Character Configuration
-[**get_character_details**](CharacterApi.md#get_character_details) | **GET** /api/v2/character/details/{characterId} | Get Character Details
-[**get_character_latest_id_by_name**](CharacterApi.md#get_character_latest_id_by_name) | **POST** /api/v2/character/latest/{name} | Get Latest Character Id by Name
-[**get_character_summary**](CharacterApi.md#get_character_summary) | **GET** /api/v2/character/summary/{characterId} | Get Character Summary
-[**get_default_character_backend**](CharacterApi.md#get_default_character_backend) | **GET** /api/v2/character/backend/default/{characterUid} | Get Default Character Backend
-[**import_character**](CharacterApi.md#import_character) | **POST** /api/v2/character/import | Import Character Configuration
-[**list_character_backend_ids**](CharacterApi.md#list_character_backend_ids) | **GET** /api/v2/character/backend/ids/{characterUid} | List Character Backend ids
-[**list_character_backends**](CharacterApi.md#list_character_backends) | **GET** /api/v2/character/backends/{characterUid} | List Character Backends
-[**list_character_documents**](CharacterApi.md#list_character_documents) | **GET** /api/v2/character/documents/{characterUid} | List Character Documents
-[**list_character_pictures**](CharacterApi.md#list_character_pictures) | **GET** /api/v2/character/pictures/{characterUid} | List Character Pictures
-[**list_character_versions_by_name**](CharacterApi.md#list_character_versions_by_name) | **POST** /api/v2/character/versions/{name} | List Versions by Character Name
-[**list_character_videos**](CharacterApi.md#list_character_videos) | **GET** /api/v2/character/videos/{characterUid} | List Character Videos
-[**list_character_voices**](CharacterApi.md#list_character_voices) | **GET** /api/v2/character/voices/{characterBackendId} | List Character Voices
-[**new_character_name**](CharacterApi.md#new_character_name) | **GET** /api/v2/character/create/name/{desired} | Create New Character Name
-[**publish_character**](CharacterApi.md#publish_character) | **POST** /api/v2/character/publish/{characterId}/{visibility} | Publish Character
-[**publish_character1**](CharacterApi.md#publish_character1) | **POST** /api/v2/character/publish/{characterId} | Publish Character
-[**remove_character_backend**](CharacterApi.md#remove_character_backend) | **DELETE** /api/v2/character/backend/{characterBackendId} | Remove Character Backend
-[**search_character_details**](CharacterApi.md#search_character_details) | **POST** /api/v2/character/details/search | Search Character Details
-[**search_character_summary**](CharacterApi.md#search_character_summary) | **POST** /api/v2/character/search | Search Character Summary
-[**search_public_character_summary**](CharacterApi.md#search_public_character_summary) | **POST** /api/v2/public/character/search | Search Public Character Summary
-[**set_default_character_backend**](CharacterApi.md#set_default_character_backend) | **PUT** /api/v2/character/backend/default/{characterBackendId} | Set Default Character Backend
-[**update_character**](CharacterApi.md#update_character) | **PUT** /api/v2/character/{characterId} | Update Character
-[**update_character_backend**](CharacterApi.md#update_character_backend) | **PUT** /api/v2/character/backend/{characterBackendId} | Update Character Backend
-[**upload_character_avatar**](CharacterApi.md#upload_character_avatar) | **POST** /api/v2/character/avatar/{characterUid} | Upload Character Avatar
-[**upload_character_document**](CharacterApi.md#upload_character_document) | **POST** /api/v2/character/document/{characterUid} | Upload Character Document
-[**upload_character_picture**](CharacterApi.md#upload_character_picture) | **POST** /api/v2/character/picture/{characterUid} | Upload Character Picture
-[**upload_character_video**](CharacterApi.md#upload_character_video) | **POST** /api/v2/character/video/{characterUid} | Upload Character Video
-[**upload_character_voice**](CharacterApi.md#upload_character_voice) | **POST** /api/v2/character/voice/{characterBackendId} | Upload Character Voice
+[**add_character_backend**](CharacterApi.md#add_character_backend) | **POST** /api/v3/character/backend/{characterUid} | Add Character Backend
+[**batch_search_character_details**](CharacterApi.md#batch_search_character_details) | **POST** /api/v3/character/batch/details/search | Batch Search Character Details
+[**batch_search_character_summary**](CharacterApi.md#batch_search_character_summary) | **POST** /api/v3/character/batch/search | Batch Search Character Summaries
+[**clone_character**](CharacterApi.md#clone_character) | **POST** /api/v3/character/clone/{characterId} | Clone Character
+[**count_characters**](CharacterApi.md#count_characters) | **POST** /api/v3/character/count | Calculate Number of Characters
+[**count_public_characters**](CharacterApi.md#count_public_characters) | **POST** /api/v3/public/character/count | Calculate Number of Public Characters
+[**create_character**](CharacterApi.md#create_character) | **POST** /api/v3/character | Create Character
+[**delete_character**](CharacterApi.md#delete_character) | **DELETE** /api/v3/character/{characterId} | Delete Character
+[**delete_character_by_name**](CharacterApi.md#delete_character_by_name) | **DELETE** /api/v3/character/name/{name} | Delete Character by Name
+[**delete_character_by_uid**](CharacterApi.md#delete_character_by_uid) | **DELETE** /api/v3/character/uid/{characterUid} | Delete Character by Uid
+[**delete_character_document**](CharacterApi.md#delete_character_document) | **DELETE** /api/v3/character/document/{key} | Delete Character Document
+[**delete_character_picture**](CharacterApi.md#delete_character_picture) | **DELETE** /api/v3/character/picture/{key} | Delete Character Picture
+[**delete_character_video**](CharacterApi.md#delete_character_video) | **DELETE** /api/v3/character/video/{key} | Delete Character Video
+[**exists_character_name**](CharacterApi.md#exists_character_name) | **GET** /api/v3/character/exists/name/{name} | Check If Character Name Exists
+[**export_character**](CharacterApi.md#export_character) | **GET** /api/v3/character/export/{characterId} | Export Character Configuration
+[**get_character_details**](CharacterApi.md#get_character_details) | **GET** /api/v3/character/details/{characterId} | Get Character Details
+[**get_character_latest_id_by_name**](CharacterApi.md#get_character_latest_id_by_name) | **POST** /api/v3/character/latest/{name} | Get Latest Character Id by Name
+[**get_character_summary**](CharacterApi.md#get_character_summary) | **GET** /api/v3/character/summary/{characterId} | Get Character Summary
+[**get_default_character_backend**](CharacterApi.md#get_default_character_backend) | **GET** /api/v3/character/backend/default/{characterUid} | Get Default Character Backend
+[**import_character**](CharacterApi.md#import_character) | **POST** /api/v3/character/import | Import Character Configuration
+[**list_character_backend_ids**](CharacterApi.md#list_character_backend_ids) | **GET** /api/v3/character/backend/ids/{characterUid} | List Character Backend ids
+[**list_character_backends**](CharacterApi.md#list_character_backends) | **GET** /api/v3/character/backends/{characterUid} | List Character Backends
+[**list_character_documents**](CharacterApi.md#list_character_documents) | **GET** /api/v3/character/documents/{characterUid} | List Character Documents
+[**list_character_pictures**](CharacterApi.md#list_character_pictures) | **GET** /api/v3/character/pictures/{characterUid} | List Character Pictures
+[**list_character_versions_by_name**](CharacterApi.md#list_character_versions_by_name) | **POST** /api/v3/character/versions/{name} | List Versions by Character Name
+[**list_character_videos**](CharacterApi.md#list_character_videos) | **GET** /api/v3/character/videos/{characterUid} | List Character Videos
+[**new_character_name**](CharacterApi.md#new_character_name) | **GET** /api/v3/character/create/name/{desired} | Create New Character Name
+[**publish_character**](CharacterApi.md#publish_character) | **POST** /api/v3/character/publish/{characterId}/{visibility} | Publish Character
+[**publish_character1**](CharacterApi.md#publish_character1) | **POST** /api/v3/character/publish/{characterId} | Publish Character
+[**remove_character_backend**](CharacterApi.md#remove_character_backend) | **DELETE** /api/v3/character/backend/{characterBackendId} | Remove Character Backend
+[**search_character_details**](CharacterApi.md#search_character_details) | **POST** /api/v3/character/details/search | Search Character Details
+[**search_character_summary**](CharacterApi.md#search_character_summary) | **POST** /api/v3/character/search | Search Character Summary
+[**search_public_character_summary**](CharacterApi.md#search_public_character_summary) | **POST** /api/v3/public/character/search | Search Public Character Summary
+[**set_default_character_backend**](CharacterApi.md#set_default_character_backend) | **PUT** /api/v3/character/backend/default/{characterBackendId} | Set Default Character Backend
+[**update_character**](CharacterApi.md#update_character) | **PUT** /api/v3/character/{characterId} | Update Character
+[**update_character_backend**](CharacterApi.md#update_character_backend) | **PUT** /api/v3/character/backend/{characterBackendId} | Update Character Backend
+[**upload_character_avatar**](CharacterApi.md#upload_character_avatar) | **POST** /api/v3/character/avatar/{characterUid} | Upload Character Avatar
+[**upload_character_document**](CharacterApi.md#upload_character_document) | **POST** /api/v3/character/document/{characterUid} | Upload Character Document
+[**upload_character_picture**](CharacterApi.md#upload_character_picture) | **POST** /api/v3/character/picture/{characterUid} | Upload Character Picture
+[**upload_character_video**](CharacterApi.md#upload_character_video) | **POST** /api/v3/character/video/{characterUid} | Upload Character Video
 
 
 # **add_character_backend**
@@ -134,7 +131,7 @@ Name | Type | Description  | Notes
 
 Batch Search Character Details
 
-Batch call shortcut for /api/v2/character/details/search.
+Batch call shortcut for /api/v3/character/details/search.
 
 ### Example
 
@@ -213,7 +210,7 @@ Name | Type | Description  | Notes
 
 Batch Search Character Summaries
 
-Batch call shortcut for /api/v2/character/search.
+Batch call shortcut for /api/v3/character/search.
 
 ### Example
 
@@ -1046,85 +1043,6 @@ with freechat_sdk.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **key** | **str**| Video key |
-
-### Return type
-
-**bool**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **delete_character_voice**
-> bool delete_character_voice(character_backend_id, key)
-
-Delete Character Voice
-
-Delete a voice of the character by key.
-
-### Example
-
-* Bearer Authentication (bearerAuth):
-
-```python
-import freechat_sdk
-from freechat_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to http://127.0.0.1:8080
-# See configuration.py for a list of all supported configuration parameters.
-configuration = freechat_sdk.Configuration(
-    host = "http://127.0.0.1:8080"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization: bearerAuth
-configuration = freechat_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with freechat_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = freechat_sdk.CharacterApi(api_client)
-    character_backend_id = 'character_backend_id_example' # str | The characterBackendId
-    key = 'key_example' # str | Voice key
-
-    try:
-        # Delete Character Voice
-        api_response = api_instance.delete_character_voice(character_backend_id, key)
-        print("The response of CharacterApi->delete_character_voice:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling CharacterApi->delete_character_voice: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **character_backend_id** | **str**| The characterBackendId |
- **key** | **str**| Voice key |
 
 ### Return type
 
@@ -2155,83 +2073,6 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **list_character_voices**
-> List[str] list_character_voices(character_backend_id)
-
-List Character Voices
-
-List voices of the character.
-
-### Example
-
-* Bearer Authentication (bearerAuth):
-
-```python
-import freechat_sdk
-from freechat_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to http://127.0.0.1:8080
-# See configuration.py for a list of all supported configuration parameters.
-configuration = freechat_sdk.Configuration(
-    host = "http://127.0.0.1:8080"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization: bearerAuth
-configuration = freechat_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with freechat_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = freechat_sdk.CharacterApi(api_client)
-    character_backend_id = 'character_backend_id_example' # str | The characterBackendId
-
-    try:
-        # List Character Voices
-        api_response = api_instance.list_character_voices(character_backend_id)
-        print("The response of CharacterApi->list_character_voices:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling CharacterApi->list_character_voices: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **character_backend_id** | **str**| The characterBackendId |
-
-### Return type
-
-**List[str]**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **new_character_name**
 > str new_character_name(desired)
 
@@ -2547,7 +2388,7 @@ Name | Type | Description  | Notes
 
 Search Character Details
 
-Same as /api/v2/character/search, but returns detailed information of the character.
+Same as /api/v3/character/search, but returns detailed information of the character.
 
 ### Example
 
@@ -2883,7 +2724,7 @@ Name | Type | Description  | Notes
 
 Update Character
 
-Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
 
 ### Example
 
@@ -3332,85 +3173,6 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **character_uid** | **str**| Character unique identifier |
  **file** | **bytes**| Character video |
-
-### Return type
-
-**str**
-
-### Authorization
-
-[bearerAuth](../README.md#bearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: multipart/form-data
- - **Accept**: text/plain
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **upload_character_voice**
-> str upload_character_voice(character_backend_id, file)
-
-Upload Character Voice
-
-Upload a voice of the character.
-
-### Example
-
-* Bearer Authentication (bearerAuth):
-
-```python
-import freechat_sdk
-from freechat_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to http://127.0.0.1:8080
-# See configuration.py for a list of all supported configuration parameters.
-configuration = freechat_sdk.Configuration(
-    host = "http://127.0.0.1:8080"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization: bearerAuth
-configuration = freechat_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with freechat_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = freechat_sdk.CharacterApi(api_client)
-    character_backend_id = 'character_backend_id_example' # str | The characterBackendId
-    file = None # bytes | Character voice
-
-    try:
-        # Upload Character Voice
-        api_response = api_instance.upload_character_voice(character_backend_id, file)
-        print("The response of CharacterApi->upload_character_voice:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling CharacterApi->upload_character_voice: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **character_backend_id** | **str**| The characterBackendId |
- **file** | **bytes**| Character voice |
 
 ### Return type
 

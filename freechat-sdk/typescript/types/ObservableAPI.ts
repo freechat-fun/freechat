@@ -41,6 +41,11 @@ import { ConnectorToolDTO } from '../models/ConnectorToolDTO.js';
 import { ConnectorWriteDTO } from '../models/ConnectorWriteDTO.js';
 import { HotTagDTO } from '../models/HotTagDTO.js';
 import { InteractiveStatsDTO } from '../models/InteractiveStatsDTO.js';
+import { LiveAdmissionDTO } from '../models/LiveAdmissionDTO.js';
+import { LiveAdmissionRequestDTO } from '../models/LiveAdmissionRequestDTO.js';
+import { LiveControlAckDTO } from '../models/LiveControlAckDTO.js';
+import { LiveControlRequestDTO } from '../models/LiveControlRequestDTO.js';
+import { LiveModelCapabilityDTO } from '../models/LiveModelCapabilityDTO.js';
 import { LlmResultDTO } from '../models/LlmResultDTO.js';
 import { MemoryUsageDTO } from '../models/MemoryUsageDTO.js';
 import { PluginCreateDTO } from '../models/PluginCreateDTO.js';
@@ -65,6 +70,10 @@ import { PromptTemplateDTO } from '../models/PromptTemplateDTO.js';
 import { PromptUpdateDTO } from '../models/PromptUpdateDTO.js';
 import { RagTaskDTO } from '../models/RagTaskDTO.js';
 import { RagTaskDetailsDTO } from '../models/RagTaskDetailsDTO.js';
+import { RunAdmissionDTO } from '../models/RunAdmissionDTO.js';
+import { RunCancelDTO } from '../models/RunCancelDTO.js';
+import { RunCreateDTO } from '../models/RunCreateDTO.js';
+import { RunSnapshotDTO } from '../models/RunSnapshotDTO.js';
 import { SkillConfirmDTO } from '../models/SkillConfirmDTO.js';
 import { SkillDetailsDTO } from '../models/SkillDetailsDTO.js';
 import { SkillDraftDTO } from '../models/SkillDraftDTO.js';
@@ -72,11 +81,17 @@ import { SkillInstallDTO } from '../models/SkillInstallDTO.js';
 import { SkillSummaryDTO } from '../models/SkillSummaryDTO.js';
 import { SkillUpdateDTO } from '../models/SkillUpdateDTO.js';
 import { SseEmitter } from '../models/SseEmitter.js';
+import { TaskCreateDTO } from '../models/TaskCreateDTO.js';
+import { TaskDTO } from '../models/TaskDTO.js';
+import { TaskRetargetDTO } from '../models/TaskRetargetDTO.js';
 import { TgMessageDTO } from '../models/TgMessageDTO.js';
 import { TokenUsageDTO } from '../models/TokenUsageDTO.js';
+import { ToolApprovalDTO } from '../models/ToolApprovalDTO.js';
+import { ToolApprovalDecisionDTO } from '../models/ToolApprovalDecisionDTO.js';
 import { UserBasicInfoDTO } from '../models/UserBasicInfoDTO.js';
 import { UserDetailsDTO } from '../models/UserDetailsDTO.js';
 import { UserFullDetailsDTO } from '../models/UserFullDetailsDTO.js';
+import { VoiceOptionDTO } from '../models/VoiceOptionDTO.js';
 
 import { AIServiceApiRequestFactory, AIServiceApiResponseProcessor} from "../apis/AIServiceApi.js";
 export class ObservableAIServiceApi {
@@ -296,6 +311,40 @@ export class ObservableAIServiceApi {
      */
     public listAiApiKeys(provider: string, _options?: ConfigurationOptions): Observable<Array<AiApiKeyInfoDTO>> {
         return this.listAiApiKeysWithHttpInfo(provider, _options).pipe(map((apiResponse: HttpInfo<Array<AiApiKeyInfoDTO>>) => apiResponse.data));
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param [provider] Optional provider filter
+     */
+    public listLiveCapabilitiesWithHttpInfo(provider?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<LiveModelCapabilityDTO>>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.listLiveCapabilities(provider, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.listLiveCapabilitiesWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Returns registered ModelType.LIVE models, voice options with language tags, speechEagerness options, video/screen support flags, and default baseUrl.
+     * List Realtime Live Model Capabilities
+     * @param [provider] Optional provider filter
+     */
+    public listLiveCapabilities(provider?: string, _options?: ConfigurationOptions): Observable<Array<LiveModelCapabilityDTO>> {
+        return this.listLiveCapabilitiesWithHttpInfo(provider, _options).pipe(map((apiResponse: HttpInfo<Array<LiveModelCapabilityDTO>>) => apiResponse.data));
     }
 
 }
@@ -1115,11 +1164,12 @@ export class ObservableAccountManagerForAdminApi {
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
+     * @param pageSize Maximum quantity
      */
-    public listUsers1WithHttpInfo(_options?: ConfigurationOptions): Observable<HttpInfo<Array<UserBasicInfoDTO>>> {
+    public listUsers1WithHttpInfo(pageSize: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<UserBasicInfoDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listUsers1(_config);
+        const requestContextPromise = this.requestFactory.listUsers1(pageSize, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -1139,20 +1189,20 @@ export class ObservableAccountManagerForAdminApi {
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
+     * @param pageSize Maximum quantity
      */
-    public listUsers1(_options?: ConfigurationOptions): Observable<Array<UserBasicInfoDTO>> {
-        return this.listUsers1WithHttpInfo(_options).pipe(map((apiResponse: HttpInfo<Array<UserBasicInfoDTO>>) => apiResponse.data));
+    public listUsers1(pageSize: number, _options?: ConfigurationOptions): Observable<Array<UserBasicInfoDTO>> {
+        return this.listUsers1WithHttpInfo(pageSize, _options).pipe(map((apiResponse: HttpInfo<Array<UserBasicInfoDTO>>) => apiResponse.data));
     }
 
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
-     * @param pageSize Maximum quantity
      */
-    public listUsers2WithHttpInfo(pageSize: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<UserBasicInfoDTO>>> {
+    public listUsers2WithHttpInfo(_options?: ConfigurationOptions): Observable<HttpInfo<Array<UserBasicInfoDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listUsers2(pageSize, _config);
+        const requestContextPromise = this.requestFactory.listUsers2(_config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -1172,10 +1222,9 @@ export class ObservableAccountManagerForAdminApi {
     /**
      * Return user information by page, return the pageNum page, up to pageSize user information.
      * List User Information
-     * @param pageSize Maximum quantity
      */
-    public listUsers2(pageSize: number, _options?: ConfigurationOptions): Observable<Array<UserBasicInfoDTO>> {
-        return this.listUsers2WithHttpInfo(pageSize, _options).pipe(map((apiResponse: HttpInfo<Array<UserBasicInfoDTO>>) => apiResponse.data));
+    public listUsers2(_options?: ConfigurationOptions): Observable<Array<UserBasicInfoDTO>> {
+        return this.listUsers2WithHttpInfo(_options).pipe(map((apiResponse: HttpInfo<Array<UserBasicInfoDTO>>) => apiResponse.data));
     }
 
     /**
@@ -1267,7 +1316,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1292,7 +1341,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/details/search.
+     * Batch call shortcut for /api/v3/agent/details/search.
      * Batch Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1301,7 +1350,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param agentQueryDTO Query conditions
      */
@@ -1326,7 +1375,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/agent/search.
+     * Batch call shortcut for /api/v3/agent/search.
      * Batch Search Agent Summaries
      * @param agentQueryDTO Query conditions
      */
@@ -1711,7 +1760,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1736,7 +1785,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Same as /api/v2/agent/search, but returns detailed information of the agent.
+     * Same as /api/v3/agent/search, but returns detailed information of the agent.
      * Search Agent Details
      * @param agentQueryDTO Query conditions
      */
@@ -1779,7 +1828,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param agentId AgentId to be updated
      * @param agentUpdateDTO Agent information to be updated
@@ -1805,7 +1854,7 @@ export class ObservableAgentApi {
     }
 
     /**
-     * Update agent, refer to /api/v2/agent/create, required field: agentId. Return success or failure.
+     * Update agent, refer to /api/v3/agent/create, required field: agentId. Return success or failure.
      * Update Agent
      * @param agentId AgentId to be updated
      * @param agentUpdateDTO Agent information to be updated
@@ -1969,7 +2018,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -1994,7 +2043,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/details/search.
+     * Batch call shortcut for /api/v3/character/details/search.
      * Batch Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -2003,7 +2052,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param characterQueryDTO Query conditions
      */
@@ -2028,7 +2077,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/character/search.
+     * Batch call shortcut for /api/v3/character/search.
      * Batch Search Character Summaries
      * @param characterQueryDTO Query conditions
      */
@@ -2374,42 +2423,6 @@ export class ObservableCharacterApi {
      */
     public deleteCharacterVideo(key: string, _options?: ConfigurationOptions): Observable<boolean> {
         return this.deleteCharacterVideoWithHttpInfo(key, _options).pipe(map((apiResponse: HttpInfo<boolean>) => apiResponse.data));
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param key Voice key
-     */
-    public deleteCharacterVoiceWithHttpInfo(characterBackendId: string, key: string, _options?: ConfigurationOptions): Observable<HttpInfo<boolean>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.deleteCharacterVoice(characterBackendId, key, _config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.deleteCharacterVoiceWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * Delete a voice of the character by key.
-     * Delete Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param key Voice key
-     */
-    public deleteCharacterVoice(characterBackendId: string, key: string, _options?: ConfigurationOptions): Observable<boolean> {
-        return this.deleteCharacterVoiceWithHttpInfo(characterBackendId, key, _options).pipe(map((apiResponse: HttpInfo<boolean>) => apiResponse.data));
     }
 
     /**
@@ -2859,40 +2872,6 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * List voices of the character.
-     * List Character Voices
-     * @param characterBackendId The characterBackendId
-     */
-    public listCharacterVoicesWithHttpInfo(characterBackendId: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<string>>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.listCharacterVoices(characterBackendId, _config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.listCharacterVoicesWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * List voices of the character.
-     * List Character Voices
-     * @param characterBackendId The characterBackendId
-     */
-    public listCharacterVoices(characterBackendId: string, _options?: ConfigurationOptions): Observable<Array<string>> {
-        return this.listCharacterVoicesWithHttpInfo(characterBackendId, _options).pipe(map((apiResponse: HttpInfo<Array<string>>) => apiResponse.data));
-    }
-
-    /**
      * Create a new character name starting with a desired name.
      * Create New Character Name
      * @param desired Desired name
@@ -3031,7 +3010,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -3056,7 +3035,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Same as /api/v2/character/search, but returns detailed information of the character.
+     * Same as /api/v3/character/search, but returns detailed information of the character.
      * Search Character Details
      * @param characterQueryDTO Query conditions
      */
@@ -3167,7 +3146,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param characterId The characterId to be updated
      * @param characterUpdateDTO The character information to be updated
@@ -3193,7 +3172,7 @@ export class ObservableCharacterApi {
     }
 
     /**
-     * Update character, refer to /api/v2/character/create, required field: characterId. Returns success or failure.
+     * Update character, refer to /api/v3/character/create, required field: characterId. Returns success or failure.
      * Update Character
      * @param characterId The characterId to be updated
      * @param characterUpdateDTO The character information to be updated
@@ -3380,42 +3359,6 @@ export class ObservableCharacterApi {
      */
     public uploadCharacterVideo(characterUid: string, file: HttpFile, _options?: ConfigurationOptions): Observable<string> {
         return this.uploadCharacterVideoWithHttpInfo(characterUid, file, _options).pipe(map((apiResponse: HttpInfo<string>) => apiResponse.data));
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param file Character voice
-     */
-    public uploadCharacterVoiceWithHttpInfo(characterBackendId: string, file: HttpFile, _options?: ConfigurationOptions): Observable<HttpInfo<string>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.uploadCharacterVoice(characterBackendId, file, _config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.uploadCharacterVoiceWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * Upload a voice of the character.
-     * Upload Character Voice
-     * @param characterBackendId The characterBackendId
-     * @param file Character voice
-     */
-    public uploadCharacterVoice(characterBackendId: string, file: HttpFile, _options?: ConfigurationOptions): Observable<string> {
-        return this.uploadCharacterVoiceWithHttpInfo(characterBackendId, file, _options).pipe(map((apiResponse: HttpInfo<string>) => apiResponse.data));
     }
 
 }
@@ -3609,11 +3552,12 @@ export class ObservableChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessagesWithHttpInfo(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listDebugMessagesWithHttpInfo(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listDebugMessages(chatId, limit, _config);
+        const requestContextPromise = this.requestFactory.listDebugMessages(chatId, limit, offset, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -3635,9 +3579,10 @@ export class ObservableChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessages(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
-        return this.listDebugMessagesWithHttpInfo(chatId, limit, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
+    public listDebugMessages(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
+        return this.listDebugMessagesWithHttpInfo(chatId, limit, offset, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
     }
 
     /**
@@ -3645,12 +3590,11 @@ export class ObservableChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessages1WithHttpInfo(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listDebugMessages1WithHttpInfo(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listDebugMessages1(chatId, limit, offset, _config);
+        const requestContextPromise = this.requestFactory.listDebugMessages1(chatId, limit, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -3672,10 +3616,9 @@ export class ObservableChatApi {
      * List Chat Debug Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listDebugMessages1(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
-        return this.listDebugMessages1WithHttpInfo(chatId, limit, offset, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
+    public listDebugMessages1(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
+        return this.listDebugMessages1WithHttpInfo(chatId, limit, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
     }
 
     /**
@@ -3717,11 +3660,12 @@ export class ObservableChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listMessagesWithHttpInfo(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listMessagesWithHttpInfo(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listMessages(chatId, limit, _config);
+        const requestContextPromise = this.requestFactory.listMessages(chatId, limit, offset, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -3743,9 +3687,10 @@ export class ObservableChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
+     * @param offset Messages offset (from new to old)
      */
-    public listMessages(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
-        return this.listMessagesWithHttpInfo(chatId, limit, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
+    public listMessages(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
+        return this.listMessagesWithHttpInfo(chatId, limit, offset, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
     }
 
     /**
@@ -3753,12 +3698,11 @@ export class ObservableChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listMessages1WithHttpInfo(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
+    public listMessages1WithHttpInfo(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<HttpInfo<Array<ChatMessageRecordDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listMessages1(chatId, limit, offset, _config);
+        const requestContextPromise = this.requestFactory.listMessages1(chatId, limit, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -3780,10 +3724,9 @@ export class ObservableChatApi {
      * List Chat Messages
      * @param chatId Chat session identifier
      * @param limit Messages limit
-     * @param offset Messages offset (from new to old)
      */
-    public listMessages1(chatId: string, limit: number, offset: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
-        return this.listMessages1WithHttpInfo(chatId, limit, offset, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
+    public listMessages1(chatId: string, limit: number, _options?: ConfigurationOptions): Observable<Array<ChatMessageRecordDTO>> {
+        return this.listMessages1WithHttpInfo(chatId, limit, _options).pipe(map((apiResponse: HttpInfo<Array<ChatMessageRecordDTO>>) => apiResponse.data));
     }
 
     /**
@@ -4068,6 +4011,306 @@ export class ObservableChatApi {
      */
     public updateChat(chatId: string, chatUpdateDTO: ChatUpdateDTO, _options?: ConfigurationOptions): Observable<boolean> {
         return this.updateChatWithHttpInfo(chatId, chatUpdateDTO, _options).pipe(map((apiResponse: HttpInfo<boolean>) => apiResponse.data));
+    }
+
+}
+
+import { ChatRunsApiRequestFactory, ChatRunsApiResponseProcessor} from "../apis/ChatRunsApi.js";
+export class ObservableChatRunsApi {
+    private requestFactory: ChatRunsApiRequestFactory;
+    private responseProcessor: ChatRunsApiResponseProcessor;
+    private configuration: Configuration;
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: ChatRunsApiRequestFactory,
+        responseProcessor?: ChatRunsApiResponseProcessor
+    ) {
+        this.configuration = configuration;
+        this.requestFactory = requestFactory || new ChatRunsApiRequestFactory(configuration);
+        this.responseProcessor = responseProcessor || new ChatRunsApiResponseProcessor();
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param chatId Chat session identifier
+     * @param runCreateDTO
+     */
+    public admitChatRunWithHttpInfo(chatId: string, runCreateDTO: RunCreateDTO, _options?: ConfigurationOptions): Observable<HttpInfo<RunAdmissionDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.admitChatRun(chatId, runCreateDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.admitChatRunWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Idempotently creates or returns a foreground chat run scoped by (chatId, generation, clientRequestId).
+     * Admit durable foreground chat run
+     * @param chatId Chat session identifier
+     * @param runCreateDTO
+     */
+    public admitChatRun(chatId: string, runCreateDTO: RunCreateDTO, _options?: ConfigurationOptions): Observable<RunAdmissionDTO> {
+        return this.admitChatRunWithHttpInfo(chatId, runCreateDTO, _options).pipe(map((apiResponse: HttpInfo<RunAdmissionDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [runCancelDTO]
+     */
+    public cancelChatRunWithHttpInfo(chatId: string, runId: string, runCancelDTO?: RunCancelDTO, _options?: ConfigurationOptions): Observable<HttpInfo<RunSnapshotDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.cancelChatRun(chatId, runId, runCancelDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.cancelChatRunWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Requests idempotent cancellation fenced by expectedTargetVersion.
+     * Cooperatively cancel a durable chat run
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [runCancelDTO]
+     */
+    public cancelChatRun(chatId: string, runId: string, runCancelDTO?: RunCancelDTO, _options?: ConfigurationOptions): Observable<RunSnapshotDTO> {
+        return this.cancelChatRunWithHttpInfo(chatId, runId, runCancelDTO, _options).pipe(map((apiResponse: HttpInfo<RunSnapshotDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     */
+    public getChatRunSnapshotWithHttpInfo(chatId: string, runId: string, _options?: ConfigurationOptions): Observable<HttpInfo<RunSnapshotDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.getChatRunSnapshot(chatId, runId, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.getChatRunSnapshotWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Returns the current durable state, sequence cursor, and result pointer of a chat run.
+     * Get durable chat run snapshot
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     */
+    public getChatRunSnapshot(chatId: string, runId: string, _options?: ConfigurationOptions): Observable<RunSnapshotDTO> {
+        return this.getChatRunSnapshotWithHttpInfo(chatId, runId, _options).pipe(map((apiResponse: HttpInfo<RunSnapshotDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamChatRunEventsWithHttpInfo(chatId: string, runId: string, afterSeq?: string, lastEventID?: string, _options?: ConfigurationOptions): Observable<HttpInfo<SseEmitter>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.streamChatRunEvents(chatId, runId, afterSeq, lastEventID, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.streamChatRunEventsWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Replays durable checkpoints after afterSeq/Last-Event-ID and tails live deltas via Redis with zero MySQL polling.
+     * Subscribe to durable chat run v2 SSE stream
+     * @param chatId Chat session identifier
+     * @param runId Run identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamChatRunEvents(chatId: string, runId: string, afterSeq?: string, lastEventID?: string, _options?: ConfigurationOptions): Observable<SseEmitter> {
+        return this.streamChatRunEventsWithHttpInfo(chatId, runId, afterSeq, lastEventID, _options).pipe(map((apiResponse: HttpInfo<SseEmitter>) => apiResponse.data));
+    }
+
+}
+
+import { ChatTasksApiRequestFactory, ChatTasksApiResponseProcessor} from "../apis/ChatTasksApi.js";
+export class ObservableChatTasksApi {
+    private requestFactory: ChatTasksApiRequestFactory;
+    private responseProcessor: ChatTasksApiResponseProcessor;
+    private configuration: Configuration;
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: ChatTasksApiRequestFactory,
+        responseProcessor?: ChatTasksApiResponseProcessor
+    ) {
+        this.configuration = configuration;
+        this.requestFactory = requestFactory || new ChatTasksApiRequestFactory(configuration);
+        this.responseProcessor = responseProcessor || new ChatTasksApiResponseProcessor();
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param chatId Chat session identifier
+     * @param taskCreateDTO
+     */
+    public createChatTaskWithHttpInfo(chatId: string, taskCreateDTO: TaskCreateDTO, _options?: ConfigurationOptions): Observable<HttpInfo<TaskDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.createChatTask(chatId, taskCreateDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.createChatTaskWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Idempotently admits a detached TASK run and signals workers immediately via TaskWakeupBus.
+     * Create detached background task
+     * @param chatId Chat session identifier
+     * @param taskCreateDTO
+     */
+    public createChatTask(chatId: string, taskCreateDTO: TaskCreateDTO, _options?: ConfigurationOptions): Observable<TaskDTO> {
+        return this.createChatTaskWithHttpInfo(chatId, taskCreateDTO, _options).pipe(map((apiResponse: HttpInfo<TaskDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param toolCallId Tool call identifier
+     * @param toolApprovalDecisionDTO
+     */
+    public decideChatTaskToolApprovalWithHttpInfo(chatId: string, runId: string, toolCallId: string, toolApprovalDecisionDTO: ToolApprovalDecisionDTO, _options?: ConfigurationOptions): Observable<HttpInfo<ToolApprovalDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.decideChatTaskToolApproval(chatId, runId, toolCallId, toolApprovalDecisionDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.decideChatTaskToolApprovalWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Verifies owner, scope generation, targetVersion, approvalHash, and expiry; resumes task when cleared.
+     * Approve or reject a paused task tool call
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param toolCallId Tool call identifier
+     * @param toolApprovalDecisionDTO
+     */
+    public decideChatTaskToolApproval(chatId: string, runId: string, toolCallId: string, toolApprovalDecisionDTO: ToolApprovalDecisionDTO, _options?: ConfigurationOptions): Observable<ToolApprovalDTO> {
+        return this.decideChatTaskToolApprovalWithHttpInfo(chatId, runId, toolCallId, toolApprovalDecisionDTO, _options).pipe(map((apiResponse: HttpInfo<ToolApprovalDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param taskRetargetDTO
+     */
+    public retargetChatTaskWithHttpInfo(chatId: string, runId: string, taskRetargetDTO: TaskRetargetDTO, _options?: ConfigurationOptions): Observable<HttpInfo<TaskDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.retargetChatTask(chatId, runId, taskRetargetDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.retargetChatTaskWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Atomically increments targetVersion, supersedes older deliveries/pending calls, and wakes workers.
+     * Retarget an active background task
+     * @param chatId Chat session identifier
+     * @param runId Task run identifier
+     * @param taskRetargetDTO
+     */
+    public retargetChatTask(chatId: string, runId: string, taskRetargetDTO: TaskRetargetDTO, _options?: ConfigurationOptions): Observable<TaskDTO> {
+        return this.retargetChatTaskWithHttpInfo(chatId, runId, taskRetargetDTO, _options).pipe(map((apiResponse: HttpInfo<TaskDTO>) => apiResponse.data));
     }
 
 }
@@ -4555,12 +4798,13 @@ export class ObservableInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatisticWithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<AgentSummaryStatsDTO>>> {
+    public listAgentsByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<AgentSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listAgentsByStatistic(statsType, pageSize, asc, _config);
+        const requestContextPromise = this.requestFactory.listAgentsByStatistic(statsType, pageSize, pageNum, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4582,10 +4826,11 @@ export class ObservableInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatistic(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<AgentSummaryStatsDTO>> {
-        return this.listAgentsByStatisticWithHttpInfo(statsType, pageSize, asc, _options).pipe(map((apiResponse: HttpInfo<Array<AgentSummaryStatsDTO>>) => apiResponse.data));
+    public listAgentsByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<AgentSummaryStatsDTO>> {
+        return this.listAgentsByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<AgentSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
@@ -4593,13 +4838,12 @@ export class ObservableInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatistic1WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<AgentSummaryStatsDTO>>> {
+    public listAgentsByStatistic1WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<AgentSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listAgentsByStatistic1(statsType, pageSize, pageNum, asc, _config);
+        const requestContextPromise = this.requestFactory.listAgentsByStatistic1(statsType, pageSize, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4621,11 +4865,10 @@ export class ObservableInteractiveStatisticsApi {
      * List Agents by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
      * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listAgentsByStatistic1(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<AgentSummaryStatsDTO>> {
-        return this.listAgentsByStatistic1WithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<AgentSummaryStatsDTO>>) => apiResponse.data));
+    public listAgentsByStatistic1(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<AgentSummaryStatsDTO>> {
+        return this.listAgentsByStatistic1WithHttpInfo(statsType, pageSize, asc, _options).pipe(map((apiResponse: HttpInfo<Array<AgentSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
@@ -4668,12 +4911,14 @@ export class ObservableInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatisticWithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
+    public listCharactersByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listCharactersByStatistic(statsType, asc, _config);
+        const requestContextPromise = this.requestFactory.listCharactersByStatistic(statsType, pageSize, pageNum, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4694,10 +4939,12 @@ export class ObservableInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<CharacterSummaryStatsDTO>> {
-        return this.listCharactersByStatisticWithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<CharacterSummaryStatsDTO>>) => apiResponse.data));
+    public listCharactersByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<CharacterSummaryStatsDTO>> {
+        return this.listCharactersByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<CharacterSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
@@ -4742,14 +4989,12 @@ export class ObservableInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic2WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
+    public listCharactersByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<CharacterSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listCharactersByStatistic2(statsType, pageSize, pageNum, asc, _config);
+        const requestContextPromise = this.requestFactory.listCharactersByStatistic2(statsType, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4770,12 +5015,10 @@ export class ObservableInteractiveStatisticsApi {
      * List characters based on statistics, including interactive statistical data.
      * List Characters by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listCharactersByStatistic2(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<CharacterSummaryStatsDTO>> {
-        return this.listCharactersByStatistic2WithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<CharacterSummaryStatsDTO>>) => apiResponse.data));
+    public listCharactersByStatistic2(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<CharacterSummaryStatsDTO>> {
+        return this.listCharactersByStatistic2WithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<CharacterSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
@@ -4860,12 +5103,13 @@ export class ObservableInteractiveStatisticsApi {
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic1WithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PluginSummaryStatsDTO>>> {
+    public listPluginsByStatistic1WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PluginSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listPluginsByStatistic1(statsType, asc, _config);
+        const requestContextPromise = this.requestFactory.listPluginsByStatistic1(statsType, pageSize, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4886,23 +5130,23 @@ export class ObservableInteractiveStatisticsApi {
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic1(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<PluginSummaryStatsDTO>> {
-        return this.listPluginsByStatistic1WithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PluginSummaryStatsDTO>>) => apiResponse.data));
+    public listPluginsByStatistic1(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<PluginSummaryStatsDTO>> {
+        return this.listPluginsByStatistic1WithHttpInfo(statsType, pageSize, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PluginSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic2WithHttpInfo(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PluginSummaryStatsDTO>>> {
+    public listPluginsByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PluginSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listPluginsByStatistic2(statsType, pageSize, asc, _config);
+        const requestContextPromise = this.requestFactory.listPluginsByStatistic2(statsType, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4923,23 +5167,24 @@ export class ObservableInteractiveStatisticsApi {
      * List plugins based on statistics, including interactive statistical data.
      * List Plugins by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPluginsByStatistic2(statsType: string, pageSize: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<PluginSummaryStatsDTO>> {
-        return this.listPluginsByStatistic2WithHttpInfo(statsType, pageSize, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PluginSummaryStatsDTO>>) => apiResponse.data));
+    public listPluginsByStatistic2(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<PluginSummaryStatsDTO>> {
+        return this.listPluginsByStatistic2WithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PluginSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatisticWithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PromptSummaryStatsDTO>>> {
+    public listPromptsByStatisticWithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PromptSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listPromptsByStatistic(statsType, asc, _config);
+        const requestContextPromise = this.requestFactory.listPromptsByStatistic(statsType, pageSize, pageNum, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -4960,10 +5205,12 @@ export class ObservableInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
+     * @param pageSize Maximum quantity
+     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatistic(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<PromptSummaryStatsDTO>> {
-        return this.listPromptsByStatisticWithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PromptSummaryStatsDTO>>) => apiResponse.data));
+    public listPromptsByStatistic(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<PromptSummaryStatsDTO>> {
+        return this.listPromptsByStatisticWithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PromptSummaryStatsDTO>>) => apiResponse.data));
     }
 
     /**
@@ -5008,14 +5255,12 @@ export class ObservableInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatistic2WithHttpInfo(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PromptSummaryStatsDTO>>> {
+    public listPromptsByStatistic2WithHttpInfo(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<HttpInfo<Array<PromptSummaryStatsDTO>>> {
         const _config = mergeConfiguration(this.configuration, _options);
 
-        const requestContextPromise = this.requestFactory.listPromptsByStatistic2(statsType, pageSize, pageNum, asc, _config);
+        const requestContextPromise = this.requestFactory.listPromptsByStatistic2(statsType, asc, _config);
         // build promise chain
         let middlewarePreObservable = from<RequestContext>(requestContextPromise);
         for (const middleware of _config.middleware) {
@@ -5036,12 +5281,142 @@ export class ObservableInteractiveStatisticsApi {
      * List prompts based on statistics, including interactive statistical data.
      * List Prompts by Statistics
      * @param statsType Statistics type: view_count | refer_count | recommend_count | score
-     * @param pageSize Maximum quantity
-     * @param pageNum Current page number
      * @param [asc] Default is descending order, set asc&#x3D;1 for ascending order
      */
-    public listPromptsByStatistic2(statsType: string, pageSize: number, pageNum: number, asc?: string, _options?: ConfigurationOptions): Observable<Array<PromptSummaryStatsDTO>> {
-        return this.listPromptsByStatistic2WithHttpInfo(statsType, pageSize, pageNum, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PromptSummaryStatsDTO>>) => apiResponse.data));
+    public listPromptsByStatistic2(statsType: string, asc?: string, _options?: ConfigurationOptions): Observable<Array<PromptSummaryStatsDTO>> {
+        return this.listPromptsByStatistic2WithHttpInfo(statsType, asc, _options).pipe(map((apiResponse: HttpInfo<Array<PromptSummaryStatsDTO>>) => apiResponse.data));
+    }
+
+}
+
+import { LiveChatApiRequestFactory, LiveChatApiResponseProcessor} from "../apis/LiveChatApi.js";
+export class ObservableLiveChatApi {
+    private requestFactory: LiveChatApiRequestFactory;
+    private responseProcessor: LiveChatApiResponseProcessor;
+    private configuration: Configuration;
+
+    public constructor(
+        configuration: Configuration,
+        requestFactory?: LiveChatApiRequestFactory,
+        responseProcessor?: LiveChatApiResponseProcessor
+    ) {
+        this.configuration = configuration;
+        this.requestFactory = requestFactory || new LiveChatApiRequestFactory(configuration);
+        this.responseProcessor = responseProcessor || new LiveChatApiResponseProcessor();
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param chatId Chat session identifier
+     * @param liveAdmissionRequestDTO
+     */
+    public admitLiveSessionWithHttpInfo(chatId: string, liveAdmissionRequestDTO: LiveAdmissionRequestDTO, _options?: ConfigurationOptions): Observable<HttpInfo<LiveAdmissionDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.admitLiveSession(chatId, liveAdmissionRequestDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.admitLiveSessionWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Resolves 4-tier same-provider credentials and creator trial quota, reserves bounded duration slice, and returns short-lived connection material (never long-lived API keys).
+     * Admit realtime Live voice/video session
+     * @param chatId Chat session identifier
+     * @param liveAdmissionRequestDTO
+     */
+    public admitLiveSession(chatId: string, liveAdmissionRequestDTO: LiveAdmissionRequestDTO, _options?: ConfigurationOptions): Observable<LiveAdmissionDTO> {
+        return this.admitLiveSessionWithHttpInfo(chatId, liveAdmissionRequestDTO, _options).pipe(map((apiResponse: HttpInfo<LiveAdmissionDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param liveControlRequestDTO
+     */
+    public controlLiveSessionWithHttpInfo(chatId: string, liveId: string, liveControlRequestDTO: LiveControlRequestDTO, _options?: ConfigurationOptions): Observable<HttpInfo<LiveControlAckDTO>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.controlLiveSession(chatId, liveId, liveControlRequestDTO, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.controlLiveSessionWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Executes an independent control command: stopPlayback, cancelTask, modifyTask, mute, video, screen, or close.
+     * Control realtime Live session
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param liveControlRequestDTO
+     */
+    public controlLiveSession(chatId: string, liveId: string, liveControlRequestDTO: LiveControlRequestDTO, _options?: ConfigurationOptions): Observable<LiveControlAckDTO> {
+        return this.controlLiveSessionWithHttpInfo(chatId, liveId, liveControlRequestDTO, _options).pipe(map((apiResponse: HttpInfo<LiveControlAckDTO>) => apiResponse.data));
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamLiveEventsWithHttpInfo(chatId: string, liveId: string, afterSeq?: string, lastEventID?: string, _options?: ConfigurationOptions): Observable<HttpInfo<SseEmitter>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.streamLiveEvents(chatId, liveId, afterSeq, lastEventID, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.streamLiveEventsWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Streams Live application metadata events (including live.quota_warning and live.quota_exhausted). Never forwards credentials or raw media.
+     * Subscribe to Live metadata events
+     * @param chatId Chat session identifier
+     * @param liveId Live session identifier
+     * @param [afterSeq]
+     * @param [lastEventID]
+     */
+    public streamLiveEvents(chatId: string, liveId: string, afterSeq?: string, lastEventID?: string, _options?: ConfigurationOptions): Observable<SseEmitter> {
+        return this.streamLiveEventsWithHttpInfo(chatId, liveId, afterSeq, lastEventID, _options).pipe(map((apiResponse: HttpInfo<SseEmitter>) => apiResponse.data));
     }
 
 }
@@ -5097,7 +5472,7 @@ export class ObservableOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param [all] Whether to return virtual reported owners
      */
@@ -5122,7 +5497,7 @@ export class ObservableOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/owners, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Superior Relationship
      * @param [all] Whether to return virtual reported owners
      */
@@ -5237,7 +5612,7 @@ export class ObservableOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param [all] Whether to return virtual managed subordinates
      */
@@ -5262,7 +5637,7 @@ export class ObservableOrganizationApi {
     }
 
     /**
-     * Same as /api/v2/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
+     * Same as /api/v3/org/subordinates, but returns a DOT format view, DOT reference: [graphviz](https://www.graphviz.org/)
      * Get DOT of Subordinate Relationship
      * @param [all] Whether to return virtual managed subordinates
      */
@@ -5465,7 +5840,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -5490,7 +5865,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/details/search.
+     * Batch call shortcut for /api/v3/plugin/details/search.
      * Batch Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -5499,7 +5874,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param pluginQueryDTO Query conditions
      */
@@ -5524,7 +5899,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/plugin/search.
+     * Batch call shortcut for /api/v3/plugin/search.
      * Batch Search Plugin Summaries
      * @param pluginQueryDTO Query conditions
      */
@@ -5805,7 +6180,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -5830,7 +6205,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Same as /api/v2/plugin/search, but returns detailed information of the plugin.
+     * Same as /api/v3/plugin/search, but returns detailed information of the plugin.
      * Search Plugin Details
      * @param pluginQueryDTO Query conditions
      */
@@ -5873,7 +6248,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param pluginId The pluginId to be updated
      * @param pluginUpdateDTO The plugin information to be updated
@@ -5899,7 +6274,7 @@ export class ObservablePluginApi {
     }
 
     /**
-     * Update plugin, refer to /api/v2/plugin/create, required field: pluginId. Returns success or failure.
+     * Update plugin, refer to /api/v3/plugin/create, required field: pluginId. Returns success or failure.
      * Update Plugin
      * @param pluginId The pluginId to be updated
      * @param pluginUpdateDTO The plugin information to be updated
@@ -5995,7 +6370,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -6020,7 +6395,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/details/search.
+     * Batch call shortcut for /api/v3/prompt/details/search.
      * Batch Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -6029,7 +6404,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param promptQueryDTO Query conditions
      */
@@ -6054,7 +6429,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Batch call shortcut for /api/v2/prompt/search.
+     * Batch call shortcut for /api/v3/prompt/search.
      * Batch Search Prompt Summaries
      * @param promptQueryDTO Query conditions
      */
@@ -6575,7 +6950,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -6600,7 +6975,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Same as /api/v2/prompt/search, but returns detailed information of the prompt.
+     * Same as /api/v3/prompt/search, but returns detailed information of the prompt.
      * Search Prompt Details
      * @param promptQueryDTO Query conditions
      */
@@ -6711,7 +7086,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param promptAiParamDTO Call parameters
      */
@@ -6736,7 +7111,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Refer to /api/v2/prompt/send, stream back chunks of the response.
+     * Refer to /api/v3/prompt/send, stream back chunks of the response.
      * Send Prompt by Streaming Back
      * @param promptAiParamDTO Call parameters
      */
@@ -6745,7 +7120,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param promptId The promptId to be updated
      * @param promptUpdateDTO The prompt information to be updated
@@ -6771,7 +7146,7 @@ export class ObservablePromptApi {
     }
 
     /**
-     * Update prompt, refer to /api/v2/prompt/create, required field: promptId. Returns success or failure.
+     * Update prompt, refer to /api/v3/prompt/create, required field: promptId. Returns success or failure.
      * Update Prompt
      * @param promptId The promptId to be updated
      * @param promptUpdateDTO The prompt information to be updated
@@ -7486,126 +7861,6 @@ export class ObservableSkillApi {
      */
     public updateSkill(skillId: string, skillUpdateDTO: SkillUpdateDTO, _options?: ConfigurationOptions): Observable<SkillDetailsDTO> {
         return this.updateSkillWithHttpInfo(skillId, skillUpdateDTO, _options).pipe(map((apiResponse: HttpInfo<SkillDetailsDTO>) => apiResponse.data));
-    }
-
-}
-
-import { TTSServiceApiRequestFactory, TTSServiceApiResponseProcessor} from "../apis/TTSServiceApi.js";
-export class ObservableTTSServiceApi {
-    private requestFactory: TTSServiceApiRequestFactory;
-    private responseProcessor: TTSServiceApiResponseProcessor;
-    private configuration: Configuration;
-
-    public constructor(
-        configuration: Configuration,
-        requestFactory?: TTSServiceApiRequestFactory,
-        responseProcessor?: TTSServiceApiResponseProcessor
-    ) {
-        this.configuration = configuration;
-        this.requestFactory = requestFactory || new TTSServiceApiRequestFactory(configuration);
-        this.responseProcessor = responseProcessor || new TTSServiceApiResponseProcessor();
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     */
-    public listTtsBuiltinSpeakersWithHttpInfo(_options?: ConfigurationOptions): Observable<HttpInfo<Array<string>>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.listTtsBuiltinSpeakers(_config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.listTtsBuiltinSpeakersWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * Return builtin TTS speakers.
-     * List Builtin Speakers
-     */
-    public listTtsBuiltinSpeakers(_options?: ConfigurationOptions): Observable<Array<string>> {
-        return this.listTtsBuiltinSpeakersWithHttpInfo(_options).pipe(map((apiResponse: HttpInfo<Array<string>>) => apiResponse.data));
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param speakerType The speaker type
-     * @param speaker The speaker
-     */
-    public playSampleWithHttpInfo(speakerType: string, speaker: string, _options?: ConfigurationOptions): Observable<HttpInfo<any>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.playSample(speakerType, speaker, _config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.playSampleWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * Play TTS sample audio of the builtin/custom speaker.
-     * Play Sample Audio
-     * @param speakerType The speaker type
-     * @param speaker The speaker
-     */
-    public playSample(speakerType: string, speaker: string, _options?: ConfigurationOptions): Observable<any> {
-        return this.playSampleWithHttpInfo(speakerType, speaker, _options).pipe(map((apiResponse: HttpInfo<any>) => apiResponse.data));
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param messageId The message id
-     */
-    public speakMessageWithHttpInfo(messageId: number, _options?: ConfigurationOptions): Observable<HttpInfo<any>> {
-        const _config = mergeConfiguration(this.configuration, _options);
-
-        const requestContextPromise = this.requestFactory.speakMessage(messageId, _config);
-        // build promise chain
-        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
-        for (const middleware of _config.middleware) {
-            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
-        }
-
-        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
-            pipe(mergeMap((response: ResponseContext) => {
-                let middlewarePostObservable = of(response);
-                for (const middleware of _config.middleware.reverse()) {
-                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
-                }
-                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.speakMessageWithHttpInfo(rsp)));
-            }));
-    }
-
-    /**
-     * Read out the message.
-     * Speak Message
-     * @param messageId The message id
-     */
-    public speakMessage(messageId: number, _options?: ConfigurationOptions): Observable<any> {
-        return this.speakMessageWithHttpInfo(messageId, _options).pipe(map((apiResponse: HttpInfo<any>) => apiResponse.data));
     }
 
 }

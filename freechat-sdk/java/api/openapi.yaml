@@ -8,26 +8,32 @@ info:
     \ + FreeChat locally to test your models. See the instructions below for [running\
     \ locally](#running-locally)\n\n## Features\n- Primarily uses Java and emphasizes\
     \ **security, robustness, scalability, traceability, and maintainability**.\n\
-    - Boasts **account systems and permission management**, supporting OAuth2 authentication.\
-    \ Introduces the \"organization\" concept and related permission constraint functions.\n\
-    - Extensively employs distributed technologies and caching to support **high concurrency**\
-    \ access.\n- Provides flexible character customization options, supports direct\
-    \ intervention in prompts, and supports **configuring multiple backends for each\
-    \ character**.\n- **Offers a comprehensive range of Open APIs**, with [more than\
-    \ 180 methods](https://freechat.fun/w/docs) and provides java/python/typescript\
-    \ SDKs. These methods enable easy construction of systems for end-users.\n- Supports\
-    \ **tools, skills** and **connectors(MCP)**.\n- Supports setting **RAG** (Retrieval\
-    \ Augmented Generation) for characters.\n- Supports **long-term memory, preset\
-    \ memory** for characters.\n- Supports characters evoking **proactive chat**.\n\
-    - Supports **automatic image generation** for characters and replies with mixed\
-    \ text and image messages.\n- Supports setting **quota limits** for characters.\n\
-    - Supports characters **importing and exporting**.\n- Supports **character-to-character\
-    \ chats**.\n- Supports **character voices**.\n- Supports chatting with characters\
-    \ via **Telegram**.\n- Supports individual **debugging and sharing prompts**.\n\
-    \nTo connect another messaging service, see the [channel plugin developer guide](docs/channel-plugins.md).\n\
+    - Boasts **account systems and permission management**, supporting OAuth2 authentication,\
+    \ organizations, and fine-grained permission constraints.\n- Extensively employs\
+    \ distributed technologies, caching, and a **durable Chat Harness** to support\
+    \ **high concurrency** access.\n- Supports major **multi-provider LLMs** including\
+    \ **OpenAI**, **Google AI (Gemini)**, **Alibaba Cloud DashScope (Qwen)**, and\
+    \ local **Ollama** models.\n- Provides flexible character customization options,\
+    \ supports direct intervention in prompts, and supports **configuring multiple\
+    \ backends for each character**.\n- **Offers a comprehensive range of Open APIs\
+    \ (v3)**, with [more than 180 methods](https://freechat.fun/w/docs) and Java/Python/TypeScript\
+    \ SDKs, enabling easy construction of systems for end-users.\n- Supports **full-duplex\
+    \ realtime voice & video calls (Live)** with streaming captions, camera/screen\
+    \ sharing, and interruption across **OpenAI Realtime**, **Google Gemini Live**,\
+    \ and **DashScope Realtime**.\n- Supports **standalone image generation models**\
+    \ (DashScope Qwen-Image, OpenAI GPT-Image, Google Gemini Image) for dynamic character\
+    \ photo generation and mixed text-and-image replies.\n- Supports **tools, skills**,\
+    \ and **connectors (MCP)**.\n- Supports setting **RAG** (Retrieval Augmented Generation)\
+    \ for characters.\n- Supports **long-term memory and preset memory** for characters.\n\
+    - Supports characters evoking **proactive chat**.\n- Supports **multi-tenant quota\
+    \ limits** (chat messages/tokens and Live call trial duration).\n- Supports characters\
+    \ **importing and exporting**.\n- Supports **character-to-character chats**.\n\
+    - Supports chatting with characters via **Telegram** (and custom messaging channels).\n\
+    - Supports individual **debugging and sharing prompts**.\n\nTo connect another\
+    \ messaging service, see the [channel plugin developer guide](docs/channel-plugins.md).\n\
     \n## Snapshots\n### On PC\n#### Home Page\n![Home Page Snapshot](https://freechat.fun/img/snapshot_w1.jpg)\n\
-    #### Development View\n![Development View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)\n\
-    #### Chat View\n![Chat View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)\n\
+    #### Chat View\n![Chat View Snapshot](https://freechat.fun/img/snapshot_w2.jpg)\n\
+    #### Live View\n![Live View Snapshot](https://freechat.fun/img/snapshot_w3.jpg)\n\
     \n### On Mobile\n![Chat Snapshot 1](https://freechat.fun/img/snapshot_m1.jpg)\
     \ ![Chat Snapshot 2](https://freechat.fun/img/snapshot_m2.jpg)<br />\n![Chat Snapshot\
     \ 3](https://freechat.fun/img/snapshot_m3.jpg) ![Chat Snapshot 4](https://freechat.fun/img/snapshot_m4.jpg)\n\
@@ -35,13 +41,13 @@ info:
     \    A --> C(Knowledge/RAG)\n    A --> D(Album)\n    A --> E(Backend-1)\n    A\
     \ --> F(Backend-n...)\n    E --> G(Message Window)\n    E --> H(Long Term Memory\
     \ Settings)\n    E --> I(Quota Limit)\n    E --> J(Chat/Greeting Prompt Tasks)\n\
-    \    E --> P(Album/TTS Tools)\n    E --> L(Moderation Settings)\n    J --> M(Model\
-    \ & Parameters)\n    J --> N(API Keys)\n    J --> O(Prompt Reference)\n    O -->\
-    \ R(Template)\n    O --> S(Variables)\n    O --> T(Version)\n    O --> U(...)\n\
-    \    style L stroke-dasharray: 5, 5\n```\n\nAfter setting up an unified persona\
-    \ and knowledge for a character, different backends can be configured. For example,\
-    \ different model may be adopted for different users based on cost considerations.\n\
-    \n## How to Play\n### Online Website\nYou can visit [freechat.fun](https://freechat.fun)\
+    \    E --> P(Album / Image / Live)\n    E --> L(Moderation Settings)\n    J -->\
+    \ M(Model & Parameters)\n    J --> N(API Keys)\n    J --> O(Prompt Reference)\n\
+    \    O --> R(Template)\n    O --> S(Variables)\n    O --> T(Version)\n    O -->\
+    \ U(...)\n    style L stroke-dasharray: 5, 5\n```\n\nAfter setting up an unified\
+    \ persona and knowledge for a character, different backends can be configured.\
+    \ For example, different model may be adopted for different users based on cost\
+    \ considerations.\n\n## How to Play\n### Online Website\nYou can visit [freechat.fun](https://freechat.fun)\
     \ to experience FreeChat. Share your designed AI character!\n\n### Running in\
     \ a Kubernetes Cluster\nFreeChat is dedicated to the principles of cloud-native\
     \ design. If you have a Kubernetes cluster, you can deploy FreeChat to your environment\
@@ -119,7 +125,7 @@ info:
     \n## System Dependencies\n| | Projects\n| ---- | ----\n| Application Framework\
     \ | [Spring Boot](https://spring.io/projects/spring-boot/)\n| LLM Framework |\
     \ [LangChain4j](https://docs.langchain4j.dev/)\n| Model Providers | [Ollama](https://ollama.com/),\
-    \ [OpenAI](https://platform.openai.com/), [Azure OpenAI](https://oai.azure.com/),\
+    \ [OpenAI](https://platform.openai.com/), [Google AI](https://ai.google.dev/),\
     \ [DashScope(Alibaba)](https://dashscope.aliyun.com/)\n| Channels | [Telegram](https://github.com/rubenlagus/TelegramBots)\n\
     | Database Systems | [MySQL](https://www.mysql.com/), [Redis](https://redis.io/),\
     \ [Milvus](https://milvus.io/)\n| Monitoring & Alerting | [Kube State Metrics](https://kubernetes.io/docs/concepts/cluster-administration/kube-state-metrics/),\
@@ -138,7 +144,7 @@ info:
     \ your model, please contact us. We look forward to AI technology helping people\
     \ create their own \"soul mates\" in the future.\n"
   title: FreeChat OpenAPI Definition
-  version: 2.11.0
+  version: 3.0.0
 servers:
 - url: http://127.0.0.1:8080/
 security:
@@ -161,7 +167,7 @@ tags:
 - description: "Private, user-owned remote MCP connectors"
   name: Connector
 paths:
-  /api/v2/skill/{skillId}:
+  /api/v3/skill/{skillId}:
     delete:
       description: Revoke an owned skill at its expected revision; characters cannot
         continue loading it.
@@ -248,7 +254,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/rag/task/{taskId}:
+  /api/v3/rag/task/{taskId}:
     delete:
       description: Delete a RAG task.
       operationId: deleteRagTask
@@ -338,7 +344,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/{promptId}:
+  /api/v3/prompt/{promptId}:
     delete:
       description: Delete prompt. Returns success or failure.
       operationId: deletePrompt
@@ -367,7 +373,7 @@ paths:
       x-accepts:
       - application/json
     put:
-      description: "Update prompt, refer to /api/v2/prompt/create, required field:\
+      description: "Update prompt, refer to /api/v3/prompt/create, required field:\
         \ promptId. Returns success or failure."
       operationId: updatePrompt
       parameters:
@@ -416,7 +422,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/task/{promptTaskId}:
+  /api/v3/prompt/task/{promptTaskId}:
     delete:
       description: Delete a prompt task.
       operationId: deletePromptTask
@@ -500,7 +506,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/{pluginId}:
+  /api/v3/plugin/{pluginId}:
     delete:
       description: Delete plugin. Returns success or failure.
       operationId: deletePlugin
@@ -529,7 +535,7 @@ paths:
       x-accepts:
       - application/json
     put:
-      description: "Update plugin, refer to /api/v2/plugin/create, required field:\
+      description: "Update plugin, refer to /api/v3/plugin/create, required field:\
         \ pluginId. Returns success or failure."
       operationId: updatePlugin
       parameters:
@@ -571,7 +577,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/refresh/{pluginId}:
+  /api/v3/plugin/refresh/{pluginId}:
     put:
       description: "For online manifest, api-docs information provided at the time\
         \ of entry, this interface can immediately refresh the information in the\
@@ -600,7 +606,7 @@ paths:
       - Plugin
       x-accepts:
       - application/json
-  /api/v2/org/manage/{username}/subordinates:
+  /api/v3/org/manage/{username}/subordinates:
     delete:
       description: Fully delete the direct subordinate relationship of the subordinate
         account.
@@ -711,7 +717,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/org/manage/{username}/owners:
+  /api/v3/org/manage/{username}/owners:
     get:
       description: |
         Get the superior relationship of the subordinate account, including direct and indirect owners, default does not include virtual reported owners, so there will be no circular relationship.<br/>
@@ -793,7 +799,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/org/authority/{username}:
+  /api/v3/org/authority/{username}:
     get:
       description: List the permission list of the subordinate account.
       operationId: listSubordinateAuthorities
@@ -862,7 +868,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/connector/{connectorId}:
+  /api/v3/connector/{connectorId}:
     delete:
       operationId: deleteConnector
       parameters:
@@ -942,7 +948,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/chat/{chatId}:
+  /api/v3/chat/{chatId}:
     delete:
       description: Delete the chat session.
       operationId: deleteChat
@@ -1001,7 +1007,50 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/{characterId}:
+  /api/v3/chat/tasks/{chatId}/{runId}:
+    put:
+      description: "Atomically increments targetVersion, supersedes older deliveries/pending\
+        \ calls, and wakes workers."
+      operationId: retargetChatTask
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Task run identifier
+        explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRetargetDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDTO"
+          description: OK
+      summary: Retarget an active background task
+      tags:
+      - Chat Tasks
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/character/{characterId}:
     delete:
       description: Delete character. Returns success or failure.
       operationId: deleteCharacter
@@ -1030,7 +1079,7 @@ paths:
       x-accepts:
       - application/json
     put:
-      description: "Update character, refer to /api/v2/character/create, required\
+      description: "Update character, refer to /api/v3/character/create, required\
         \ field: characterId. Returns success or failure."
       operationId: updateCharacter
       parameters:
@@ -1075,7 +1124,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/backend/{characterBackendId}:
+  /api/v3/character/backend/{characterBackendId}:
     delete:
       description: Remove a backend configuration.
       operationId: removeCharacterBackend
@@ -1134,7 +1183,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/backend/default/{characterBackendId}:
+  /api/v3/character/backend/default/{characterBackendId}:
     put:
       description: Set the default backend configuration.
       operationId: setDefaultCharacterBackend
@@ -1160,7 +1209,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/ai/apikey/enable/{id}:
+  /api/v3/ai/apikey/enable/{id}:
     put:
       description: Enable the credential information of the model provider.
       operationId: enableAiApiKey
@@ -1188,7 +1237,7 @@ paths:
       - AI Service
       x-accepts:
       - application/json
-  /api/v2/ai/apikey/disable/{id}:
+  /api/v3/ai/apikey/disable/{id}:
     put:
       description: Disable the credential information of the model provider.
       operationId: disableAiApiKey
@@ -1216,7 +1265,7 @@ paths:
       - AI Service
       x-accepts:
       - application/json
-  /api/v2/agent/{agentId}:
+  /api/v3/agent/{agentId}:
     delete:
       description: Delete agent. Return success or failure.
       operationId: deleteAgent
@@ -1245,7 +1294,7 @@ paths:
       x-accepts:
       - application/json
     put:
-      description: "Update agent, refer to /api/v2/agent/create, required field: agentId.\
+      description: "Update agent, refer to /api/v3/agent/create, required field: agentId.\
         \ Return success or failure."
       operationId: updateAgent
       parameters:
@@ -1294,7 +1343,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/admin/user:
+  /api/v3/admin/user:
     post:
       description: Create user.
       operationId: createUser
@@ -1345,7 +1394,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/admin/token/{token}:
+  /api/v3/admin/token/{token}:
     delete:
       description: Delete the specified API Token.
       operationId: deleteTokenForUser
@@ -1396,7 +1445,7 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/authority/{username}:
+  /api/v3/admin/authority/{username}:
     get:
       description: List the user's permissions.
       operationId: listAuthoritiesOfUser
@@ -1463,7 +1512,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/account/token/{token}:
+  /api/v3/account/token/{token}:
     delete:
       description: Delete an API Token.
       operationId: deleteToken
@@ -1514,7 +1563,7 @@ paths:
       - Account
       x-accepts:
       - text/plain
-  /api/v2/account/token/id/{id}:
+  /api/v3/account/token/id/{id}:
     delete:
       description: Delete the API token by id.
       operationId: deleteTokenById
@@ -1596,7 +1645,7 @@ paths:
       - Account
       x-accepts:
       - application/json
-  /api/v2/account/details:
+  /api/v3/account/details:
     get:
       description: "Return the detailed user information of the current account, the\
         \ fields refer to the [standard claims](https://openid.net/specs/openid-connect-core-1_0.html#Claims)\
@@ -1637,7 +1686,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/stats/{infoType}/{infoId}/{statsType}:
+  /api/v3/stats/{infoType}/{infoId}/{statsType}:
     post:
       description: Increase the statistics of the corresponding metrics of the corresponding
         resources by one. Return the latest statistics.
@@ -1684,7 +1733,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/stats/{infoType}/{infoId}/{statsType}/{delta}:
+  /api/v3/stats/{infoType}/{infoId}/{statsType}/{delta}:
     post:
       description: Add the statistics of the corresponding metrics of the corresponding
         resources. The increment can be negative. Return the latest statistics.
@@ -1740,7 +1789,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/skill/install:
+  /api/v3/skill/install:
     post:
       description: "Analyze an approved source URL with the server-configured LLM,\
         \ import a pinned GitHub or ClawHub skill bundle or a raw document, and validate\
@@ -1766,7 +1815,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/skill/install/{draftId}:
+  /api/v3/skill/install/{draftId}:
     post:
       description: Publish an unexpired reviewed draft belonging to the authenticated
         user. Confirmation is single-use and bound to its exact content digest.
@@ -1799,7 +1848,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/rag/task/{characterUid}:
+  /api/v3/rag/task/{characterUid}:
     post:
       description: Create a RAG task.
       operationId: createRagTask
@@ -1834,7 +1883,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/rag/task/start/{taskId}:
+  /api/v3/rag/task/start/{taskId}:
     post:
       description: Start a RAG task.
       operationId: startRagTask
@@ -1862,7 +1911,7 @@ paths:
       - Rag
       x-accepts:
       - application/json
-  /api/v2/rag/task/cancel/{taskId}:
+  /api/v3/rag/task/cancel/{taskId}:
     post:
       description: Cancel a RAG task.
       operationId: cancelRagTask
@@ -1890,7 +1939,7 @@ paths:
       - Rag
       x-accepts:
       - application/json
-  /api/v2/public/prompt/search:
+  /api/v3/public/prompt/search:
     post:
       description: |
         Search prompts:
@@ -1945,7 +1994,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/public/prompt/count:
+  /api/v3/public/prompt/count:
     post:
       description: Calculate the number of prompts according to the specified query
         conditions.
@@ -1971,7 +2020,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/public/character/search:
+  /api/v3/public/character/search:
     post:
       description: |
         Search characters:
@@ -2022,7 +2071,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/public/character/count:
+  /api/v3/public/character/count:
     post:
       description: Calculate the number of characters according to the specified query
         conditions.
@@ -2048,7 +2097,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt:
+  /api/v3/prompt:
     post:
       description: |
         Create a prompt, required fields:
@@ -2094,7 +2143,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/versions/{name}:
+  /api/v3/prompt/versions/{name}:
     post:
       description: List the versions and corresponding promptIds by prompt name.
       operationId: listPromptVersionsByName
@@ -2123,7 +2172,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/task:
+  /api/v3/prompt/task:
     post:
       description: Create a prompt task.
       operationId: createPromptTask
@@ -2147,7 +2196,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/plain
-  /api/v2/prompt/send:
+  /api/v3/prompt/send:
     post:
       description: "Send the prompt to the AI service. Note that if the embedding\
         \ model is called, the return is an embedding array, placed in the details\
@@ -2178,9 +2227,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/send/stream:
+  /api/v3/prompt/send/stream:
     post:
-      description: "Refer to /api/v2/prompt/send, stream back chunks of the response."
+      description: "Refer to /api/v3/prompt/send, stream back chunks of the response."
       operationId: streamSendPrompt
       requestBody:
         content:
@@ -2207,7 +2256,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/event-stream
-  /api/v2/prompt/search:
+  /api/v3/prompt/search:
     post:
       description: |
         Search prompts:
@@ -2262,7 +2311,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/publish/{promptId}/{visibility}:
+  /api/v3/prompt/publish/{promptId}/{visibility}:
     post:
       description: "Publish prompt, draft content becomes formal content, version\
         \ number increases by 1. After successful publication, a new promptId will\
@@ -2302,9 +2351,9 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/details/search:
+  /api/v3/prompt/details/search:
     post:
-      description: "Same as /api/v2/prompt/search, but returns detailed information\
+      description: "Same as /api/v3/prompt/search, but returns detailed information\
         \ of the prompt."
       operationId: searchPromptDetails
       requestBody:
@@ -2345,7 +2394,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/count:
+  /api/v3/prompt/count:
     post:
       description: Calculate the number of prompts according to the specified query
         conditions.
@@ -2371,7 +2420,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/clone/{promptId}:
+  /api/v3/prompt/clone/{promptId}:
     post:
       description: |
         Enter the promptId, generate a new record, the content is basically the same as the original prompt, but the following fields are different:
@@ -2408,7 +2457,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/batch:
+  /api/v3/prompt/batch:
     delete:
       description: "Delete multiple prompts. Ensure transactionality, return the list\
         \ of successfully deleted promptIds."
@@ -2493,9 +2542,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/batch/search:
+  /api/v3/prompt/batch/search:
     post:
-      description: Batch call shortcut for /api/v2/prompt/search.
+      description: Batch call shortcut for /api/v3/prompt/search.
       operationId: batchSearchPromptSummary
       requestBody:
         content:
@@ -2557,9 +2606,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/batch/details/search:
+  /api/v3/prompt/batch/details/search:
     post:
-      description: Batch call shortcut for /api/v2/prompt/details/search.
+      description: Batch call shortcut for /api/v3/prompt/details/search.
       operationId: batchSearchPromptDetails
       requestBody:
         content:
@@ -2621,7 +2670,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/batch/clone:
+  /api/v3/prompt/batch/clone:
     post:
       description: "Batch clone multiple prompts. Ensure transactionality, return\
         \ the promptId list after success."
@@ -2654,7 +2703,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/prompt/apply/template:
+  /api/v3/prompt/apply/template:
     post:
       description: Apply parameters to prompt template.
       operationId: applyPromptTemplate
@@ -2678,7 +2727,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/plain
-  /api/v2/prompt/apply/ref:
+  /api/v3/prompt/apply/ref:
     post:
       description: Apply parameters to prompt record.
       operationId: applyPromptRef
@@ -2702,7 +2751,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/plain
-  /api/v2/plugin:
+  /api/v3/plugin:
     post:
       description: |
         Create a plugin, required fields:
@@ -2744,7 +2793,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/search:
+  /api/v3/plugin/search:
     post:
       description: |
         Search plugins:
@@ -2798,9 +2847,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/details/search:
+  /api/v3/plugin/details/search:
     post:
-      description: "Same as /api/v2/plugin/search, but returns detailed information\
+      description: "Same as /api/v3/plugin/search, but returns detailed information\
         \ of the plugin."
       operationId: searchPluginDetails
       requestBody:
@@ -2838,7 +2887,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/count:
+  /api/v3/plugin/count:
     post:
       description: Calculate the number of plugins according to the specified query
         conditions.
@@ -2864,7 +2913,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/batch:
+  /api/v3/plugin/batch:
     delete:
       description: "Delete multiple plugins. Ensure transactionality, return the list\
         \ of successfully deleted pluginIds."
@@ -2946,9 +2995,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/batch/search:
+  /api/v3/plugin/batch/search:
     post:
-      description: Batch call shortcut for /api/v2/plugin/search.
+      description: Batch call shortcut for /api/v3/plugin/search.
       operationId: batchSearchPluginSummary
       requestBody:
         content:
@@ -3011,9 +3060,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/plugin/batch/details/search:
+  /api/v3/plugin/batch/details/search:
     post:
-      description: Batch call shortcut for /api/v2/plugin/details/search.
+      description: Batch call shortcut for /api/v3/plugin/details/search.
       operationId: batchSearchPluginDetails
       requestBody:
         content:
@@ -3076,7 +3125,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/connector:
+  /api/v3/connector:
     get:
       operationId: listConnectors
       responses:
@@ -3117,7 +3166,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/connector/{connectorId}/test:
+  /api/v3/connector/{connectorId}/test:
     post:
       description: Initialize an owned HTTP or SSE MCP server and list its tools without
         executing any tool. Private addresses and redirects are rejected. The stored
@@ -3152,7 +3201,7 @@ paths:
       - Connector
       x-accepts:
       - application/json
-  /api/v2/chat:
+  /api/v3/chat:
     get:
       description: List chats of current user.
       operationId: listChats
@@ -3194,7 +3243,93 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/plain
-  /api/v2/chat/send/{chatId}:
+  /api/v3/chat/tasks/{chatId}:
+    post:
+      description: Idempotently admits a detached TASK run and signals workers immediately
+        via TaskWakeupBus.
+      operationId: createChatTask
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreateDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDTO"
+          description: OK
+      summary: Create detached background task
+      tags:
+      - Chat Tasks
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/chat/tasks/{chatId}/{runId}/approvals/{toolCallId}:
+    post:
+      description: "Verifies owner, scope generation, targetVersion, approvalHash,\
+        \ and expiry; resumes task when cleared."
+      operationId: decideChatTaskToolApproval
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Task run identifier
+        explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Tool call identifier
+        explode: false
+        in: path
+        name: toolCallId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToolApprovalDecisionDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ToolApprovalDTO"
+          description: OK
+      summary: Approve or reject a paused task tool call
+      tags:
+      - Chat Tasks
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/chat/send/{chatId}:
     post:
       description: Send a chat message to character.
       operationId: sendMessage
@@ -3228,7 +3363,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/chat/send/stream/{chatId}:
+  /api/v3/chat/send/stream/{chatId}:
     post:
       description: "Streams versioned Hermes-style FreeChat run, message, reasoning\
         \ and tool events. run.completed, run.failed or run.cancelled terminates the\
@@ -3264,7 +3399,82 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/event-stream
-  /api/v2/chat/messages/rollback/{chatId}/{count}:
+  /api/v3/chat/runs/{chatId}:
+    post:
+      description: "Idempotently creates or returns a foreground chat run scoped by\
+        \ (chatId, generation, clientRequestId)."
+      operationId: admitChatRun
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunCreateDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunAdmissionDTO"
+          description: OK
+      summary: Admit durable foreground chat run
+      tags:
+      - Chat Runs
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/chat/runs/{chatId}/{runId}/cancel:
+    post:
+      description: Requests idempotent cancellation fenced by expectedTargetVersion.
+      operationId: cancelChatRun
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Run identifier
+        explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunCancelDTO"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunSnapshotDTO"
+          description: OK
+      summary: Cooperatively cancel a durable chat run
+      tags:
+      - Chat Runs
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/chat/messages/rollback/{chatId}/{count}:
     post:
       description: Rollback messages of a chat.
       operationId: rollbackMessages
@@ -3305,7 +3515,85 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/character:
+  /api/v3/chat/live/{chatId}:
+    post:
+      description: "Resolves 4-tier same-provider credentials and creator trial quota,\
+        \ reserves bounded duration slice, and returns short-lived connection material\
+        \ (never long-lived API keys)."
+      operationId: admitLiveSession
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiveAdmissionRequestDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveAdmissionDTO"
+          description: OK
+      summary: Admit realtime Live voice/video session
+      tags:
+      - Live Chat
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/chat/live/{chatId}/{liveId}/control:
+    post:
+      description: "Executes an independent control command: stopPlayback, cancelTask,\
+        \ modifyTask, mute, video, screen, or close."
+      operationId: controlLiveSession
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Live session identifier
+        explode: false
+        in: path
+        name: liveId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LiveControlRequestDTO"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiveControlAckDTO"
+          description: OK
+      summary: Control realtime Live session
+      tags:
+      - Live Chat
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v3/character:
     post:
       description: Create a character.
       operationId: createCharacter
@@ -3337,40 +3625,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/voice/{characterBackendId}:
-    post:
-      description: Upload a voice of the character.
-      operationId: uploadCharacterVoice
-      parameters:
-      - description: The characterBackendId
-        explode: false
-        in: path
-        name: characterBackendId
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: "#/components/schemas/uploadCharacterVoice_request"
-        required: true
-      responses:
-        "200":
-          content:
-            text/plain:
-              schema:
-                type: string
-          description: OK
-      summary: Upload Character Voice
-      tags:
-      - Character
-      x-content-type: multipart/form-data
-      x-accepts:
-      - text/plain
-  /api/v2/character/video/{characterUid}:
+  /api/v3/character/video/{characterUid}:
     post:
       description: Upload a video of the character.
       operationId: uploadCharacterVideo
@@ -3403,7 +3658,7 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - text/plain
-  /api/v2/character/versions/{name}:
+  /api/v3/character/versions/{name}:
     post:
       description: List the versions and corresponding characterIds by character name.
       operationId: listCharacterVersionsByName
@@ -3432,7 +3687,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/search:
+  /api/v3/character/search:
     post:
       description: |
         Search characters:
@@ -3483,7 +3738,38 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/publish/{characterId}/{visibility}:
+  /api/v3/character/publish/{characterId}:
+    post:
+      description: "Publish character, draft content becomes formal content, version\
+        \ number increases by 1. After successful publication, a new characterId will\
+        \ be generated and returned. You need to specify the visibility for publication."
+      operationId: publishCharacter_1
+      parameters:
+      - description: The characterId to be published
+        explode: false
+        in: path
+        name: characterId
+        required: true
+        schema:
+          exclusiveMinimum: true
+          format: int64
+          minimum: 0
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                format: int64
+                type: integer
+          description: OK
+      summary: Publish Character
+      tags:
+      - Character
+      x-accepts:
+      - application/json
+  /api/v3/character/publish/{characterId}/{visibility}:
     post:
       description: "Publish character, draft content becomes formal content, version\
         \ number increases by 1. After successful publication, a new characterId will\
@@ -3522,38 +3808,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/publish/{characterId}:
-    post:
-      description: "Publish character, draft content becomes formal content, version\
-        \ number increases by 1. After successful publication, a new characterId will\
-        \ be generated and returned. You need to specify the visibility for publication."
-      operationId: publishCharacter_1
-      parameters:
-      - description: The characterId to be published
-        explode: false
-        in: path
-        name: characterId
-        required: true
-        schema:
-          exclusiveMinimum: true
-          format: int64
-          minimum: 0
-          type: integer
-        style: simple
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                format: int64
-                type: integer
-          description: OK
-      summary: Publish Character
-      tags:
-      - Character
-      x-accepts:
-      - application/json
-  /api/v2/character/picture/{characterUid}:
+  /api/v3/character/picture/{characterUid}:
     post:
       description: Upload a picture of the character.
       operationId: uploadCharacterPicture
@@ -3586,7 +3841,7 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - text/plain
-  /api/v2/character/latest/{name}:
+  /api/v3/character/latest/{name}:
     post:
       description: Get latest characterId by character name.
       operationId: getCharacterLatestIdByName
@@ -3613,7 +3868,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/import:
+  /api/v3/character/import:
     post:
       description: Import character configuration from a tar.gz file.
       operationId: importCharacter
@@ -3637,7 +3892,7 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - application/json
-  /api/v2/character/document/{characterUid}:
+  /api/v3/character/document/{characterUid}:
     post:
       description: Upload a document of the character.
       operationId: uploadCharacterDocument
@@ -3670,9 +3925,9 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - text/plain
-  /api/v2/character/details/search:
+  /api/v3/character/details/search:
     post:
-      description: "Same as /api/v2/character/search, but returns detailed information\
+      description: "Same as /api/v3/character/search, but returns detailed information\
         \ of the character."
       operationId: searchCharacterDetails
       requestBody:
@@ -3711,7 +3966,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/count:
+  /api/v3/character/count:
     post:
       description: Calculate the number of characters according to the specified query
         conditions.
@@ -3737,7 +3992,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/clone/{characterId}:
+  /api/v3/character/clone/{characterId}:
     post:
       description: |
         Enter the characterId, generate a new record, the content is basically the same as the original character, but the following fields are different:
@@ -3774,9 +4029,9 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/batch/search:
+  /api/v3/character/batch/search:
     post:
-      description: Batch call shortcut for /api/v2/character/search.
+      description: Batch call shortcut for /api/v3/character/search.
       operationId: batchSearchCharacterSummary
       requestBody:
         content:
@@ -3836,9 +4091,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/batch/details/search:
+  /api/v3/character/batch/details/search:
     post:
-      description: Batch call shortcut for /api/v2/character/details/search.
+      description: Batch call shortcut for /api/v3/character/details/search.
       operationId: batchSearchCharacterDetails
       requestBody:
         content:
@@ -3898,7 +4153,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/character/backend/{characterUid}:
+  /api/v3/character/backend/{characterUid}:
     post:
       description: Add a backend configuration for a character.
       operationId: addCharacterBackend
@@ -3932,7 +4187,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - text/plain
-  /api/v2/character/avatar/{characterUid}:
+  /api/v3/character/avatar/{characterUid}:
     post:
       description: Upload an avatar of the character.
       operationId: uploadCharacterAvatar
@@ -3965,7 +4220,7 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - text/plain
-  /api/v2/biz/admin/tag/{referType}/{referId}/{tag}:
+  /api/v3/biz/admin/tag/{referType}/{referId}/{tag}:
     delete:
       description: "Delete a tag, any tag created by anyone can be deleted."
       operationId: deleteTag
@@ -4053,7 +4308,7 @@ paths:
       - "Tag Manager (for biz, admin)"
       x-accepts:
       - application/json
-  /api/v2/ai/apikey:
+  /api/v3/ai/apikey:
     post:
       description: Add a credential for the model service.
       operationId: addAiApiKey
@@ -4078,7 +4333,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent:
+  /api/v3/agent:
     post:
       description: |
         Create a agent, ignore required fields:
@@ -4124,7 +4379,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/versions/{name}:
+  /api/v3/agent/versions/{name}:
     post:
       description: List the versions and corresponding agentIds by agent name.
       operationId: listAgentVersionsByName
@@ -4153,7 +4408,7 @@ paths:
       - Agent
       x-accepts:
       - application/json
-  /api/v2/agent/search:
+  /api/v3/agent/search:
     post:
       description: |
         Search agents:
@@ -4208,7 +4463,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/publish/{agentId}/{visibility}:
+  /api/v3/agent/publish/{agentId}/{visibility}:
     post:
       description: "Publish agent, draft content becomes formal content, version number\
         \ increases by 1. After successful publication, a new agentId will be generated\
@@ -4248,9 +4503,9 @@ paths:
       - Agent
       x-accepts:
       - application/json
-  /api/v2/agent/details/search:
+  /api/v3/agent/details/search:
     post:
-      description: "Same as /api/v2/agent/search, but returns detailed information\
+      description: "Same as /api/v3/agent/search, but returns detailed information\
         \ of the agent."
       operationId: searchAgentDetails
       requestBody:
@@ -4292,7 +4547,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/count:
+  /api/v3/agent/count:
     post:
       description: Calculate the number of agents according to the specified query
         conditions.
@@ -4318,7 +4573,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/clone/{agentId}:
+  /api/v3/agent/clone/{agentId}:
     post:
       description: |
         Enter the agentId, generate a new record, the content is basically the same as the original agent, but the following fields are different:
@@ -4355,7 +4610,7 @@ paths:
       - Agent
       x-accepts:
       - application/json
-  /api/v2/agent/batch:
+  /api/v3/agent/batch:
     post:
       description: "Batch create multiple agents. Ensure transactionality, return\
         \ the agentId list after success."
@@ -4410,9 +4665,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/batch/search:
+  /api/v3/agent/batch/search:
     post:
-      description: Batch call shortcut for /api/v2/agent/search.
+      description: Batch call shortcut for /api/v3/agent/search.
       operationId: batchSearchAgentSummary
       requestBody:
         content:
@@ -4475,9 +4730,9 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/batch/details/search:
+  /api/v3/agent/batch/details/search:
     post:
-      description: Batch call shortcut for /api/v2/agent/details/search.
+      description: Batch call shortcut for /api/v3/agent/details/search.
       operationId: batchSearchAgentDetails
       requestBody:
         content:
@@ -4540,7 +4795,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/agent/batch/clone:
+  /api/v3/agent/batch/clone:
     post:
       description: "Batch clone multiple agents. Ensure transactionality, return the\
         \ agentId list after success."
@@ -4573,7 +4828,7 @@ paths:
       x-content-type: application/json
       x-accepts:
       - application/json
-  /api/v2/admin/token/{username}/{duration}:
+  /api/v3/admin/token/{username}/{duration}:
     post:
       description: "Create an API Token for a specified user, valid for duration seconds."
       operationId: createTokenForUser
@@ -4609,7 +4864,24 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - text/plain
-  /api/v2/account/token/{duration}:
+  /api/v3/account/token:
+    post:
+      description: "Create a timed API Token, valid for {duration} seconds."
+      operationId: createToken_1
+      parameters: []
+      responses:
+        "200":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: OK
+      summary: Create API Token
+      tags:
+      - Account
+      x-accepts:
+      - text/plain
+  /api/v3/account/token/{duration}:
     post:
       description: "Create a timed API Token, valid for {duration} seconds."
       operationId: createToken
@@ -4635,24 +4907,7 @@ paths:
       - Account
       x-accepts:
       - text/plain
-  /api/v2/account/token:
-    post:
-      description: "Create a timed API Token, valid for {duration} seconds."
-      operationId: createToken_1
-      parameters: []
-      responses:
-        "200":
-          content:
-            text/plain:
-              schema:
-                type: string
-          description: OK
-      summary: Create API Token
-      tags:
-      - Account
-      x-accepts:
-      - text/plain
-  /api/v2/account/picture:
+  /api/v3/account/picture:
     post:
       description: Upload a picture of the user.
       operationId: uploadUserPicture
@@ -4675,51 +4930,7 @@ paths:
       x-content-type: multipart/form-data
       x-accepts:
       - text/plain
-  /api/v2/tts/speak/{messageId}:
-    get:
-      description: Read out the message.
-      operationId: speakMessage
-      parameters:
-      - description: The message id
-        explode: false
-        in: path
-        name: messageId
-        required: true
-        schema:
-          exclusiveMinimum: true
-          format: int64
-          minimum: 0
-          type: integer
-        style: simple
-      responses:
-        "200":
-          content:
-            audio/mpeg:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/aac:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/mp3:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/wav:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/octet-stream:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-          description: OK
-      summary: Speak Message
-      tags:
-      - TTS Service
-      x-accepts:
-      - audio/aac
-      - audio/mp3
-      - audio/mpeg
-      - audio/octet-stream
-      - audio/wav
-  /api/v2/skill:
+  /api/v3/skill:
     get:
       description: List only the authenticated user's installed skills.
       operationId: listSkills
@@ -4738,7 +4949,7 @@ paths:
       - Skill
       x-accepts:
       - application/json
-  /api/v2/skill/sources/allowed-hosts:
+  /api/v3/skill/sources/allowed-hosts:
     get:
       description: Return the effective source hostname allowlist for skill imports.
         An empty list disables URL imports. GitHub repository and ClawHub skill links
@@ -4760,7 +4971,7 @@ paths:
       - Skill
       x-accepts:
       - application/json
-  /api/v2/rag/tasks/{characterUid}:
+  /api/v3/rag/tasks/{characterUid}:
     get:
       description: List the RAG tasks by characterId.
       operationId: listRagTasks
@@ -4789,7 +5000,7 @@ paths:
       - Rag
       x-accepts:
       - application/json
-  /api/v2/rag/task/status/{taskId}:
+  /api/v3/rag/task/status/{taskId}:
     get:
       description: "Get the RAG task execution status: pending | running | succeeded\
         \ | failed | canceled."
@@ -4818,77 +5029,7 @@ paths:
       - Rag
       x-accepts:
       - text/plain
-  /api/v2/public/tts/play/sample/{speakerType}/{speaker}:
-    get:
-      description: Play TTS sample audio of the builtin/custom speaker.
-      operationId: playSample
-      parameters:
-      - description: The speaker type
-        explode: false
-        in: path
-        name: speakerType
-        required: true
-        schema:
-          pattern: idx|wav
-          type: string
-        style: simple
-      - description: The speaker
-        explode: false
-        in: path
-        name: speaker
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      responses:
-        "200":
-          content:
-            audio/mpeg:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/aac:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/mp3:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/wav:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-            audio/octet-stream:
-              schema:
-                $ref: "#/components/schemas/StreamingResponseBody"
-          description: OK
-      summary: Play Sample Audio
-      tags:
-      - TTS Service
-      x-accepts:
-      - audio/aac
-      - audio/mp3
-      - audio/mpeg
-      - audio/octet-stream
-      - audio/wav
-  /api/v2/public/tts/builtin/speakers:
-    get:
-      description: Return builtin TTS speakers.
-      operationId: listTtsBuiltinSpeakers
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  type: string
-                type: array
-                default: null
-          description: OK
-      summary: List Builtin Speakers
-      tags:
-      - TTS Service
-      x-accepts:
-      - application/json
-  /api/v2/public/tags/hot/{infoType}/{pageSize}:
+  /api/v3/public/tags/hot/{infoType}/{pageSize}:
     get:
       description: Get popular tags for a specified info type.
       operationId: listHotTags
@@ -4934,7 +5075,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/{infoType}/{infoId}:
+  /api/v3/public/stats/{infoType}/{infoId}:
     get:
       description: Get all statistics of the corresponding resources.
       operationId: getStatistics
@@ -4969,7 +5110,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/{infoType}/{infoId}/{statsType}:
+  /api/v3/public/stats/{infoType}/{infoId}/{statsType}:
     get:
       description: Get the statistics of the corresponding metrics of the corresponding
         resources.
@@ -5016,47 +5157,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/prompts/by/{statsType}:
-    get:
-      description: "List prompts based on statistics, including interactive statistical\
-        \ data."
-      operationId: listPromptsByStatistic
-      parameters:
-      - description: "Statistics type: view_count | refer_count | recommend_count\
-          \ | score"
-        explode: false
-        in: path
-        name: statsType
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      - description: "Default is descending order, set asc=1 for ascending order"
-        explode: true
-        in: query
-        name: asc
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: "#/components/schemas/PromptSummaryStatsDTO"
-                type: array
-                default: null
-          description: OK
-      summary: List Prompts by Statistics
-      tags:
-      - Interactive Statistics
-      x-accepts:
-      - application/json
-  /api/v2/public/stats/prompts/by/{statsType}/{pageSize}:
+  /api/v3/public/stats/prompts/by/{statsType}/{pageSize}:
     get:
       description: "List prompts based on statistics, including interactive statistical\
         \ data."
@@ -5105,11 +5206,11 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/prompts/by/{statsType}/{pageSize}/{pageNum}:
+  /api/v3/public/stats/prompts/by/{statsType}/{pageSize}/{pageNum}:
     get:
       description: "List prompts based on statistics, including interactive statistical\
         \ data."
-      operationId: listPromptsByStatistic_2
+      operationId: listPromptsByStatistic
       parameters:
       - description: "Statistics type: view_count | refer_count | recommend_count\
           \ | score"
@@ -5163,7 +5264,47 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/plugins/by/{statsType}/{pageSize}/{pageNum}:
+  /api/v3/public/stats/prompts/by/{statsType}:
+    get:
+      description: "List prompts based on statistics, including interactive statistical\
+        \ data."
+      operationId: listPromptsByStatistic_2
+      parameters:
+      - description: "Statistics type: view_count | refer_count | recommend_count\
+          \ | score"
+        explode: false
+        in: path
+        name: statsType
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: "Default is descending order, set asc=1 for ascending order"
+        explode: true
+        in: query
+        name: asc
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PromptSummaryStatsDTO"
+                type: array
+                default: null
+          description: OK
+      summary: List Prompts by Statistics
+      tags:
+      - Interactive Statistics
+      x-accepts:
+      - application/json
+  /api/v3/public/stats/plugins/by/{statsType}/{pageSize}/{pageNum}:
     get:
       description: "List plugins based on statistics, including interactive statistical\
         \ data."
@@ -5221,51 +5362,11 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/plugins/by/{statsType}:
+  /api/v3/public/stats/plugins/by/{statsType}/{pageSize}:
     get:
       description: "List plugins based on statistics, including interactive statistical\
         \ data."
       operationId: listPluginsByStatistic_1
-      parameters:
-      - description: "Statistics type: view_count | refer_count | recommend_count\
-          \ | score"
-        explode: false
-        in: path
-        name: statsType
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      - description: "Default is descending order, set asc=1 for ascending order"
-        explode: true
-        in: query
-        name: asc
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: "#/components/schemas/PluginSummaryStatsDTO"
-                type: array
-                default: null
-          description: OK
-      summary: List Plugins by Statistics
-      tags:
-      - Interactive Statistics
-      x-accepts:
-      - application/json
-  /api/v2/public/stats/plugins/by/{statsType}/{pageSize}:
-    get:
-      description: "List plugins based on statistics, including interactive statistical\
-        \ data."
-      operationId: listPluginsByStatistic_2
       parameters:
       - description: "Statistics type: view_count | refer_count | recommend_count\
           \ | score"
@@ -5310,11 +5411,51 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/characters/by/{statsType}:
+  /api/v3/public/stats/plugins/by/{statsType}:
+    get:
+      description: "List plugins based on statistics, including interactive statistical\
+        \ data."
+      operationId: listPluginsByStatistic_2
+      parameters:
+      - description: "Statistics type: view_count | refer_count | recommend_count\
+          \ | score"
+        explode: false
+        in: path
+        name: statsType
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: "Default is descending order, set asc=1 for ascending order"
+        explode: true
+        in: query
+        name: asc
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/PluginSummaryStatsDTO"
+                type: array
+                default: null
+          description: OK
+      summary: List Plugins by Statistics
+      tags:
+      - Interactive Statistics
+      x-accepts:
+      - application/json
+  /api/v3/public/stats/characters/by/{statsType}:
     get:
       description: "List characters based on statistics, including interactive statistical\
         \ data."
-      operationId: listCharactersByStatistic
+      operationId: listCharactersByStatistic_2
       parameters:
       - description: "Statistics type: view_count | refer_count | recommend_count\
           \ | score"
@@ -5350,7 +5491,65 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/characters/by/{statsType}/{pageSize}:
+  /api/v3/public/stats/characters/by/{statsType}/{pageSize}/{pageNum}:
+    get:
+      description: "List characters based on statistics, including interactive statistical\
+        \ data."
+      operationId: listCharactersByStatistic
+      parameters:
+      - description: "Statistics type: view_count | refer_count | recommend_count\
+          \ | score"
+        explode: false
+        in: path
+        name: statsType
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Maximum quantity
+        explode: false
+        in: path
+        name: pageSize
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      - description: Current page number
+        explode: false
+        in: path
+        name: pageNum
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      - description: "Default is descending order, set asc=1 for ascending order"
+        explode: true
+        in: query
+        name: asc
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/CharacterSummaryStatsDTO"
+                type: array
+                default: null
+          description: OK
+      summary: List Characters by Statistics
+      tags:
+      - Interactive Statistics
+      x-accepts:
+      - application/json
+  /api/v3/public/stats/characters/by/{statsType}/{pageSize}:
     get:
       description: "List characters based on statistics, including interactive statistical\
         \ data."
@@ -5399,65 +5598,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/characters/by/{statsType}/{pageSize}/{pageNum}:
-    get:
-      description: "List characters based on statistics, including interactive statistical\
-        \ data."
-      operationId: listCharactersByStatistic_2
-      parameters:
-      - description: "Statistics type: view_count | refer_count | recommend_count\
-          \ | score"
-        explode: false
-        in: path
-        name: statsType
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      - description: Maximum quantity
-        explode: false
-        in: path
-        name: pageSize
-        required: true
-        schema:
-          format: int64
-          type: integer
-        style: simple
-      - description: Current page number
-        explode: false
-        in: path
-        name: pageNum
-        required: true
-        schema:
-          format: int64
-          type: integer
-        style: simple
-      - description: "Default is descending order, set asc=1 for ascending order"
-        explode: true
-        in: query
-        name: asc
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: "#/components/schemas/CharacterSummaryStatsDTO"
-                type: array
-                default: null
-          description: OK
-      summary: List Characters by Statistics
-      tags:
-      - Interactive Statistics
-      x-accepts:
-      - application/json
-  /api/v2/public/stats/agents/by/{statsType}/{pageSize}:
+  /api/v3/public/stats/agents/by/{statsType}/{pageSize}/{pageNum}:
     get:
       description: "List agents based on statistics, including interactive statistical\
         \ data."
@@ -5482,55 +5623,6 @@ paths:
           format: int64
           type: integer
         style: simple
-      - description: "Default is descending order, set asc=1 for ascending order"
-        explode: true
-        in: query
-        name: asc
-        required: false
-        schema:
-          nullable: true
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: "#/components/schemas/AgentSummaryStatsDTO"
-                type: array
-                default: null
-          description: OK
-      summary: List Agents by Statistics
-      tags:
-      - Interactive Statistics
-      x-accepts:
-      - application/json
-  /api/v2/public/stats/agents/by/{statsType}/{pageSize}/{pageNum}:
-    get:
-      description: "List agents based on statistics, including interactive statistical\
-        \ data."
-      operationId: listAgentsByStatistic_1
-      parameters:
-      - description: "Statistics type: view_count | refer_count | recommend_count\
-          \ | score"
-        explode: false
-        in: path
-        name: statsType
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      - description: Maximum quantity
-        explode: false
-        in: path
-        name: pageSize
-        required: true
-        schema:
-          format: int64
-          type: integer
-        style: simple
       - description: Current page number
         explode: false
         in: path
@@ -5564,7 +5656,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/stats/agents/by/{statsType}:
+  /api/v3/public/stats/agents/by/{statsType}:
     get:
       description: "List agents based on statistics, including interactive statistical\
         \ data."
@@ -5604,7 +5696,56 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/public/score/{infoType}/{infoId}:
+  /api/v3/public/stats/agents/by/{statsType}/{pageSize}:
+    get:
+      description: "List agents based on statistics, including interactive statistical\
+        \ data."
+      operationId: listAgentsByStatistic_1
+      parameters:
+      - description: "Statistics type: view_count | refer_count | recommend_count\
+          \ | score"
+        explode: false
+        in: path
+        name: statsType
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Maximum quantity
+        explode: false
+        in: path
+        name: pageSize
+        required: true
+        schema:
+          format: int64
+          type: integer
+        style: simple
+      - description: "Default is descending order, set asc=1 for ascending order"
+        explode: true
+        in: query
+        name: asc
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/AgentSummaryStatsDTO"
+                type: array
+                default: null
+          description: OK
+      summary: List Agents by Statistics
+      tags:
+      - Interactive Statistics
+      x-accepts:
+      - application/json
+  /api/v3/public/score/{infoType}/{infoId}:
     get:
       description: Get the current user's score for the corresponding resource.
       operationId: getScore
@@ -5640,7 +5781,7 @@ paths:
       - Interactive Statistics
       x-accepts:
       - application/json
-  /api/v2/prompt/summary/{promptId}:
+  /api/v3/prompt/summary/{promptId}:
     get:
       description: Get prompt summary information.
       operationId: getPromptSummary
@@ -5668,7 +5809,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/exists/name/{name}:
+  /api/v3/prompt/exists/name/{name}:
     get:
       description: Check if the prompt name already exists.
       operationId: existsPromptName
@@ -5694,7 +5835,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/details/{promptId}:
+  /api/v3/prompt/details/{promptId}:
     get:
       description: Get prompt detailed information.
       operationId: getPromptDetails
@@ -5722,7 +5863,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/prompt/create/name/{desired}:
+  /api/v3/prompt/create/name/{desired}:
     get:
       description: Create a new prompt name starting with a desired name.
       operationId: newPromptName
@@ -5748,7 +5889,7 @@ paths:
       - Prompt
       x-accepts:
       - text/plain
-  /api/v2/plugin/summary/{pluginId}:
+  /api/v3/plugin/summary/{pluginId}:
     get:
       description: Get plugin summary information.
       operationId: getPluginSummary
@@ -5776,7 +5917,7 @@ paths:
       - Plugin
       x-accepts:
       - application/json
-  /api/v2/plugin/details/{pluginId}:
+  /api/v3/plugin/details/{pluginId}:
     get:
       description: Get plugin detailed information.
       operationId: getPluginDetails
@@ -5804,7 +5945,7 @@ paths:
       - Plugin
       x-accepts:
       - application/json
-  /api/v2/org/subordinates:
+  /api/v3/org/subordinates:
     get:
       description: "Get the subordinate relationships of the current account, including\
         \ direct and indirect subordinates, by default does not include virtual managed\
@@ -5837,9 +5978,9 @@ paths:
       - Organization
       x-accepts:
       - application/json
-  /api/v2/org/subordinates/dot:
+  /api/v3/org/subordinates/dot:
     get:
-      description: "Same as /api/v2/org/subordinates, but returns a DOT format view,\
+      description: "Same as /api/v3/org/subordinates, but returns a DOT format view,\
         \ DOT reference: [graphviz](https://www.graphviz.org/)"
       operationId: getSubordinatesDot
       parameters:
@@ -5864,7 +6005,7 @@ paths:
       - Organization
       x-accepts:
       - application/json
-  /api/v2/org/owners:
+  /api/v3/org/owners:
     get:
       description: "Get the superior relationships of the current account, including\
         \ direct and indirect owners, by default does not include virtual reported\
@@ -5897,9 +6038,9 @@ paths:
       - Organization
       x-accepts:
       - application/json
-  /api/v2/org/owners/dot:
+  /api/v3/org/owners/dot:
     get:
-      description: "Same as /api/v2/org/owners, but returns a DOT format view, DOT\
+      description: "Same as /api/v3/org/owners, but returns a DOT format view, DOT\
         \ reference: [graphviz](https://www.graphviz.org/)"
       operationId: getOwnersDot
       parameters:
@@ -5924,7 +6065,7 @@ paths:
       - Organization
       x-accepts:
       - application/json
-  /api/v2/chat/{characterUid}:
+  /api/v3/chat/{characterUid}:
     get:
       description: Get default chat id of current user and the character.
       operationId: getDefaultChatId
@@ -5950,7 +6091,7 @@ paths:
       - Chat
       x-accepts:
       - text/plain
-  /api/v2/chat/send/stream/assistant/{chatId}/{assistantUid}:
+  /api/v3/chat/send/stream/assistant/{chatId}/{assistantUid}:
     get:
       description: "Streams assistant suggestions using the versioned Hermes-style\
         \ FreeChat run event contract. run.completed, run.failed or run.cancelled\
@@ -5987,7 +6128,7 @@ paths:
       - Chat
       x-accepts:
       - text/event-stream
-  /api/v2/chat/send/assistant/{chatId}/{assistantUid}:
+  /api/v3/chat/send/assistant/{chatId}/{assistantUid}:
     get:
       description: Send a message to assistant for a new chat message.
       operationId: sendAssistant
@@ -6022,10 +6163,11 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/messages/{chatId}/{limit}:
+  /api/v3/chat/runs/{chatId}/{runId}:
     get:
-      description: List messages of a chat.
-      operationId: listMessages
+      description: "Returns the current durable state, sequence cursor, and result\
+        \ pointer of a chat run."
+      operationId: getChatRunSnapshot
       parameters:
       - description: Chat session identifier
         explode: false
@@ -6036,34 +6178,81 @@ paths:
           minLength: 1
           type: string
         style: simple
-      - description: Messages limit
+      - description: Run identifier
         explode: false
         in: path
-        name: limit
+        name: runId
         required: true
         schema:
-          format: int32
-          type: integer
+          minLength: 1
+          type: string
         style: simple
       responses:
         "200":
           content:
             application/json:
               schema:
-                items:
-                  $ref: "#/components/schemas/ChatMessageRecordDTO"
-                type: array
-                default: null
+                $ref: "#/components/schemas/RunSnapshotDTO"
           description: OK
-      summary: List Chat Messages
+      summary: Get durable chat run snapshot
       tags:
-      - Chat
+      - Chat Runs
       x-accepts:
       - application/json
-  /api/v2/chat/messages/{chatId}/{limit}/{offset}:
+  /api/v3/chat/runs/{chatId}/{runId}/events:
+    get:
+      description: Replays durable checkpoints after afterSeq/Last-Event-ID and tails
+        live deltas via Redis with zero MySQL polling.
+      operationId: streamChatRunEvents
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - description: Run identifier
+        explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: afterSeq
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: false
+        in: header
+        name: Last-Event-ID
+        required: false
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+          description: OK
+      summary: Subscribe to durable chat run v2 SSE stream
+      tags:
+      - Chat Runs
+      x-accepts:
+      - text/event-stream
+  /api/v3/chat/messages/{chatId}/{limit}/{offset}:
     get:
       description: List messages of a chat.
-      operationId: listMessages_1
+      operationId: listMessages
       parameters:
       - description: Chat session identifier
         explode: false
@@ -6107,7 +6296,7 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/messages/{chatId}:
+  /api/v3/chat/messages/{chatId}:
     get:
       description: List messages of a chat.
       operationId: listMessages_2
@@ -6136,10 +6325,10 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/messages/debug/{chatId}/{limit}:
+  /api/v3/chat/messages/{chatId}/{limit}:
     get:
-      description: List debug messages of a chat.
-      operationId: listDebugMessages
+      description: List messages of a chat.
+      operationId: listMessages_1
       parameters:
       - description: Chat session identifier
         explode: false
@@ -6169,15 +6358,44 @@ paths:
                 type: array
                 default: null
           description: OK
+      summary: List Chat Messages
+      tags:
+      - Chat
+      x-accepts:
+      - application/json
+  /api/v3/chat/messages/debug/{chatId}:
+    get:
+      description: List debug messages of a chat.
+      operationId: listDebugMessages_2
+      parameters:
+      - description: Chat session identifier
+        explode: false
+        in: path
+        name: chatId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/ChatMessageRecordDTO"
+                type: array
+                default: null
+          description: OK
       summary: List Chat Debug Messages
       tags:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/messages/debug/{chatId}/{limit}/{offset}:
+  /api/v3/chat/messages/debug/{chatId}/{limit}/{offset}:
     get:
       description: List debug messages of a chat.
-      operationId: listDebugMessages_1
+      operationId: listDebugMessages
       parameters:
       - description: Chat session identifier
         explode: false
@@ -6221,10 +6439,10 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/messages/debug/{chatId}:
+  /api/v3/chat/messages/debug/{chatId}/{limit}:
     get:
       description: List debug messages of a chat.
-      operationId: listDebugMessages_2
+      operationId: listDebugMessages_1
       parameters:
       - description: Chat session identifier
         explode: false
@@ -6234,6 +6452,15 @@ paths:
         schema:
           minLength: 1
           type: string
+        style: simple
+      - description: Messages limit
+        explode: false
+        in: path
+        name: limit
+        required: true
+        schema:
+          format: int32
+          type: integer
         style: simple
       responses:
         "200":
@@ -6250,7 +6477,7 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/chat/memory/usage/{chatId}:
+  /api/v3/chat/memory/usage/{chatId}:
     get:
       description: Get memory usage of a chat.
       operationId: getMemoryUsage
@@ -6276,36 +6503,57 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/character/voices/{characterBackendId}:
+  /api/v3/chat/live/{chatId}/{liveId}/events:
     get:
-      description: List voices of the character.
-      operationId: listCharacterVoices
+      description: Streams Live application metadata events (including live.quota_warning
+        and live.quota_exhausted). Never forwards credentials or raw media.
+      operationId: streamLiveEvents
       parameters:
-      - description: The characterBackendId
+      - description: Chat session identifier
         explode: false
         in: path
-        name: characterBackendId
+        name: chatId
         required: true
         schema:
           minLength: 1
           type: string
         style: simple
+      - description: Live session identifier
+        explode: false
+        in: path
+        name: liveId
+        required: true
+        schema:
+          minLength: 1
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: afterSeq
+        required: false
+        schema:
+          type: string
+        style: form
+      - explode: false
+        in: header
+        name: Last-Event-ID
+        required: false
+        schema:
+          type: string
+        style: simple
       responses:
         "200":
           content:
-            application/json:
+            text/event-stream:
               schema:
-                items:
-                  type: string
-                type: array
-                default: null
+                $ref: "#/components/schemas/SseEmitter"
           description: OK
-      summary: List Character Voices
+      summary: Subscribe to Live metadata events
       tags:
-      - Character
+      - Live Chat
       x-accepts:
-      - application/json
-  /api/v2/character/videos/{characterUid}:
+      - text/event-stream
+  /api/v3/character/videos/{characterUid}:
     get:
       description: List videos of the character.
       operationId: listCharacterVideos
@@ -6334,7 +6582,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/summary/{characterId}:
+  /api/v3/character/summary/{characterId}:
     get:
       description: Get character summary information.
       operationId: getCharacterSummary
@@ -6362,7 +6610,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/pictures/{characterUid}:
+  /api/v3/character/pictures/{characterUid}:
     get:
       description: List pictures of the character.
       operationId: listCharacterPictures
@@ -6391,7 +6639,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/export/{characterId}:
+  /api/v3/character/export/{characterId}:
     get:
       description: "Export character configuration in tar.gz format, including settings,\
         \ documents and pictures. Missing knowledge source documents return HTTP 409\
@@ -6441,7 +6689,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/exists/name/{name}:
+  /api/v3/character/exists/name/{name}:
     get:
       description: Check if the character name already exists.
       operationId: existsCharacterName
@@ -6467,7 +6715,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/documents/{characterUid}:
+  /api/v3/character/documents/{characterUid}:
     get:
       description: List documents of the character.
       operationId: listCharacterDocuments
@@ -6496,7 +6744,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/details/{characterId}:
+  /api/v3/character/details/{characterId}:
     get:
       description: Get character detailed information.
       operationId: getCharacterDetails
@@ -6524,7 +6772,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/create/name/{desired}:
+  /api/v3/character/create/name/{desired}:
     get:
       description: Create a new character name starting with a desired name.
       operationId: newCharacterName
@@ -6550,7 +6798,7 @@ paths:
       - Character
       x-accepts:
       - text/plain
-  /api/v2/character/backends/{characterUid}:
+  /api/v3/character/backends/{characterUid}:
     get:
       description: List character backends.
       operationId: listCharacterBackends
@@ -6579,7 +6827,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/backend/ids/{characterUid}:
+  /api/v3/character/backend/ids/{characterUid}:
     get:
       description: List character backend identifiers.
       operationId: listCharacterBackendIds
@@ -6608,7 +6856,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/backend/default/{characterUid}:
+  /api/v3/character/backend/default/{characterUid}:
     get:
       description: Get the default backend configuration.
       operationId: getDefaultCharacterBackend
@@ -6634,7 +6882,36 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/ai/apikeys/{provider}:
+  /api/v3/ai/live/capabilities:
+    get:
+      description: "Returns registered ModelType.LIVE models, voice options with language\
+        \ tags, speechEagerness options, video/screen support flags, and default baseUrl."
+      operationId: listLiveCapabilities
+      parameters:
+      - description: Optional provider filter
+        explode: true
+        in: query
+        name: provider
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/LiveModelCapabilityDTO"
+                type: array
+                default: null
+          description: OK
+      summary: List Realtime Live Model Capabilities
+      tags:
+      - AI Service
+      x-accepts:
+      - application/json
+  /api/v3/ai/apikeys/{provider}:
     get:
       description: List all credential information of the model provider.
       operationId: listAiApiKeys
@@ -6663,7 +6940,7 @@ paths:
       - AI Service
       x-accepts:
       - application/json
-  /api/v2/ai/apikey/{id}:
+  /api/v3/ai/apikey/{id}:
     delete:
       description: Delete the credential information of the model provider.
       operationId: deleteAiApiKey
@@ -6718,7 +6995,7 @@ paths:
       - AI Service
       x-accepts:
       - application/json
-  /api/v2/agent/summary/{agentId}:
+  /api/v3/agent/summary/{agentId}:
     get:
       description: Get agent summary information.
       operationId: getAgentSummary
@@ -6746,7 +7023,7 @@ paths:
       - Agent
       x-accepts:
       - application/json
-  /api/v2/agent/details/{agentId}:
+  /api/v3/agent/details/{agentId}:
     get:
       description: Get agent detailed information.
       operationId: getAgentDetails
@@ -6774,7 +7051,7 @@ paths:
       - Agent
       x-accepts:
       - application/json
-  /api/v2/admin/users/{pageSize}/{pageNum}:
+  /api/v3/admin/users/{pageSize}/{pageNum}:
     get:
       description: "Return user information by page, return the pageNum page, up to\
         \ pageSize user information."
@@ -6813,11 +7090,11 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/users:
+  /api/v3/admin/users:
     get:
       description: "Return user information by page, return the pageNum page, up to\
         \ pageSize user information."
-      operationId: listUsers_1
+      operationId: listUsers_2
       parameters: []
       responses:
         "200":
@@ -6834,11 +7111,11 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/users/{pageSize}:
+  /api/v3/admin/users/{pageSize}:
     get:
       description: "Return user information by page, return the pageNum page, up to\
         \ pageSize user information."
-      operationId: listUsers_2
+      operationId: listUsers_1
       parameters:
       - description: Maximum quantity
         explode: false
@@ -6864,7 +7141,7 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/user/{username}:
+  /api/v3/admin/user/{username}:
     delete:
       description: Delete user by username.
       operationId: deleteUser
@@ -6915,7 +7192,7 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/tokenBy/{token}:
+  /api/v3/admin/tokenBy/{token}:
     get:
       description: Get the detailed user information corresponding to the API Token.
       operationId: getUserByToken
@@ -6941,7 +7218,7 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/token/{username}:
+  /api/v3/admin/token/{username}:
     get:
       description: Get the list of API Tokens of the user.
       operationId: listTokensOfUser
@@ -6970,7 +7247,7 @@ paths:
       - Account Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/encryption/encrypt/{text}:
+  /api/v3/admin/encryption/encrypt/{text}:
     get:
       description: Encrypt a piece of text with the built-in key.
       operationId: encryptText
@@ -6996,7 +7273,7 @@ paths:
       - Encryption Manager (for admin)
       x-accepts:
       - text/plain
-  /api/v2/admin/chat/tg/{backendId}/{tgChatId}:
+  /api/v3/admin/chat/tg/{backendId}/{tgChatId}:
     get:
       description: "Look up the FreeChat chat_id bound to a Telegram (backend, tg_chat_id)\
         \ pair."
@@ -7032,7 +7309,7 @@ paths:
       - Telegram Manager (for admin)
       x-accepts:
       - text/plain
-  /api/v2/admin/chat/tg/messages/{chatId}:
+  /api/v3/admin/chat/tg/messages/{chatId}:
     get:
       description: "List Telegram messages recorded against the given tg_chat.chat_id,\
         \ newest first."
@@ -7080,7 +7357,7 @@ paths:
       - Telegram Manager (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/app/meta:
+  /api/v3/admin/app/meta:
     get:
       description: Get application information to accurately locate the corresponding
         project version.
@@ -7097,7 +7374,7 @@ paths:
       - App Meta (for admin)
       x-accepts:
       - application/json
-  /api/v2/admin/app/configs/default:
+  /api/v3/admin/app/configs/default:
     get:
       description: Get default configuration information of the application.
       operationId: getDefaultConfig
@@ -7113,7 +7390,7 @@ paths:
       - App Config (for admin)
       x-accepts:
       - text/plain
-  /api/v2/account/tokens:
+  /api/v3/account/tokens:
     get:
       description: List currently valid tokens.
       operationId: listTokens
@@ -7132,7 +7409,7 @@ paths:
       - Account
       x-accepts:
       - application/json
-  /api/v2/account/basic/{username}:
+  /api/v3/account/basic/{username}:
     get:
       description: "Return user basic information, including: username, nickname,\
         \ avatar link."
@@ -7158,7 +7435,7 @@ paths:
       - Account
       x-accepts:
       - application/json
-  /api/v2/account/basic:
+  /api/v3/account/basic:
     get:
       description: "Return user basic information, including: username, nickname,\
         \ avatar link."
@@ -7176,7 +7453,7 @@ paths:
       - Account
       x-accepts:
       - application/json
-  /api/v2/prompt/name/{name}:
+  /api/v3/prompt/name/{name}:
     delete:
       description: Delete prompt by name. return the list of successfully deleted
         promptIds.
@@ -7207,7 +7484,7 @@ paths:
       - Prompt
       x-accepts:
       - application/json
-  /api/v2/chat/memory/{chatId}:
+  /api/v3/chat/memory/{chatId}:
     delete:
       description: Clear memory of the chat session.
       operationId: clearMemory
@@ -7236,42 +7513,7 @@ paths:
       - Chat
       x-accepts:
       - application/json
-  /api/v2/character/voice/{characterBackendId}/{key}:
-    delete:
-      description: Delete a voice of the character by key.
-      operationId: deleteCharacterVoice
-      parameters:
-      - description: The characterBackendId
-        explode: false
-        in: path
-        name: characterBackendId
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      - description: Voice key
-        explode: false
-        in: path
-        name: key
-        required: true
-        schema:
-          minLength: 1
-          type: string
-        style: simple
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                type: boolean
-          description: OK
-      summary: Delete Character Voice
-      tags:
-      - Character
-      x-accepts:
-      - application/json
-  /api/v2/character/video/{key}:
+  /api/v3/character/video/{key}:
     delete:
       description: Delete a video of the character by key.
       operationId: deleteCharacterVideo
@@ -7297,7 +7539,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/uid/{characterUid}:
+  /api/v3/character/uid/{characterUid}:
     delete:
       description: Delete character by uid. return the list of successfully deleted
         characterIds.
@@ -7328,7 +7570,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/picture/{key}:
+  /api/v3/character/picture/{key}:
     delete:
       description: Delete a picture of the character by key.
       operationId: deleteCharacterPicture
@@ -7354,7 +7596,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/name/{name}:
+  /api/v3/character/name/{name}:
     delete:
       description: Delete character by name. return the list of successfully deleted
         characterIds.
@@ -7385,7 +7627,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/character/document/{key}:
+  /api/v3/character/document/{key}:
     delete:
       description: Delete a document of the character by key.
       operationId: deleteCharacterDocument
@@ -7411,7 +7653,7 @@ paths:
       - Character
       x-accepts:
       - application/json
-  /api/v2/agent/batch/delete:
+  /api/v3/agent/batch/delete:
     delete:
       description: "Delete multiple agents. Ensure transactionality, return the list\
         \ of successfully deleted agentId."
@@ -7936,6 +8178,10 @@ components:
         backendId: backendId
         apiKeyName: apiKeyName
         apiKeyValue: apiKeyValue
+        liveApiKeyName: liveApiKeyName
+        liveApiKeyValue: liveApiKeyValue
+        imageApiKeyName: imageApiKeyName
+        imageApiKeyValue: imageApiKeyValue
         ext: ext
         gmtRead: 2000-01-23T04:56:07.000+00:00
       properties:
@@ -7963,6 +8209,18 @@ components:
         apiKeyValue:
           description: API-KEY value
           type: string
+        liveApiKeyName:
+          description: Live API-KEY name for chatter BYOK
+          type: string
+        liveApiKeyValue:
+          description: Live API-KEY value for chatter BYOK
+          type: string
+        imageApiKeyName:
+          description: Image model API-KEY name for chatter BYOK
+          type: string
+        imageApiKeyValue:
+          description: Image model API-KEY value for chatter BYOK
+          type: string
         ext:
           description: Extra info for this session
           type: string
@@ -7972,6 +8230,57 @@ components:
           type: string
       required:
       - characterUid
+    TaskRetargetDTO:
+      description: Retarget an active background task with optimistic targetVersion
+        fencing
+      example:
+        expectedTargetVersion: 0
+        goal: goal
+      properties:
+        expectedTargetVersion:
+          description: Expected current targetVersion
+          exclusiveMinimum: true
+          format: int64
+          minimum: 0
+          type: integer
+        goal:
+          description: Updated task goal
+          maxLength: 8192
+          minLength: 0
+          type: string
+      required:
+      - expectedTargetVersion
+      - goal
+    TaskDTO:
+      description: Detached background task snapshot (HTTP 202)
+      example:
+        runId: runId
+        chatId: chatId
+        generation: 0
+        state: state
+        phase: phase
+        targetVersion: 6
+        lastSeq: lastSeq
+        created: true
+      properties:
+        runId:
+          type: string
+        chatId:
+          type: string
+        generation:
+          format: int64
+          type: integer
+        state:
+          type: string
+        phase:
+          type: string
+        targetVersion:
+          format: int64
+          type: integer
+        lastSeq:
+          type: string
+        created:
+          type: boolean
     CharacterUpdateDTO:
       description: Request data for updating character information
       example:
@@ -8084,11 +8393,14 @@ components:
         initQuota: 5
         quotaType: quotaType
         enableAlbumTool: true
-        enableTts: true
-        ttsSpeakerIdx: ttsSpeakerIdx
-        ttsSpeakerWav: ttsSpeakerWav
-        ttsSpeakerType: ttsSpeakerType
-        tgBotId: 5
+        enableLive: true
+        liveModelId: liveModelId
+        liveApiKeyName: liveApiKeyName
+        liveApiKeyValue: liveApiKeyValue
+        liveParams: liveParams
+        liveInitQuota: 5
+        liveQuotaType: liveQuotaType
+        tgBotId: 2
         tgBotToken: tgBotToken
       properties:
         isDefault:
@@ -8148,18 +8460,28 @@ components:
         enableAlbumTool:
           description: Enable character album image retrieval tool
           type: boolean
-        enableTts:
-          description: Enable character tts feature
+        enableLive:
+          description: Enable realtime voice/video Live feature
           type: boolean
-        ttsSpeakerIdx:
-          description: Character's speaker idx for tts
+        liveModelId:
+          description: Realtime Live model identifier (ModelType.LIVE)
           type: string
-        ttsSpeakerWav:
-          description: Character's speaker sample for tts
+        liveApiKeyName:
+          description: Api key name for realtime Live model
           type: string
-        ttsSpeakerType:
-          description: "Character's speaker type for tts: idx | wav"
-          pattern: idx|wav
+        liveApiKeyValue:
+          description: Api key value for realtime Live model
+          type: string
+        liveParams:
+          description: Controlled parameters JSON for realtime Live model
+          type: string
+        liveInitQuota:
+          description: Initial Live trial quota in seconds when opening a chat
+          format: int64
+          type: integer
+        liveQuotaType:
+          description: "Live quota type: seconds | none (not limited)"
+          pattern: seconds|none
           type: string
         tgBotId:
           description: Telegram-assigned bot id (parsed from token prefix; derived
@@ -8579,7 +8901,7 @@ components:
           description: Model description
           type: string
         provider:
-          description: "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope\
+          description: "Model provider: hugging_face | open_ai | google_ai | dash_scope\
             \ | ollama | unknown"
           type: string
         type:
@@ -8779,6 +9101,8 @@ components:
         - tags
         - tags
         telegramUrl: telegramUrl
+        isLiveEnabled: true
+        liveVideoEnabled: true
       properties:
         requestId:
           description: Request identifier
@@ -8855,6 +9179,14 @@ components:
         telegramUrl:
           description: Telegram URL
           type: string
+        isLiveEnabled:
+          description: Whether the character's default backend enables realtime Live
+            voice calls
+          type: boolean
+        liveVideoEnabled:
+          description: Whether the character's default backend enables realtime Live
+            video calls
+          type: boolean
     PromptCreateDTO:
       description: Request data for creating new prompt information
       example:
@@ -9579,6 +9911,10 @@ components:
         backendId: backendId
         apiKeyName: apiKeyName
         apiKeyValue: apiKeyValue
+        liveApiKeyName: liveApiKeyName
+        liveApiKeyValue: liveApiKeyValue
+        imageApiKeyName: imageApiKeyName
+        imageApiKeyValue: imageApiKeyValue
         ext: ext
       properties:
         userNickname:
@@ -9605,11 +9941,365 @@ components:
         apiKeyValue:
           description: API-KEY value
           type: string
+        liveApiKeyName:
+          description: Live API-KEY name for chatter BYOK
+          type: string
+        liveApiKeyValue:
+          description: Live API-KEY value for chatter BYOK
+          type: string
+        imageApiKeyName:
+          description: Image model API-KEY name for chatter BYOK
+          type: string
+        imageApiKeyValue:
+          description: Image model API-KEY value for chatter BYOK
+          type: string
         ext:
           description: Extra info for this session
           type: string
       required:
       - characterUid
+    TaskCreateDTO:
+      description: Create detached background task request
+      example:
+        clientRequestId: clientRequestId
+        goal: goal
+        causalRunId: causalRunId
+      properties:
+        clientRequestId:
+          description: "Idempotency key scoped by (chatId, generation)"
+          maxLength: 64
+          minLength: 0
+          type: string
+        goal:
+          description: Task goal description
+          maxLength: 8192
+          minLength: 0
+          type: string
+        causalRunId:
+          description: Optional causal foreground run UUID
+          maxLength: 36
+          minLength: 0
+          type: string
+      required:
+      - clientRequestId
+      - goal
+    ToolApprovalDecisionDTO:
+      description: Explicit approval/rejection decision for a paused task tool call
+      example:
+        approvalHash: approvalHash
+        approved: true
+      properties:
+        approvalHash:
+          description: "SHA-256 approval hash binding tool arguments, identity, and\
+            \ expiry"
+          maxLength: 64
+          minLength: 64
+          type: string
+        approved:
+          description: "true to approve, false to reject"
+          type: boolean
+      required:
+      - approvalHash
+      - approved
+    ToolApprovalDTO:
+      description: Tool approval decision result
+      example:
+        toolCallId: toolCallId
+        runId: runId
+        targetVersion: 0
+        approvalState: approvalState
+        toolCallState: toolCallState
+        runResumed: true
+      properties:
+        toolCallId:
+          type: string
+        runId:
+          type: string
+        targetVersion:
+          format: int64
+          type: integer
+        approvalState:
+          type: string
+        toolCallState:
+          type: string
+        runResumed:
+          type: boolean
+    RunCreateDTO:
+      description: Durable v3 chat run creation request
+      example:
+        clientRequestId: clientRequestId
+        message: ""
+      properties:
+        clientRequestId:
+          description: "Idempotency key scoped by (chatId, generation)"
+          maxLength: 64
+          minLength: 0
+          type: string
+        message:
+          allOf:
+          - $ref: "#/components/schemas/ChatMessageDTO"
+          description: Chat message payload
+      required:
+      - clientRequestId
+      - message
+    RunAdmissionDTO:
+      description: Durable chat run admission response (HTTP 202)
+      example:
+        runId: runId
+        chatId: chatId
+        generation: 0
+        driver: driver
+        state: state
+        targetVersion: 6
+        lastSeq: lastSeq
+        created: true
+      properties:
+        runId:
+          type: string
+        chatId:
+          type: string
+        generation:
+          format: int64
+          type: integer
+        driver:
+          type: string
+        state:
+          type: string
+        targetVersion:
+          format: int64
+          type: integer
+        lastSeq:
+          description: Latest committed durable event sequence as a decimal string
+          type: string
+        created:
+          type: boolean
+    RunCancelDTO:
+      description: Cooperative run cancellation request
+      example:
+        expectedTargetVersion: 0
+      properties:
+        expectedTargetVersion:
+          description: Expected run targetVersion for optimistic fencing
+          exclusiveMinimum: true
+          format: int64
+          minimum: 0
+          type: integer
+    RunSnapshotDTO:
+      description: Durable chat run snapshot
+      example:
+        runId: runId
+        chatId: chatId
+        generation: 0
+        driver: driver
+        state: state
+        phase: phase
+        targetVersion: 6
+        lastSeq: lastSeq
+        resultMessageId: 1
+        errorCode: errorCode
+        streamBufferUnavailable: true
+        completedAtMs: 5
+      properties:
+        runId:
+          type: string
+        chatId:
+          type: string
+        generation:
+          format: int64
+          type: integer
+        driver:
+          type: string
+        state:
+          type: string
+        phase:
+          type: string
+        targetVersion:
+          format: int64
+          type: integer
+        lastSeq:
+          description: Latest committed durable event sequence as a decimal string
+          type: string
+        resultMessageId:
+          format: int64
+          type: integer
+        errorCode:
+          type: string
+        streamBufferUnavailable:
+          type: boolean
+        completedAtMs:
+          format: int64
+          type: integer
+    LiveAdmissionRequestDTO:
+      description: Request to admit and connect a realtime Live session
+      example:
+        clientRequestId: clientRequestId
+        consentVersion: consentVersion
+        mode: mode
+        offerSdp: offerSdp
+        audioInput: true
+        videoInput: true
+        screenInput: true
+      properties:
+        clientRequestId:
+          description: Idempotent client request identifier
+          maxLength: 64
+          minLength: 0
+          type: string
+        consentVersion:
+          description: User media consent version
+          maxLength: 64
+          minLength: 0
+          type: string
+        mode:
+          description: "Requested mode: audio | video | screen"
+          type: string
+        offerSdp:
+          description: WebRTC offer SDP from browser
+          type: string
+        audioInput:
+          description: Enable audio input (default true)
+          type: boolean
+        videoInput:
+          description: Enable camera video input
+          type: boolean
+        screenInput:
+          description: Enable screen share input
+          type: boolean
+      required:
+      - clientRequestId
+      - consentVersion
+    LiveAdmissionDTO:
+      description: Admitted realtime Live session and short-lived connection material
+        (never contains long-lived API keys)
+      example:
+        liveId: liveId
+        runId: runId
+        chatId: chatId
+        generation: 0
+        connectionGeneration: 6
+        provider: provider
+        modelId: modelId
+        state: state
+        billingMode: billingMode
+        reservedSliceSeconds: 1.4658129805029452
+        deadline: 2000-01-23T04:56:07.000+00:00
+        answerSdp: answerSdp
+        ephemeralToken: ephemeralToken
+        wsUrl: wsUrl
+        sessionConfig:
+          key: ""
+        tokenExpiresAt: 2000-01-23T04:56:07.000+00:00
+        sidebandActive: true
+        reused: true
+      properties:
+        liveId:
+          type: string
+        runId:
+          type: string
+        chatId:
+          type: string
+        generation:
+          format: int64
+          type: integer
+        connectionGeneration:
+          format: int64
+          type: integer
+        provider:
+          type: string
+        modelId:
+          type: string
+        state:
+          type: string
+        billingMode:
+          type: string
+        reservedSliceSeconds:
+          type: number
+        deadline:
+          format: date-time
+          type: string
+        answerSdp:
+          type: string
+        ephemeralToken:
+          type: string
+        wsUrl:
+          type: string
+        sessionConfig:
+          additionalProperties:
+            nullable: true
+          type: object
+        tokenExpiresAt:
+          format: date-time
+          type: string
+        sidebandActive:
+          type: boolean
+        reused:
+          type: boolean
+    LiveControlRequestDTO:
+      description: Independent realtime Live control command
+      example:
+        commandId: commandId
+        connectionGeneration: 0
+        action: action
+        enabled: true
+        targetTaskRunId: targetTaskRunId
+        expectedTargetVersion: 6
+        newGoal: newGoal
+        backgroundPolicy: backgroundPolicy
+      properties:
+        commandId:
+          description: Idempotent command identifier
+          type: string
+        connectionGeneration:
+          description: Expected Live connection generation
+          format: int64
+          type: integer
+        action:
+          description: "Independent action: stopPlayback | cancelTask | modifyTask\
+            \ | mute | video | screen | close"
+          minLength: 1
+          type: string
+        enabled:
+          description: Toggle flag for mute / video / screen
+          type: boolean
+        targetTaskRunId:
+          description: Target background task runId for cancelTask / modifyTask /
+            close(CANCEL)
+          type: string
+        expectedTargetVersion:
+          description: Expected targetVersion for cancelTask / modifyTask
+          format: int64
+          type: integer
+        newGoal:
+          description: New goal text for modifyTask
+          type: string
+        backgroundPolicy:
+          description: "Background task policy on close: CONTINUE | CANCEL"
+          type: string
+      required:
+      - action
+    LiveControlAckDTO:
+      description: Live control command acknowledgement
+      example:
+        liveId: liveId
+        connectionGeneration: 0
+        action: action
+        accepted: true
+        state: state
+        detail: detail
+      properties:
+        liveId:
+          type: string
+        connectionGeneration:
+          format: int64
+          type: integer
+        action:
+          type: string
+        accepted:
+          type: boolean
+        state:
+          type: string
+        detail:
+          type: string
     CharacterCreateDTO:
       description: Request data for creating new character information
       example:
@@ -9746,11 +10436,14 @@ components:
         initQuota: 7
         quotaType: quotaType
         enableAlbumTool: true
-        enableTts: true
-        ttsSpeakerIdx: ttsSpeakerIdx
-        ttsSpeakerWav: ttsSpeakerWav
-        ttsSpeakerType: ttsSpeakerType
-        tgBotId: 9
+        enableLive: true
+        liveModelId: liveModelId
+        liveApiKeyName: liveApiKeyName
+        liveApiKeyValue: liveApiKeyValue
+        liveParams: liveParams
+        liveInitQuota: 9
+        liveQuotaType: liveQuotaType
+        tgBotId: 3
         tgBotToken: tgBotToken
         tgBotUsername: tgBotUsername
         tgBotLink: tgBotLink
@@ -9828,17 +10521,27 @@ components:
         enableAlbumTool:
           description: Enable character album image retrieval tool
           type: boolean
-        enableTts:
-          description: Enable character tts feature
+        enableLive:
+          description: Enable realtime voice/video Live feature
           type: boolean
-        ttsSpeakerIdx:
-          description: Character's speaker idx for tts
+        liveModelId:
+          description: Realtime Live model identifier
           type: string
-        ttsSpeakerWav:
-          description: Character's speaker sample for tts
+        liveApiKeyName:
+          description: Api key name for realtime Live model
           type: string
-        ttsSpeakerType:
-          description: "Character's speaker type for tts: idx | wav"
+        liveApiKeyValue:
+          description: Masked api key value for realtime Live model
+          type: string
+        liveParams:
+          description: Controlled parameters JSON for realtime Live model
+          type: string
+        liveInitQuota:
+          description: Initial Live trial quota in seconds
+          format: int64
+          type: integer
+        liveQuotaType:
+          description: "Live quota type: seconds | none"
           type: string
         tgBotId:
           description: Telegram-assigned bot id
@@ -9882,6 +10585,8 @@ components:
         - tags
         - tags
         telegramUrl: telegramUrl
+        isLiveEnabled: true
+        liveVideoEnabled: true
         profile: profile
         chatStyle: chatStyle
         chatExample: chatExample
@@ -9910,11 +10615,14 @@ components:
           initQuota: 7
           quotaType: quotaType
           enableAlbumTool: true
-          enableTts: true
-          ttsSpeakerIdx: ttsSpeakerIdx
-          ttsSpeakerWav: ttsSpeakerWav
-          ttsSpeakerType: ttsSpeakerType
-          tgBotId: 9
+          enableLive: true
+          liveModelId: liveModelId
+          liveApiKeyName: liveApiKeyName
+          liveApiKeyValue: liveApiKeyValue
+          liveParams: liveParams
+          liveInitQuota: 9
+          liveQuotaType: liveQuotaType
+          tgBotId: 3
           tgBotToken: tgBotToken
           tgBotUsername: tgBotUsername
           tgBotLink: tgBotLink
@@ -9940,11 +10648,14 @@ components:
           initQuota: 7
           quotaType: quotaType
           enableAlbumTool: true
-          enableTts: true
-          ttsSpeakerIdx: ttsSpeakerIdx
-          ttsSpeakerWav: ttsSpeakerWav
-          ttsSpeakerType: ttsSpeakerType
-          tgBotId: 9
+          enableLive: true
+          liveModelId: liveModelId
+          liveApiKeyName: liveApiKeyName
+          liveApiKeyValue: liveApiKeyValue
+          liveParams: liveParams
+          liveInitQuota: 9
+          liveQuotaType: liveQuotaType
+          tgBotId: 3
           tgBotToken: tgBotToken
           tgBotUsername: tgBotUsername
           tgBotLink: tgBotLink
@@ -10024,6 +10735,14 @@ components:
         telegramUrl:
           description: Telegram URL
           type: string
+        isLiveEnabled:
+          description: Whether the character's default backend enables realtime Live
+            voice calls
+          type: boolean
+        liveVideoEnabled:
+          description: Whether the character's default backend enables realtime Live
+            video calls
+          type: boolean
         profile:
           description: Character profile
           type: string
@@ -10057,9 +10776,9 @@ components:
           description: Credential name
           type: string
         provider:
-          description: "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope\
+          description: "Model provider: hugging_face | open_ai | google_ai | dash_scope\
             \ | ollama | unknown"
-          pattern: hugging_face|open_ai|azure_open_ai|dash_scope|ollama|unknown
+          pattern: hugging_face|open_ai|google_ai|dash_scope|ollama|unknown
           type: string
         token:
           description: Credential content
@@ -10418,7 +11137,6 @@ components:
         draft:
           description: Draft content
           type: string
-    StreamingResponseBody: {}
     SkillSummaryDTO:
       description: "An installed, private, prompt-only skill"
       example:
@@ -10782,6 +11500,8 @@ components:
         - tags
         - tags
         telegramUrl: telegramUrl
+        isLiveEnabled: true
+        liveVideoEnabled: true
         viewCount: 5
         referCount: 5
         recommendCount: 2
@@ -10863,6 +11583,14 @@ components:
         telegramUrl:
           description: Telegram URL
           type: string
+        isLiveEnabled:
+          description: Whether the character's default backend enables realtime Live
+            voice calls
+          type: boolean
+        liveVideoEnabled:
+          description: Whether the character's default backend enables realtime Live
+            video calls
+          type: boolean
         viewCount:
           description: View count
           format: int64
@@ -11112,6 +11840,25 @@ components:
         quotaType:
           description: "Quota type: messages | tokens | none (not limited)"
           type: string
+        liveApiKeyName:
+          description: Live API-KEY name for chatter BYOK
+          type: string
+        liveApiKeyValue:
+          description: Masked Live API-KEY value for chatter BYOK
+          type: string
+        liveQuota:
+          description: Live trial quota of this chat in seconds
+          format: int64
+          type: integer
+        liveQuotaType:
+          description: "Live quota type: seconds | none"
+          type: string
+        imageApiKeyName:
+          description: Image model API-KEY name for chatter BYOK
+          type: string
+        imageApiKeyValue:
+          description: Masked Image model API-KEY value for chatter BYOK
+          type: string
         ext:
           description: Extra info for this session
           type: string
@@ -11146,7 +11893,14 @@ components:
         senderStatus: senderStatus
         isDebugEnabled: true
         isCustomizedApiKeyEnabled: true
-        isTtsEnabled: true
+        isLiveEnabled: true
+        liveProvider: liveProvider
+        liveVideoEnabled: true
+        liveScreenEnabled: true
+        isCustomizedLiveApiKeyEnabled: true
+        isImageEnabled: true
+        imageProvider: imageProvider
+        isCustomizedImageApiKeyEnabled: true
       properties:
         context:
           allOf:
@@ -11157,9 +11911,9 @@ components:
           - $ref: "#/components/schemas/CharacterSummaryDTO"
           description: Character summary info
         provider:
-          description: "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope\
+          description: "Model provider: hugging_face | open_ai | google_ai | dash_scope\
             \ | ollama | unknown"
-          pattern: hugging_face|open_ai|azure_open_ai|dash_scope|ollama|unknown
+          pattern: hugging_face|open_ai|google_ai|dash_scope|ollama|unknown
           type: string
         latestMessageRecord:
           allOf:
@@ -11179,14 +11933,36 @@ components:
         isCustomizedApiKeyEnabled:
           description: Is it possible to customize api-key
           type: boolean
-        isTtsEnabled:
-          description: Enable character tts feature or not
+        isLiveEnabled:
+          description: Enable realtime Live voice/video feature or not
+          type: boolean
+        liveProvider:
+          description: Realtime Live model provider (read-only; never exposes secrets)
+          type: string
+        liveVideoEnabled:
+          description: Whether realtime Live video input is enabled on this backend
+          type: boolean
+        liveScreenEnabled:
+          description: Whether realtime Live screen share is enabled on this backend
+          type: boolean
+        isCustomizedLiveApiKeyEnabled:
+          description: Whether chatter can supply their own Live API Key (BYOK)
+          type: boolean
+        isImageEnabled:
+          description: Enable image generation model or not
+          type: boolean
+        imageProvider:
+          description: Image generation model provider (read-only; never exposes secrets)
+          type: string
+        isCustomizedImageApiKeyEnabled:
+          description: Whether chatter can supply their own Image API Key (BYOK)
           type: boolean
     MemoryUsageDTO:
       description: Memory usage information
       example:
         messageUsage: 0
         tokenUsage: ""
+        liveUsageSeconds: 6.027456183070403
         requestId: requestId
       properties:
         messageUsage:
@@ -11197,8 +11973,107 @@ components:
           allOf:
           - $ref: "#/components/schemas/TokenUsageDTO"
           description: Token usage information
+        liveUsageSeconds:
+          description: Realtime Live usage in seconds for this chat
+          type: number
         requestId:
           description: Request identifier
+          type: string
+    LiveModelCapabilityDTO:
+      description: Realtime Live model capability descriptor
+      example:
+        modelId: modelId
+        provider: provider
+        name: name
+        type: type
+        defaultBaseUrl: defaultBaseUrl
+        supportsAudioInput: true
+        supportsVideoInput: true
+        supportsScreenShare: true
+        supportsClientDelegation: true
+        voices:
+        - id: id
+          name: name
+          languages:
+          - languages
+          - languages
+          description: description
+        - id: id
+          name: name
+          languages:
+          - languages
+          - languages
+          description: description
+        speechEagernessOptions:
+        - speechEagernessOptions
+        - speechEagernessOptions
+        defaultVoice: defaultVoice
+        defaultSpeechEagerness: defaultSpeechEagerness
+      properties:
+        modelId:
+          description: Model identifier (ModelType.LIVE)
+          type: string
+        provider:
+          description: Model provider
+          type: string
+        name:
+          description: Model display name
+          type: string
+        type:
+          description: Model type (live)
+          type: string
+        defaultBaseUrl:
+          description: Default HTTPS API baseUrl for this provider
+          type: string
+        supportsAudioInput:
+          description: Whether audio input is supported
+          type: boolean
+        supportsVideoInput:
+          description: Whether camera video input is supported
+          type: boolean
+        supportsScreenShare:
+          description: Whether screen share input is supported
+          type: boolean
+        supportsClientDelegation:
+          description: Whether client delegation is supported
+          type: boolean
+        voices:
+          description: Available voices with language tags
+          items:
+            $ref: "#/components/schemas/VoiceOptionDTO"
+          type: array
+          default: null
+        speechEagernessOptions:
+          description: "Supported speechEagerness options: low | medium | high"
+          items:
+            type: string
+          type: array
+          default: null
+        defaultVoice:
+          description: Default voice identifier
+          type: string
+        defaultSpeechEagerness:
+          description: Default speechEagerness
+          type: string
+    VoiceOptionDTO:
+      example:
+        id: id
+        name: name
+        languages:
+        - languages
+        - languages
+        description: description
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        languages:
+          items:
+            type: string
+          type: array
+          default: null
+        description:
           type: string
     AiApiKeyInfoDTO:
       description: Model credential information
@@ -11237,7 +12112,7 @@ components:
           description: Credential name
           type: string
         provider:
-          description: "Model provider: hugging_face | open_ai | azure_open_ai | dash_scope\
+          description: "Model provider: hugging_face | open_ai | google_ai | dash_scope\
             \ | ollama | unknown"
           type: string
         token:
@@ -11399,14 +12274,6 @@ components:
         runningEnv:
           description: Running environment
           type: string
-    uploadCharacterVoice_request:
-      properties:
-        file:
-          description: Character voice
-          format: binary
-          type: string
-      required:
-      - file
     uploadCharacterVideo_request:
       properties:
         file:
