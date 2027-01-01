@@ -155,6 +155,7 @@ export class LiveMediaClient {
   private dashScopeAssistantTextById: Map<string, string> = new Map();
   private dashScopeConnectTimer: number | null = null;
   private dashScopeInitFallbackTimer: number | null = null;
+  private dashScopeVideoAttachTimer: number | null = null;
 
   // Google Gemini WebSocket + Audio state
   private geminiWs: WebSocket | null = null;
@@ -756,10 +757,22 @@ export class LiveMediaClient {
       await this.dashScopeAudioSender.replaceTrack(audioTrack).catch(() => {});
     }
     if (this.videoEnabled && this.dashScopeVideoSender) {
-      const videoTrack = this.localStream?.getVideoTracks()[0] ?? null;
-      if (videoTrack) {
-        await this.dashScopeVideoSender.replaceTrack(videoTrack).catch(() => {});
+      // DashScope WebRTC rejects video frames that arrive before the first audio packet
+      // ("Error append image before append audio."); delay attaching the video track slightly
+      // so initial audio frames reach the gateway first.
+      if (this.dashScopeVideoAttachTimer !== null) {
+        window.clearTimeout(this.dashScopeVideoAttachTimer);
       }
+      this.dashScopeVideoAttachTimer = window.setTimeout(() => {
+        this.dashScopeVideoAttachTimer = null;
+        if (this.disposed || !this.videoEnabled || !this.dashScopeVideoSender) {
+          return;
+        }
+        const videoTrack = this.localStream?.getVideoTracks()[0] ?? null;
+        if (videoTrack) {
+          void this.dashScopeVideoSender.replaceTrack(videoTrack).catch(() => {});
+        }
+      }, 400);
     }
     if (!this.disposed) {
       this.setPhase('connected');
@@ -824,14 +837,6 @@ export class LiveMediaClient {
           );
         }
       } else if (type === 'error') {
-        if (this.dashScopeConnectTimer !== null) {
-          window.clearTimeout(this.dashScopeConnectTimer);
-          this.dashScopeConnectTimer = null;
-        }
-        if (this.dashScopeInitFallbackTimer !== null) {
-          window.clearTimeout(this.dashScopeInitFallbackTimer);
-          this.dashScopeInitFallbackTimer = null;
-        }
         const errObj = msg.error as
           | { code?: string; message?: string }
           | undefined;
@@ -840,6 +845,21 @@ export class LiveMediaClient {
           (typeof msg.message === 'string'
             ? msg.message
             : 'DashScope realtime session error');
+        // DashScope's WebRTC-to-Realtime bridge emits a non-fatal protocol warning whenever
+        // a video RTP frame arrives while the server-side audio buffer is empty (at startup,
+        // during mute, or between turns). The WebRTC session remains healthy, so do not
+        // flip the call UI into an error state.
+        if (/append image before append audio/i.test(errMsg)) {
+          return;
+        }
+        if (this.dashScopeConnectTimer !== null) {
+          window.clearTimeout(this.dashScopeConnectTimer);
+          this.dashScopeConnectTimer = null;
+        }
+        if (this.dashScopeInitFallbackTimer !== null) {
+          window.clearTimeout(this.dashScopeInitFallbackTimer);
+          this.dashScopeInitFallbackTimer = null;
+        }
         this.emitError(errObj?.code || 'LIVE_PROVIDER_ERROR', errMsg);
       } else if (
         type === 'conversation.item.input_audio_transcription.delta'
@@ -1738,6 +1758,10 @@ export class LiveMediaClient {
       return true;
     } else {
       this.videoEnabled = false;
+      if (this.dashScopeVideoAttachTimer !== null) {
+        window.clearTimeout(this.dashScopeVideoAttachTimer);
+        this.dashScopeVideoAttachTimer = null;
+      }
       if (this.dashScopeVideoSender && !this.screenSharing) {
         await this.dashScopeVideoSender.replaceTrack(null).catch(() => {});
       }
@@ -1873,6 +1897,10 @@ export class LiveMediaClient {
     if (this.dashScopeInitFallbackTimer !== null) {
       window.clearTimeout(this.dashScopeInitFallbackTimer);
       this.dashScopeInitFallbackTimer = null;
+    }
+    if (this.dashScopeVideoAttachTimer !== null) {
+      window.clearTimeout(this.dashScopeVideoAttachTimer);
+      this.dashScopeVideoAttachTimer = null;
     }
     this.dashScopeChannels.forEach((ch) => {
       try {
