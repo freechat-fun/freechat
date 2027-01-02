@@ -76,19 +76,19 @@ class EmotionApiAndTelegramTest {
                 renderer.renderInitialDisplayExplanation(EmotionGuidanceLang.TA));
 
         String zhCard = EmotionCommand.formatEmotionCard(dto, "zh");
-        assertTrue(zhCard.contains("情绪状态"));
+        assertTrue(zhCard.contains("情绪状态 · 冷静克制型"));
         assertTrue(zhCard.contains("多巴胺"));
         assertTrue(zhCard.contains("平和自然"));
         assertTrue(zhCard.contains("轻松开放"));
         assertTrue(zhCard.contains("初识阶段"));
         assertFalse(zhCard.contains("BASELINE_EASY"));
         assertFalse(zhCard.contains("EARLY_ACQUAINTANCE"));
-        assertTrue(zhCard.contains("█████░░░░░ 0.50"));
+        assertTrue(zhCard.contains("█████░░░░░ 0.48"));
         // Explanation stays in character language (Tamil)
         assertTrue(zhCard.contains("தற்போதைய மனநிலை"));
 
         String taCard = EmotionCommand.formatEmotionCard(dto, "ta");
-        assertTrue(taCard.contains("உணர்ச்சி நிலை"));
+        assertTrue(taCard.contains("உணர்ச்சி நிலை · அமைதியான மற்றும் கட்டுப்பாடான"));
         assertTrue(taCard.contains("டோபமைன்"));
         assertFalse(taCard.contains("BASELINE_EASY"));
     }

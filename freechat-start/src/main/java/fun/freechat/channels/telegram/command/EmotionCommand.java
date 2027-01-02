@@ -119,6 +119,10 @@ public class EmotionCommand implements TelegramCommandHandler {
                     default -> "Emotion State";
                 };
         sb.append(title);
+        String profileLabel = localizedRoleProfile(uiLang, dto.getRoleProfileId());
+        if (StringUtils.isNotBlank(profileLabel)) {
+            sb.append(" · ").append(profileLabel);
+        }
         if ("DEGRADED".equals(dto.getStatus())) {
             sb.append(
                     switch (uiLang) {
@@ -154,6 +158,42 @@ public class EmotionCommand implements TelegramCommandHandler {
             sb.append('\n').append(dto.getDisplayExplanation().trim());
         }
         return sb.toString();
+    }
+
+    private static String localizedRoleProfile(String uiLang, String roleProfileId) {
+        if (StringUtils.isBlank(roleProfileId)) {
+            return null;
+        }
+        String canonical = fun.freechat.service.chat.emotion.RoleProfileCatalog.canonicalId(roleProfileId);
+        if (canonical == null) {
+            return null;
+        }
+        return switch (uiLang) {
+            case "zh" ->
+                switch (canonical) {
+                    case "upbeat_extrovert" -> "易怒易喜 / 外放型";
+                    case "slow_burn" -> "慢热深情型";
+                    case "calm_restrained" -> "冷静克制型";
+                    case "sensitive_guarded" -> "敏感记仇型";
+                    default -> null;
+                };
+            case "ta" ->
+                switch (canonical) {
+                    case "upbeat_extrovert" -> "உற்சாகமான மற்றும் வெளிப்படையான";
+                    case "slow_burn" -> "மெதுவாக நெருங்கும் மற்றும் ஆழமான";
+                    case "calm_restrained" -> "அமைதியான மற்றும் கட்டுப்பாடான";
+                    case "sensitive_guarded" -> "உணர்திறன் மற்றும் எச்சரிக்கையான";
+                    default -> null;
+                };
+            default ->
+                switch (canonical) {
+                    case "upbeat_extrovert" -> "Expressive & Upbeat";
+                    case "slow_burn" -> "Slow-Burn & Devoted";
+                    case "calm_restrained" -> "Calm & Restrained";
+                    case "sensitive_guarded" -> "Sensitive & Guarded";
+                    default -> null;
+                };
+        };
     }
 
     private static void appendBar(StringBuilder sb, String name, Double value) {

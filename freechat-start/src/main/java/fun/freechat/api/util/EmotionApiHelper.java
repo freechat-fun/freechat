@@ -80,12 +80,6 @@ public final class EmotionApiHelper {
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
             }
-            int minMs = properties != null ? properties.getMinTimeoutMs() : 1000;
-            int maxMs = properties != null ? properties.getMaxTimeoutMs() : 15000;
-            if (parsed.timeoutMs() != null && (parsed.timeoutMs() < minMs || parsed.timeoutMs() > maxMs)) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "emotionParams.timeoutMs must be between " + minMs + " and " + maxMs);
-            }
             if (StringUtils.isNotBlank(parsed.baseUrl()) && endpointValidator != null) {
                 try {
                     endpointValidator.validateCustomBaseUrl(parsed.baseUrl());

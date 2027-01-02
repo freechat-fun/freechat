@@ -17,7 +17,11 @@ import {
   extractModelProvider,
   toModelInfo,
 } from '../../libs/template_utils';
-import type { EmotionParamsConfig } from './emotion-params';
+import {
+  DEFAULT_EMOTION_ROLE_PROFILE_ID,
+  normalizeEmotionRoleProfileId,
+  type EmotionParamsConfig,
+} from './emotion-params';
 
 type EmotionModelSettingsProps = {
   open: boolean;
@@ -40,24 +44,18 @@ export default function EmotionModelSettings({
   const [modelName, setModelName] = useState(extractModelName(modelId) ?? '');
   const [baseUrl, setBaseUrl] = useState(defaultParams.baseUrl ?? '');
   const [roleProfileId, setRoleProfileId] = useState(
-    defaultParams.roleProfileId ?? 'direct_sensitive'
+    normalizeEmotionRoleProfileId(defaultParams.roleProfileId)
   );
   const [protocol, setProtocol] = useState(defaultParams.protocol ?? 'auto');
-  const [timeoutMs, setTimeoutMs] = useState<string>(
-    defaultParams.timeoutMs !== undefined ? String(defaultParams.timeoutMs) : ''
-  );
 
   useEffect(() => {
     if (open) {
       setModelName(extractModelName(modelId) ?? '');
       setBaseUrl(defaultParams.baseUrl ?? '');
-      setRoleProfileId(defaultParams.roleProfileId ?? 'direct_sensitive');
-      setProtocol(defaultParams.protocol ?? 'auto');
-      setTimeoutMs(
-        defaultParams.timeoutMs !== undefined
-          ? String(defaultParams.timeoutMs)
-          : ''
+      setRoleProfileId(
+        normalizeEmotionRoleProfileId(defaultParams.roleProfileId)
       );
+      setProtocol(defaultParams.protocol ?? 'auto');
     }
   }, [open, modelId, defaultParams]);
 
@@ -75,18 +73,11 @@ export default function EmotionModelSettings({
       : modelId;
 
     const params: EmotionParamsConfig = {
-      roleProfileId: roleProfileId || 'direct_sensitive',
+      roleProfileId: roleProfileId || DEFAULT_EMOTION_ROLE_PROFILE_ID,
       protocol: protocol || 'auto',
     };
     if (baseUrl.trim()) {
       params.baseUrl = baseUrl.trim();
-    }
-    if (timeoutMs.trim() !== '' && !Number.isNaN(Number(timeoutMs))) {
-      const clamped = Math.max(
-        1000,
-        Math.min(15000, Math.round(Number(timeoutMs)))
-      );
-      params.timeoutMs = clamped;
     }
 
     onConfirm(nextModelId, params);
@@ -136,11 +127,15 @@ export default function EmotionModelSettings({
             value={roleProfileId}
             onChange={(event) => setRoleProfileId(event.target.value)}
           >
-            <MenuItem value="direct_sensitive">
-              {t('Direct & Sensitive')}
-            </MenuItem>
             <MenuItem value="upbeat_extrovert">
-              {t('Upbeat & Spontaneous')}
+              {t('Expressive & Upbeat')}
+            </MenuItem>
+            <MenuItem value="slow_burn">{t('Slow-Burn & Devoted')}</MenuItem>
+            <MenuItem value="calm_restrained">
+              {t('Calm & Restrained')}
+            </MenuItem>
+            <MenuItem value="sensitive_guarded">
+              {t('Sensitive & Guarded')}
             </MenuItem>
           </Select>
           <FormHelperText>
@@ -169,23 +164,6 @@ export default function EmotionModelSettings({
             </MenuItem>
           </Select>
         </FormControl>
-
-        <TextField
-          size="small"
-          type="number"
-          label={t('Timeout ms (optional)')}
-          placeholder="8000"
-          value={timeoutMs}
-          onChange={(event) => setTimeoutMs(event.target.value)}
-          slotProps={{
-            htmlInput: {
-              min: 1000,
-              max: 15000,
-              step: 500,
-            },
-          }}
-          fullWidth
-        />
       </Stack>
     </ConfirmModal>
   );

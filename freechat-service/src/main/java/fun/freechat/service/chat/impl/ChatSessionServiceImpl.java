@@ -378,12 +378,9 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                     backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
         }
 
-        int requestedTimeout = params.timeoutMs() != null ? params.timeoutMs() : props.getDefaultTimeoutMs();
-        int timeoutMs = Math.max(props.getMinTimeoutMs(), Math.min(props.getMaxTimeoutMs(), requestedTimeout));
-        int configuredDeadline = Math.max(props.getMinTimeoutMs(), props.getDeadlineMs());
-        int deadlineMs = params.timeoutMs() == null
-                ? Math.min(timeoutMs + 500, configuredDeadline)
-                : Math.min(timeoutMs + 500, props.getMaxTimeoutMs() + 500);
+        int timeoutMs =
+                Math.max(props.getMinTimeoutMs(), Math.min(props.getMaxTimeoutMs(), props.getDefaultTimeoutMs()));
+        int deadlineMs = Math.max(timeoutMs, props.getDeadlineMs());
         Duration timeout = Duration.ofMillis(timeoutMs);
 
         try (var apiKeyClient =

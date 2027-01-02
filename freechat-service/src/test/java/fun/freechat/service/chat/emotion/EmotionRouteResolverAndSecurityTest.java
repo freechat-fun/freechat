@@ -2,6 +2,7 @@ package fun.freechat.service.chat.emotion;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,6 +12,7 @@ import fun.freechat.service.enums.ModelProvider;
 import fun.freechat.service.util.InfoUtils;
 import java.net.InetAddress;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -167,9 +169,6 @@ class EmotionRouteResolverAndSecurityTest {
     void p201_emotionParamsParseStrictRejectsMalformedTypesAndUnknownProtocol() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> EmotionParams.parseStrict("{\"timeoutMs\":\"fast\"}", InfoUtils.defaultMapper()));
-        assertThrows(
-                IllegalArgumentException.class,
                 () -> EmotionParams.parseStrict("{\"protocol\":\"bogus\"}", InfoUtils.defaultMapper()));
         assertThrows(
                 IllegalArgumentException.class,
@@ -178,11 +177,30 @@ class EmotionRouteResolverAndSecurityTest {
                 IllegalArgumentException.class,
                 () -> EmotionParams.parseStrict("{\"baseUrl\":123}", InfoUtils.defaultMapper()));
 
+        // Legacy timeoutMs in persisted JSON is ignored because timeout is server-controlled (3s default).
         EmotionParams ok = EmotionParams.parseStrict(
-                "{\"roleProfileId\":\"upbeat_extrovert\",\"protocol\":\"native_decision\",\"timeoutMs\":4000}",
+                "{\"roleProfileId\":\"slow_burn\",\"protocol\":\"native_decision\",\"timeoutMs\":9000}",
                 InfoUtils.defaultMapper());
-        assertEquals("upbeat_extrovert", ok.roleProfileId());
+        assertEquals("slow_burn", ok.roleProfileId());
         assertEquals(EmotionParams.PROTOCOL_NATIVE_DECISION, ok.protocol());
-        assertEquals(4000, ok.timeoutMs());
+        assertNull(ok.timeoutMs());
+        assertFalse(ok.toSafeExportMap().containsKey("timeoutMs"));
+
+        // Server default timeout & deadline are unified to 3000ms.
+        EmotionProperties defaults = new EmotionProperties();
+        assertEquals(3000, defaults.getDefaultTimeoutMs());
+        assertEquals(3000, defaults.getDeadlineMs());
+
+        // Exactly 4 distinct built-in personality presets, plus legacy alias compatibility.
+        assertEquals(4, RoleProfileCatalog.all().size());
+        for (String id : List.of(
+                RoleProfileCatalog.UPBEAT_EXTROVERT_ID,
+                RoleProfileCatalog.SLOW_BURN_ID,
+                RoleProfileCatalog.CALM_RESTRAINED_ID,
+                RoleProfileCatalog.SENSITIVE_GUARDED_ID)) {
+            assertTrue(RoleProfileCatalog.isSupported(id), "Preset should be supported: " + id);
+            assertEquals(id, RoleProfileCatalog.resolve(id).roleId());
+        }
+        assertEquals(RoleProfileCatalog.SENSITIVE_GUARDED_ID, RoleProfileCatalog.canonicalId("direct_sensitive"));
     }
 }

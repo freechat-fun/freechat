@@ -18,11 +18,11 @@ public class EmotionProperties {
     @Value("${chat.emotion.allowCustomEndpoints:true}")
     private boolean allowCustomEndpoints = true;
 
-    @Value("${chat.emotion.defaultTimeoutMs:4500}")
-    private int defaultTimeoutMs = 4500;
+    @Value("${chat.emotion.defaultTimeoutMs:3000}")
+    private int defaultTimeoutMs = 3000;
 
-    @Value("${chat.emotion.deadlineMs:5000}")
-    private int deadlineMs = 5000;
+    @Value("${chat.emotion.deadlineMs:3000}")
+    private int deadlineMs = 3000;
 
     @Value("${chat.emotion.maxTimeoutMs:15000}")
     private int maxTimeoutMs = 15000;

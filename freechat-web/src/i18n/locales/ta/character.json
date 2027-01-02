@@ -151,12 +151,13 @@
   "Endpoint URL (optional)": "முனை URL (விருப்பமானது)",
   "HTTPS endpoint only. Custom endpoints require a dedicated Emotion API Key.": "HTTPS முனை மட்டுமே. தனிப்பயன் முனைகளுக்குத் தனி உணர்ச்சி API Key அவசியம்.",
   "Personality Preset": "ஆளுமை முன்னமைப்பு",
-  "Direct & Sensitive": "நேரடி மற்றும் உணர்வுப்பூர்வமான",
-  "Upbeat & Spontaneous": "உற்சாகமான மற்றும் இயல்பான",
+  "Expressive & Upbeat": "உற்சாகமான மற்றும் வெளிப்படையான",
+  "Slow-Burn & Devoted": "மெதுவாக நெருங்கும் மற்றும் ஆழமான",
+  "Calm & Restrained": "அமைதியான மற்றும் கட்டுப்பாடான",
+  "Sensitive & Guarded": "உணர்திறன் மற்றும் எச்சரிக்கையான",
   "Controls baseline hormone levels, sensitivity, and decay pace.": "அடிப்படை ஹார்மோன் நிலைகள், உணர்திறன் மற்றும் தணியும் வேகத்தைக் கட்டுப்படுத்துகிறது.",
   "Encoder Protocol": "குறியீட்டு நெறிமுறை",
   "Auto (Recommended)": "தானியங்கி (பரிந்துரைக்கப்பட்டது)",
   "Native Decision Model": "நேரடி முடிவெடுக்கும் மாதிரி",
-  "OpenAI-Compatible Chat JSON": "OpenAI இணக்கமான அரட்டை JSON",
-  "Timeout ms (optional)": "நேர வரம்பு ms (விருப்பமானது)"
+  "OpenAI-Compatible Chat JSON": "OpenAI இணக்கமான அரட்டை JSON"
 }

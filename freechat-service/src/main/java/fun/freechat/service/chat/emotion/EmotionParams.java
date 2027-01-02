@@ -16,7 +16,7 @@ public record EmotionParams(String baseUrl, String roleProfileId, String protoco
     public static final String PROTOCOL_OPENAI_CHAT_JSON = "openai_chat_json";
 
     public static EmotionParams empty() {
-        return new EmotionParams(null, RoleProfileCatalog.DIRECT_SENSITIVE_ID, PROTOCOL_AUTO, null);
+        return new EmotionParams(null, RoleProfileCatalog.DEFAULT_ID, PROTOCOL_AUTO, null);
     }
 
     /**
@@ -46,17 +46,18 @@ public record EmotionParams(String baseUrl, String roleProfileId, String protoco
             baseUrl = StringUtils.trimToNull(s);
         }
 
-        String roleProfileId = RoleProfileCatalog.DIRECT_SENSITIVE_ID;
+        String roleProfileId = RoleProfileCatalog.DEFAULT_ID;
         if (raw.containsKey("roleProfileId") && raw.get("roleProfileId") != null) {
             if (!(raw.get("roleProfileId") instanceof String s)) {
                 throw new IllegalArgumentException("emotionParams.roleProfileId must be a string");
             }
             String trimmed = s.trim();
             if (!trimmed.isEmpty()) {
-                if (!RoleProfileCatalog.isSupported(trimmed)) {
+                String canonical = RoleProfileCatalog.canonicalId(trimmed);
+                if (canonical == null) {
                     throw new IllegalArgumentException("Unsupported emotion roleProfileId: " + trimmed);
                 }
-                roleProfileId = trimmed;
+                roleProfileId = canonical;
             }
         }
 
@@ -68,24 +69,8 @@ public record EmotionParams(String baseUrl, String roleProfileId, String protoco
             protocol = normalizeProtocolStrict(s);
         }
 
-        Integer timeoutMs = null;
-        if (raw.containsKey("timeoutMs") && raw.get("timeoutMs") != null) {
-            Object rawTimeout = raw.get("timeoutMs");
-            if (rawTimeout instanceof Integer i) {
-                timeoutMs = i;
-            } else if (rawTimeout instanceof Long l && l >= Integer.MIN_VALUE && l <= Integer.MAX_VALUE) {
-                timeoutMs = l.intValue();
-            } else if (rawTimeout instanceof Number n
-                    && Math.floor(n.doubleValue()) == n.doubleValue()
-                    && n.doubleValue() >= Integer.MIN_VALUE
-                    && n.doubleValue() <= Integer.MAX_VALUE) {
-                timeoutMs = n.intValue();
-            } else {
-                throw new IllegalArgumentException("emotionParams.timeoutMs must be an integer");
-            }
-        }
-
-        return new EmotionParams(baseUrl, roleProfileId, protocol, timeoutMs);
+        // Timeout is server-controlled (chat.emotion.defaultTimeoutMs / deadlineMs); ignore legacy per-backend values.
+        return new EmotionParams(baseUrl, roleProfileId, protocol, null);
     }
 
     public static EmotionParams fromJson(String json, ObjectMapper mapper) {
@@ -136,9 +121,6 @@ public record EmotionParams(String baseUrl, String roleProfileId, String protoco
         if (StringUtils.isNotBlank(baseUrl)) {
             map.put("baseUrl", baseUrl.trim());
         }
-        if (timeoutMs != null) {
-            map.put("timeoutMs", timeoutMs);
-        }
         return map;
     }
 
@@ -159,9 +141,6 @@ public record EmotionParams(String baseUrl, String roleProfileId, String protoco
         }
         if (StringUtils.isNotBlank(protocol)) {
             map.put("protocol", effectiveProtocol());
-        }
-        if (timeoutMs != null) {
-            map.put("timeoutMs", timeoutMs);
         }
         return map;
     }

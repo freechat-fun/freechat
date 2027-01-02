@@ -150,12 +150,13 @@
   "Endpoint URL (optional)": "服务地址（可选）",
   "HTTPS endpoint only. Custom endpoints require a dedicated Emotion API Key.": "仅支持 HTTPS 端点；使用自定义端点时必须配置独立的情绪 API Key。",
   "Personality Preset": "性格基线预设",
-  "Direct & Sensitive": "直率细腻型",
-  "Upbeat & Spontaneous": "明快外向型",
-  "Controls baseline hormone levels, sensitivity, and decay pace.": "控制角色的初始激素基线、情绪敏感度与自然回落节奏。",
+  "Expressive & Upbeat": "易怒易喜 / 外放型",
+  "Slow-Burn & Devoted": "慢热深情型",
+  "Calm & Restrained": "冷静克制型",
+  "Sensitive & Guarded": "敏感记仇型",
+  "Controls baseline hormone levels, sensitivity, and decay pace.": "控制角色的初始激素基线、情绪敏感度与长期关系演变节奏。",
   "Encoder Protocol": "编码协议",
   "Auto (Recommended)": "自动识别（推荐）",
   "Native Decision Model": "原生决策模型协议",
-  "OpenAI-Compatible Chat JSON": "OpenAI 兼容对话 JSON 模式",
-  "Timeout ms (optional)": "超时时间 ms（可选）"
+  "OpenAI-Compatible Chat JSON": "OpenAI 兼容对话 JSON 模式"
 }

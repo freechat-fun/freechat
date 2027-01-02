@@ -27,7 +27,7 @@ class CharacterTransferUtilsEmotionTest {
                 .emotionApiKeyName("my-dash-key")
                 .emotionApiKeyValue("sk-super-secret")
                 .emotionParams(
-                        "{\"baseUrl\":\"https://user:pass@ws-1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1?api_key=leak#frag\",\"roleProfileId\":\"upbeat_extrovert\",\"extraSecret\":\"must-drop\"}")
+                        "{\"baseUrl\":\"https://user:pass@ws-1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1?api_key=leak#frag\",\"roleProfileId\":\"slow_burn\",\"timeoutMs\":7000,\"extraSecret\":\"must-drop\"}")
                 .build();
 
         CharacterTransferUtils.sanitize(dto);
@@ -41,6 +41,8 @@ class CharacterTransferUtilsEmotionTest {
         assertFalse(dto.getEmotionParams().contains("api_key=leak"));
         assertFalse(dto.getEmotionParams().contains("frag"));
         assertFalse(dto.getEmotionParams().contains("extraSecret"));
+        assertFalse(dto.getEmotionParams().contains("timeoutMs"));
+        assertTrue(dto.getEmotionParams().contains("slow_burn"));
         assertTrue(dto.getEmotionParams().contains("https://ws-1.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"));
     }
 
