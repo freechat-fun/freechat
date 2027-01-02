@@ -96,9 +96,6 @@ public final class CharacterTransferUtils {
             if (raw.get("protocol") instanceof String proto && StringUtils.isNotBlank(proto)) {
                 safe.put("protocol", proto.trim());
             }
-            if (raw.get("timeoutMs") instanceof Number timeout) {
-                safe.put("timeoutMs", timeout.intValue());
-            }
             backend.setEmotionParams(safe.isEmpty() ? null : json(safe));
         }
     }
@@ -246,9 +243,6 @@ public final class CharacterTransferUtils {
         try {
             parsed = EmotionParams.parseStrict(dto.getEmotionParams(), InfoUtils.defaultMapper());
         } catch (IllegalArgumentException e) {
-            throw invalid();
-        }
-        if (parsed.timeoutMs() != null && (parsed.timeoutMs() < 1000 || parsed.timeoutMs() > 15000)) {
             throw invalid();
         }
         if (StringUtils.isNotBlank(parsed.baseUrl())) {

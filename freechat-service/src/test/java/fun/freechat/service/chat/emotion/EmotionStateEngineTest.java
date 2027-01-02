@@ -14,7 +14,40 @@ class EmotionStateEngineTest {
 
     @Test
     void matchesPythonReferenceStateEngineWithin1e6() {
-        RoleProfileConfig role = RoleProfileCatalog.resolve(RoleProfileCatalog.DIRECT_SENSITIVE_ID);
+        java.util.EnumMap<HormoneKey, Double> halfLife = new java.util.EnumMap<>(HormoneKey.class);
+        halfLife.put(HormoneKey.DOPAMINE, 6.0);
+        halfLife.put(HormoneKey.CORTISOL, 10.0);
+        halfLife.put(HormoneKey.OXYTOCIN, 18.0);
+        halfLife.put(HormoneKey.AROUSAL, 4.0);
+        halfLife.put(HormoneKey.ATTACHMENT_GAP, 12.0);
+        halfLife.put(HormoneKey.SELF_WORTH, 16.0);
+        java.util.EnumMap<HormoneKey, Double> boundsLow = new java.util.EnumMap<>(HormoneKey.class);
+        for (HormoneKey key : HormoneKey.values()) {
+            boundsLow.put(key, 0.05);
+        }
+        java.util.EnumMap<HormoneKey, Double> boundsHigh = new java.util.EnumMap<>(HormoneKey.class);
+        boundsHigh.put(HormoneKey.DOPAMINE, 0.95);
+        boundsHigh.put(HormoneKey.CORTISOL, 0.88);
+        boundsHigh.put(HormoneKey.OXYTOCIN, 0.95);
+        boundsHigh.put(HormoneKey.AROUSAL, 0.95);
+        boundsHigh.put(HormoneKey.ATTACHMENT_GAP, 0.90);
+        boundsHigh.put(HormoneKey.SELF_WORTH, 0.95);
+        RoleProfileConfig role = new RoleProfileConfig(
+                "direct_sensitive",
+                "Direct & Sensitive",
+                new EmotionVector(0.50, 0.24, 0.60, 0.46, 0.30, 0.68),
+                new SensitivityVector(1.10, 1.25, 1.15, 1.00, 1.35, 1.20),
+                new RelationalLedgerVector(0.15, 0.16, 0.04),
+                new RelationalSensitivityConfig(0.032, 0.030, 0.090, 0.025, 0.035, 0.065, 0.22, 0.12, 0.40, 0.15, 0.85),
+                new EmotionVector(0.20, 0.00, 0.25, 0.05, 0.00, 0.15),
+                halfLife,
+                6.0,
+                0.025,
+                1.25,
+                0.45,
+                0.10,
+                boundsLow,
+                boundsHigh);
 
         // Turn 1: strong positive after 14h silence
         StimulusDelta stim1 = new StimulusDelta(
@@ -113,5 +146,45 @@ class EmotionStateEngineTest {
                 "s2", 5, role, role.baseline(), StimulusDelta.neutral(EncodeStatus.OK), 1.0, Instant.now(), scarred);
         assertEquals(DriveCode.BASELINE_EASY, snap.activeDriveCode());
         assertEquals(BoundaryGuardLevel.MILD_TENSION, snap.boundaryGuardLevel());
+    }
+
+    @Test
+    void personalityPresetsDifferentiateBondWarmupAndGuardednessDynamics() {
+        RoleProfileConfig upbeat = RoleProfileCatalog.resolve(RoleProfileCatalog.UPBEAT_EXTROVERT_ID);
+        RoleProfileConfig slowBurn = RoleProfileCatalog.resolve(RoleProfileCatalog.SLOW_BURN_ID);
+        RoleProfileConfig calm = RoleProfileCatalog.resolve(RoleProfileCatalog.CALM_RESTRAINED_ID);
+        RoleProfileConfig sensitive = RoleProfileCatalog.resolve(RoleProfileCatalog.SENSITIVE_GUARDED_ID);
+
+        RelationalLedgerVector start = new RelationalLedgerVector(0.30, 0.25, 0.10);
+        StimulusDelta warmStimulus = new StimulusDelta(
+                0.5,
+                0.0,
+                0.6,
+                0.3,
+                -0.2,
+                0.4,
+                List.of("warm_positive_cue", "apology_repair_cue"),
+                0.9,
+                EncodeStatus.OK);
+        StimulusDelta harshStimulus =
+                new StimulusDelta(-0.3, 0.7, -0.4, 0.5, 0.2, -0.5, List.of("harsh_friction_cue"), 0.9, EncodeStatus.OK);
+
+        var upbeatWarm =
+                engine.stepRelationalLedger(upbeat, start, warmStimulus).relationalAfter();
+        var slowBurnWarm =
+                engine.stepRelationalLedger(slowBurn, start, warmStimulus).relationalAfter();
+        assertTrue(upbeatWarm.bondIntimacy() > slowBurnWarm.bondIntimacy());
+
+        var sensitiveHurt =
+                engine.stepRelationalLedger(sensitive, start, harshStimulus).relationalAfter();
+        var calmHurt = engine.stepRelationalLedger(calm, start, harshStimulus).relationalAfter();
+        var slowBurnHurt =
+                engine.stepRelationalLedger(slowBurn, start, harshStimulus).relationalAfter();
+        assertTrue(sensitiveHurt.guardedness() > calmHurt.guardedness());
+        assertTrue(slowBurnHurt.bondIntimacy() > sensitiveHurt.bondIntimacy());
+
+        var sensitiveRepaired =
+                engine.stepRelationalLedger(sensitive, start, warmStimulus).relationalAfter();
+        assertTrue(upbeatWarm.guardedness() < sensitiveRepaired.guardedness());
     }
 }

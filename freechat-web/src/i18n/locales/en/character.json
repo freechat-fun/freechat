@@ -151,12 +151,13 @@
   "Endpoint URL (optional)": "Endpoint URL (optional)",
   "HTTPS endpoint only. Custom endpoints require a dedicated Emotion API Key.": "HTTPS endpoint only. Custom endpoints require a dedicated Emotion API Key.",
   "Personality Preset": "Personality Preset",
-  "Direct & Sensitive": "Direct & Sensitive",
-  "Upbeat & Spontaneous": "Upbeat & Spontaneous",
+  "Expressive & Upbeat": "Expressive & Upbeat",
+  "Slow-Burn & Devoted": "Slow-Burn & Devoted",
+  "Calm & Restrained": "Calm & Restrained",
+  "Sensitive & Guarded": "Sensitive & Guarded",
   "Controls baseline hormone levels, sensitivity, and decay pace.": "Controls baseline hormone levels, sensitivity, and decay pace.",
   "Encoder Protocol": "Encoder Protocol",
   "Auto (Recommended)": "Auto (Recommended)",
   "Native Decision Model": "Native Decision Model",
-  "OpenAI-Compatible Chat JSON": "OpenAI-Compatible Chat JSON",
-  "Timeout ms (optional)": "Timeout ms (optional)"
+  "OpenAI-Compatible Chat JSON": "OpenAI-Compatible Chat JSON"
 }

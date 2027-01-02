@@ -67,7 +67,27 @@ function clamp01(value?: number): number {
 }
 
 export default function ChatEmotionPane({ state }: ChatEmotionPaneProps) {
-  const { t } = useTranslation(['chat']);
+  const { t } = useTranslation(['chat', 'character']);
+
+  const roleProfileLabel = (() => {
+    switch (state.roleProfileId?.trim().toLowerCase()) {
+      case 'upbeat_extrovert':
+      case 'warm':
+        return t('Expressive & Upbeat', { ns: 'character' });
+      case 'slow_burn':
+        return t('Slow-Burn & Devoted', { ns: 'character' });
+      case 'calm_restrained':
+      case 'direct':
+      case 'balanced':
+        return t('Calm & Restrained', { ns: 'character' });
+      case 'sensitive_guarded':
+      case 'direct_sensitive':
+      case 'sensitive':
+        return t('Sensitive & Guarded', { ns: 'character' });
+      default:
+        return undefined;
+    }
+  })();
 
   const bondLabel = (() => {
     switch (state.bondStage) {
@@ -121,8 +141,13 @@ export default function ChatEmotionPane({ state }: ChatEmotionPaneProps) {
     <Stack spacing={1.5} data-testid="chat-emotion-pane">
       <Stack
         direction="row"
+        useFlexGap
         spacing={1}
-        sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        sx={{
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}
       >
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
           <FavoriteRounded fontSize="small" color="primary" />
@@ -130,15 +155,31 @@ export default function ChatEmotionPane({ state }: ChatEmotionPaneProps) {
             {t('Emotion State')}
           </Typography>
         </Stack>
-        {state.status === 'DEGRADED' && (
-          <Chip
-            size="small"
-            variant="outlined"
-            color="warning"
-            icon={<WarningAmberRounded />}
-            label={t('Degraded')}
-          />
-        )}
+        <Stack
+          direction="row"
+          useFlexGap
+          spacing={0.75}
+          sx={{ alignItems: 'center', flexWrap: 'wrap' }}
+        >
+          {roleProfileLabel && (
+            <Chip
+              size="small"
+              variant="outlined"
+              label={roleProfileLabel}
+              title={t('Personality Preset', { ns: 'character' })}
+              data-testid="chat-emotion-role-profile"
+            />
+          )}
+          {state.status === 'DEGRADED' && (
+            <Chip
+              size="small"
+              variant="outlined"
+              color="warning"
+              icon={<WarningAmberRounded />}
+              label={t('Degraded')}
+            />
+          )}
+        </Stack>
       </Stack>
 
       <Stack

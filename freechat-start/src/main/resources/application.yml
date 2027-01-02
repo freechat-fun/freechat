@@ -138,8 +138,8 @@ chat:
   emotion:
     enabled: true
     allowCustomEndpoints: true
-    defaultTimeoutMs: 4500
-    deadlineMs: 5000
+    defaultTimeoutMs: 3000
+    deadlineMs: 3000
     maxTimeoutMs: 15000
     minTimeoutMs: 1000
     maxConcurrentEncodes: 32
