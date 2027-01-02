@@ -29,6 +29,7 @@ import { CharacterUpdateDTO } from '../models/CharacterUpdateDTO.js';
 import { ChatContentDTO } from '../models/ChatContentDTO.js';
 import { ChatContextDTO } from '../models/ChatContextDTO.js';
 import { ChatCreateDTO } from '../models/ChatCreateDTO.js';
+import { ChatEmotionStateDTO } from '../models/ChatEmotionStateDTO.js';
 import { ChatMessageDTO } from '../models/ChatMessageDTO.js';
 import { ChatMessageRecordDTO } from '../models/ChatMessageRecordDTO.js';
 import { ChatPromptContentDTO } from '../models/ChatPromptContentDTO.js';
@@ -3445,6 +3446,40 @@ export class ObservableChatApi {
      */
     public deleteChat(chatId: string, _options?: ConfigurationOptions): Observable<boolean> {
         return this.deleteChatWithHttpInfo(chatId, _options).pipe(map((apiResponse: HttpInfo<boolean>) => apiResponse.data));
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param chatId Chat session identifier
+     */
+    public getChatEmotionStateWithHttpInfo(chatId: string, _options?: ConfigurationOptions): Observable<HttpInfo<ChatEmotionStateDTO | undefined>> {
+        const _config = mergeConfiguration(this.configuration, _options);
+
+        const requestContextPromise = this.requestFactory.getChatEmotionState(chatId, _config);
+        // build promise chain
+        let middlewarePreObservable = from<RequestContext>(requestContextPromise);
+        for (const middleware of _config.middleware) {
+            middlewarePreObservable = middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => middleware.pre(ctx)));
+        }
+
+        return middlewarePreObservable.pipe(mergeMap((ctx: RequestContext) => _config.httpApi.send(ctx))).
+            pipe(mergeMap((response: ResponseContext) => {
+                let middlewarePostObservable = of(response);
+                for (const middleware of _config.middleware.reverse()) {
+                    middlewarePostObservable = middlewarePostObservable.pipe(mergeMap((rsp: ResponseContext) => middleware.post(rsp)));
+                }
+                return middlewarePostObservable.pipe(map((rsp: ResponseContext) => this.responseProcessor.getChatEmotionStateWithHttpInfo(rsp)));
+            }));
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param chatId Chat session identifier
+     */
+    public getChatEmotionState(chatId: string, _options?: ConfigurationOptions): Observable<ChatEmotionStateDTO | undefined> {
+        return this.getChatEmotionStateWithHttpInfo(chatId, _options).pipe(map((apiResponse: HttpInfo<ChatEmotionStateDTO | undefined>) => apiResponse.data));
     }
 
     /**

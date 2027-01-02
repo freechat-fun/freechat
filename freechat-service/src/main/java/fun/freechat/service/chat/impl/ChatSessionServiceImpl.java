@@ -2,12 +2,16 @@ package fun.freechat.service.chat.impl;
 
 import static dev.langchain4j.internal.Utils.getOrDefault;
 import static dev.langchain4j.store.embedding.filter.MetadataFilterBuilder.metadataKey;
+import static fun.freechat.service.ai.AiModelFactory.createDashScopeDecisionModel;
+import static fun.freechat.service.ai.AiModelFactory.createEmotionOpenAiChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createGoogleAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createGoogleAiDecisionModel;
 import static fun.freechat.service.ai.AiModelFactory.createGoogleAiImageChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createGoogleAiStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOllamaStreamingChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiChatModel;
+import static fun.freechat.service.ai.AiModelFactory.createOpenAiDecisionModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiImageChatModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiModerationModel;
 import static fun.freechat.service.ai.AiModelFactory.createOpenAiStreamingChatModel;
@@ -74,6 +78,18 @@ import fun.freechat.service.chat.ChatMemoryService;
 import fun.freechat.service.chat.ChatSession;
 import fun.freechat.service.chat.ChatSessionService;
 import fun.freechat.service.chat.MemoryUsage;
+import fun.freechat.service.chat.emotion.ChatModelEmotionEncoder;
+import fun.freechat.service.chat.emotion.DecisionModelEmotionEncoder;
+import fun.freechat.service.chat.emotion.EmotionEndpointValidator;
+import fun.freechat.service.chat.emotion.EmotionGuidanceLang;
+import fun.freechat.service.chat.emotion.EmotionParams;
+import fun.freechat.service.chat.emotion.EmotionProperties;
+import fun.freechat.service.chat.emotion.EmotionRouteResolver;
+import fun.freechat.service.chat.emotion.EmotionRuntime;
+import fun.freechat.service.chat.emotion.EmotionStimulusEncoder;
+import fun.freechat.service.chat.emotion.NeutralConfidenceBand;
+import fun.freechat.service.chat.emotion.RoleProfileCatalog;
+import fun.freechat.service.chat.emotion.RoleProfileConfig;
 import fun.freechat.service.chat.memory.MemoryModelResolver;
 import fun.freechat.service.common.ShortLinkService;
 import fun.freechat.service.enums.ChatVar;
@@ -90,8 +106,11 @@ import fun.freechat.service.util.InfoUtils;
 import fun.freechat.service.util.PromptUtils;
 import fun.freechat.util.LangUtils;
 import java.io.IOException;
+import java.net.URI;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -100,6 +119,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.NotImplementedException;
@@ -152,6 +172,12 @@ public class ChatSessionServiceImpl implements ChatSessionService {
 
     @Autowired
     private ChatMemoryService chatMemoryService;
+
+    @Autowired(required = false)
+    private EmotionEndpointValidator emotionEndpointValidator;
+
+    @Autowired(required = false)
+    private EmotionProperties emotionProperties;
 
     @Autowired
     private MemoryModelResolver memoryModels;
@@ -250,6 +276,198 @@ public class ChatSessionServiceImpl implements ChatSessionService {
             }
         }
         return null;
+    }
+
+    private CloseableAiApiKey getCloseableAiApiKeyForEmotionModel(
+            String ownerId, PromptTask promptTask, CharacterBackend backend, boolean canInheritMainKey) {
+        if (StringUtils.isNotBlank(backend.getEmotionApiKeyName())) {
+            return aiApiKeyService.use(ownerId, backend.getEmotionApiKeyName());
+        }
+        if (StringUtils.isNotBlank(backend.getEmotionApiKeyValue())) {
+            return aiApiKeyService.use(backend.getEmotionApiKeyValue());
+        }
+        // P0-01 / P0-3: Only inherit creator's main PromptTask key when route explicitly permits it
+        // (same provider, official default endpoint, and main PromptTask not routed to a different custom gateway).
+        // Never inherit chatter BYOK key.
+        if (canInheritMainKey && promptTask != null) {
+            if (StringUtils.isNotBlank(promptTask.getApiKeyName())) {
+                return aiApiKeyService.use(ownerId, promptTask.getApiKeyName());
+            }
+            if (StringUtils.isNotBlank(promptTask.getApiKeyValue())) {
+                return aiApiKeyService.use(promptTask.getApiKeyValue());
+            }
+        }
+        return null;
+    }
+
+    private static String extractPromptTaskBaseUrl(PromptTask promptTask) {
+        if (promptTask == null || StringUtils.isBlank(promptTask.getParams())) {
+            return null;
+        }
+        try {
+            Map<String, Object> map = InfoUtils.defaultMapper()
+                    .readValue(promptTask.getParams(), new TypeReference<Map<String, Object>>() {});
+            if (map != null && map.get("baseUrl") instanceof String s && StringUtils.isNotBlank(s)) {
+                return s.trim();
+            }
+        } catch (Exception ignored) {
+            // Treat unreadable promptTask params conservatively as custom to prevent wrong-origin inheritance.
+            return "unknown://unreadable";
+        }
+        return null;
+    }
+
+    private EmotionRuntime buildEmotionRuntime(
+            String ownerId,
+            CharacterInfo characterInfo,
+            PromptTask promptTask,
+            CharacterBackend backend,
+            ModelProvider chatProvider) {
+        if (backend == null || !isTrue(backend.getEnableEmotion())) {
+            return EmotionRuntime.disabled(backend != null ? backend.getBackendId() : null);
+        }
+        EmotionProperties props = emotionProperties != null ? emotionProperties : new EmotionProperties();
+        if (!props.isEnabled()) {
+            return EmotionRuntime.disabled(backend.getBackendId());
+        }
+
+        boolean isPublic = isTrue(backend.getEmotionPublic());
+        EmotionGuidanceLang guidanceLang =
+                EmotionGuidanceLang.resolveFromCharacterLang(characterInfo != null ? characterInfo.getLang() : null);
+        EmotionParams params;
+        try {
+            params = EmotionParams.parseStrict(backend.getEmotionParams(), InfoUtils.defaultMapper());
+        } catch (IllegalArgumentException e) {
+            log.warn("Invalid emotionParams on backend {}: {}", backend.getBackendId(), e.getMessage());
+            return EmotionRuntime.notReady(
+                    backend.getBackendId(),
+                    isPublic,
+                    backend.getEmotionModelId(),
+                    RoleProfileCatalog.resolve(null),
+                    guidanceLang);
+        }
+        RoleProfileConfig roleProfile = RoleProfileCatalog.resolve(params.effectiveRoleProfileId());
+        AiModelInfo emotionModelInfo = InfoUtils.toAiModelInfo(backend.getEmotionModelId());
+        if (emotionModelInfo == null || StringUtils.isBlank(emotionModelInfo.getName())) {
+            log.warn("Emotion enabled on backend {} but emotionModelId is missing/invalid", backend.getBackendId());
+            return EmotionRuntime.notReady(
+                    backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
+        }
+
+        ModelProvider emotionProvider = ModelProvider.of(emotionModelInfo.getProvider());
+        String modelName = emotionModelInfo.getName().trim();
+        String chatPromptTaskBaseUrl = extractPromptTaskBaseUrl(promptTask);
+
+        // P0-01: Resolve and validate complete (provider, protocol, destination baseUrl, key-inheritance)
+        // route BEFORE resolving any API key or constructing any outbound HTTP client.
+        EmotionRouteResolver.RouteResolution route = EmotionRouteResolver.resolve(
+                emotionProvider,
+                modelName,
+                params.protocol(),
+                params.baseUrl(),
+                chatProvider,
+                chatPromptTaskBaseUrl,
+                emotionEndpointValidator);
+        if (!route.supported()) {
+            log.warn(
+                    "Unsupported/invalid emotion route for backend {} (model={}): {}",
+                    backend.getBackendId(),
+                    backend.getEmotionModelId(),
+                    route.rejectReason());
+            return EmotionRuntime.notReady(
+                    backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
+        }
+
+        int requestedTimeout = params.timeoutMs() != null ? params.timeoutMs() : props.getDefaultTimeoutMs();
+        int timeoutMs = Math.max(props.getMinTimeoutMs(), Math.min(props.getMaxTimeoutMs(), requestedTimeout));
+        int configuredDeadline = Math.max(props.getMinTimeoutMs(), props.getDeadlineMs());
+        int deadlineMs = params.timeoutMs() == null
+                ? Math.min(timeoutMs + 500, configuredDeadline)
+                : Math.min(timeoutMs + 500, props.getMaxTimeoutMs() + 500);
+        Duration timeout = Duration.ofMillis(timeoutMs);
+
+        try (var apiKeyClient =
+                getCloseableAiApiKeyForEmotionModel(ownerId, promptTask, backend, route.canInheritMainKey())) {
+            if (apiKeyClient == null || StringUtils.isBlank(apiKeyClient.token())) {
+                log.warn(
+                        "No valid API key configured for emotion model {} on backend {} (customEndpoint={}, canInherit={})",
+                        backend.getEmotionModelId(),
+                        backend.getBackendId(),
+                        route.customEndpoint(),
+                        route.canInheritMainKey());
+                return EmotionRuntime.notReady(
+                        backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
+            }
+
+            Map<String, Object> modelParams = new LinkedHashMap<>(params.asModelParameters());
+            modelParams.put("baseUrl", route.effectiveBaseUrl());
+            Consumer<URI> preConnectValidator =
+                    emotionEndpointValidator != null ? emotionEndpointValidator::validateOutboundUri : null;
+
+            EmotionStimulusEncoder encoder;
+            if (route.nativeDecision()) {
+                var decisionModel =
+                        switch (route.provider()) {
+                            case DASH_SCOPE ->
+                                createDashScopeDecisionModel(
+                                        apiKeyClient.token(),
+                                        modelName,
+                                        modelParams,
+                                        timeout,
+                                        emotionEndpointValidator != null
+                                                ? emotionEndpointValidator::validateUri
+                                                : null);
+                            case OPEN_AI ->
+                                createOpenAiDecisionModel(
+                                        apiKeyClient.token(), modelName, modelParams, timeout, preConnectValidator);
+                            case GOOGLE_AI ->
+                                createGoogleAiDecisionModel(
+                                        apiKeyClient.token(), modelName, modelParams, timeout, preConnectValidator);
+                            default -> null;
+                        };
+                if (decisionModel == null) {
+                    log.warn(
+                            "Unsupported native decision provider {} for backend {}",
+                            route.provider(),
+                            backend.getBackendId());
+                    return EmotionRuntime.notReady(
+                            backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
+                }
+                encoder = new DecisionModelEmotionEncoder(
+                        decisionModel,
+                        NeutralConfidenceBand.defaults(),
+                        props.getMaxHistoryContextMessages(),
+                        props.getMaxContextMessageChars(),
+                        props.getMaxUserInputChars());
+            } else {
+                ChatModel fallbackChatModel = createEmotionOpenAiChatModel(
+                        apiKeyClient.token(), modelName, modelParams, timeout, preConnectValidator);
+                encoder = new ChatModelEmotionEncoder(
+                        fallbackChatModel,
+                        modelName,
+                        InfoUtils.defaultMapper(),
+                        NeutralConfidenceBand.defaults(),
+                        props.getMaxHistoryContextMessages(),
+                        props.getMaxContextMessageChars(),
+                        props.getMaxUserInputChars());
+            }
+
+            return new EmotionRuntime(
+                    backend.getBackendId(),
+                    true,
+                    isPublic,
+                    true,
+                    backend.getEmotionModelId(),
+                    roleProfile,
+                    guidanceLang,
+                    encoder,
+                    timeoutMs,
+                    deadlineMs);
+        } catch (Exception e) {
+            log.warn("Failed to build emotion runtime for backend {}: {}", backend.getBackendId(), e.getMessage());
+            return EmotionRuntime.notReady(
+                    backend.getBackendId(), isPublic, backend.getEmotionModelId(), roleProfile, guidanceLang);
+        }
     }
 
     private ChatModel buildImageChatModel(
@@ -367,6 +585,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
 
             ChatModel imageChatModel =
                     buildImageChatModel(context, ownerId, promptTask, backend, imageModelInfo, provider);
+            EmotionRuntime emotionRuntime = buildEmotionRuntime(ownerId, characterInfo, promptTask, backend, provider);
 
             ModerationModel moderationModel = null;
             if (moderationModelInfo != null) {
@@ -522,6 +741,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
                     .chatModel(chatModel)
                     .streamingChatModel(streamingChatModel)
                     .imageChatModel(imageChatModel)
+                    .emotionRuntime(emotionRuntime)
                     .moderationModel(moderationModel)
                     .chatMemory(chatMemory)
                     .prompt(prompt)

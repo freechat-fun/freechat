@@ -30,7 +30,7 @@ export class EncryptionManagerForAdminApiRequestFactory extends BaseAPIRequestFa
 
         // Path Params
         const localVarPath = '/api/v3/admin/encryption/encrypt/{text}'
-            .replace('{text}', encodeURIComponent(String(text)));
+            .replace('{' + 'text' + '}', encodeURIComponent(String(text)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);

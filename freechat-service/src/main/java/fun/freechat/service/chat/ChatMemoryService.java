@@ -8,6 +8,14 @@ import java.util.List;
 public interface ChatMemoryService extends TokenUsageChatMemoryStore {
     Long updateChatMessageTokenUsage(Object memoryId, AiMessage message, TokenUsage tokenUsage);
 
+    default Long lastInsertedAiMessageId(String chatId, long afterHistoryId) {
+        return null;
+    }
+
+    default ChatMessageRecord get(Object memoryId, Long id) {
+        return null;
+    }
+
     List<ChatMessageRecord> listAllChatMessages(Object memoryId);
 
     ChatMessageRecord getLatestChatMessage(Object memoryId);

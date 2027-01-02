@@ -11,6 +11,7 @@ public enum ModelType {
     MODERATION,
     MULTIMODAL,
     LIVE,
+    DECISION,
     UNKNOWN;
 
     public static ModelType of(String text) {

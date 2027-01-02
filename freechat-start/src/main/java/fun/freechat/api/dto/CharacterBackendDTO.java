@@ -74,6 +74,24 @@ public class CharacterBackendDTO {
     @Schema(description = "Enable character album image retrieval tool")
     private Boolean enableAlbumTool;
 
+    @Schema(description = "Enable character homeostatic emotion feature")
+    private Boolean enableEmotion;
+
+    @Schema(description = "Whether emotion state & explanation are visible to chat users")
+    private Boolean emotionPublic;
+
+    @Schema(description = "Decision model identifier for emotion encoding")
+    private String emotionModelId;
+
+    @Schema(description = "Api key name for emotion decision model")
+    private String emotionApiKeyName;
+
+    @Schema(description = "Api key value for emotion decision model")
+    private String emotionApiKeyValue;
+
+    @Schema(description = "Parameters JSON for emotion decision model")
+    private String emotionParams;
+
     @Schema(description = "Enable realtime voice/video Live feature")
     private Boolean enableLive;
 
@@ -120,6 +138,18 @@ public class CharacterBackendDTO {
             backend.setEnableAlbumTool((byte) 0);
         }
 
+        if (getEnableEmotion() == Boolean.TRUE) {
+            backend.setEnableEmotion((byte) 1);
+        } else if (getEnableEmotion() == Boolean.FALSE) {
+            backend.setEnableEmotion((byte) 0);
+        }
+
+        if (getEmotionPublic() == Boolean.TRUE) {
+            backend.setEmotionPublic((byte) 1);
+        } else if (getEmotionPublic() == Boolean.FALSE) {
+            backend.setEmotionPublic((byte) 0);
+        }
+
         if (getEnableLive() == Boolean.TRUE) {
             backend.setEnableLive((byte) 1);
         } else if (getEnableLive() == Boolean.FALSE) {
@@ -136,6 +166,8 @@ public class CharacterBackendDTO {
         CharacterBackendDTO dto = CommonUtils.convert(backend, CharacterBackendDTO.class);
         dto.setIsDefault(isTrue(backend.getIsDefault()));
         dto.setEnableAlbumTool(isTrue(backend.getEnableAlbumTool()));
+        dto.setEnableEmotion(isTrue(backend.getEnableEmotion()));
+        dto.setEmotionPublic(isTrue(backend.getEmotionPublic()));
         dto.setEnableLive(isTrue(backend.getEnableLive()));
         return dto;
     }

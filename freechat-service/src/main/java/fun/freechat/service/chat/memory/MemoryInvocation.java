@@ -338,6 +338,13 @@ public final class MemoryInvocation implements ChatMemory, AutoCloseable {
         requestPreflight = java.util.Objects.requireNonNull(preflight);
     }
 
+    public synchronized void chainRequestOverlay(java.util.function.UnaryOperator<List<ChatMessage>> extraOverlay) {
+        check();
+        var next = java.util.Objects.requireNonNull(extraOverlay);
+        var currentOverlay = this.requestOverlay;
+        this.requestOverlay = messages -> next.apply(currentOverlay.apply(messages));
+    }
+
     public synchronized dev.langchain4j.model.chat.request.ChatRequest modelRequest(
             dev.langchain4j.model.chat.request.ChatRequest request) {
         var result =

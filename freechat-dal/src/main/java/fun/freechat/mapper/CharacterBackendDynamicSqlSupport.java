@@ -44,6 +44,14 @@ public final class CharacterBackendDynamicSqlSupport {
 
     public static final SqlColumn<Byte> enableAlbumTool = characterBackend.enableAlbumTool;
 
+    public static final SqlColumn<Byte> enableEmotion = characterBackend.enableEmotion;
+
+    public static final SqlColumn<Byte> emotionPublic = characterBackend.emotionPublic;
+
+    public static final SqlColumn<String> emotionModelId = characterBackend.emotionModelId;
+
+    public static final SqlColumn<String> emotionApiKeyName = characterBackend.emotionApiKeyName;
+
     public static final SqlColumn<Byte> enableTts = characterBackend.enableTts;
 
     public static final SqlColumn<String> ttsSpeakerIdx = characterBackend.ttsSpeakerIdx;
@@ -57,10 +65,6 @@ public final class CharacterBackendDynamicSqlSupport {
     public static final SqlColumn<String> liveModelId = characterBackend.liveModelId;
 
     public static final SqlColumn<String> liveApiKeyName = characterBackend.liveApiKeyName;
-
-    public static final SqlColumn<String> liveApiKeyValue = characterBackend.liveApiKeyValue;
-
-    public static final SqlColumn<String> liveParams = characterBackend.liveParams;
 
     public static final SqlColumn<Long> liveInitQuota = characterBackend.liveInitQuota;
 
@@ -77,6 +81,14 @@ public final class CharacterBackendDynamicSqlSupport {
     public static final SqlColumn<String> imageApiKeyValue = characterBackend.imageApiKeyValue;
 
     public static final SqlColumn<String> imageParams = characterBackend.imageParams;
+
+    public static final SqlColumn<String> emotionApiKeyValue = characterBackend.emotionApiKeyValue;
+
+    public static final SqlColumn<String> emotionParams = characterBackend.emotionParams;
+
+    public static final SqlColumn<String> liveApiKeyValue = characterBackend.liveApiKeyValue;
+
+    public static final SqlColumn<String> liveParams = characterBackend.liveParams;
 
     public static final class CharacterBackend extends AliasableSqlTable<CharacterBackend> {
         public final SqlColumn<String> backendId = column("backend_id", JDBCType.VARCHAR).withJavaProperty("backendId");
@@ -115,6 +127,14 @@ public final class CharacterBackendDynamicSqlSupport {
 
         public final SqlColumn<Byte> enableAlbumTool = column("enable_album_tool", JDBCType.TINYINT).withJavaProperty("enableAlbumTool");
 
+        public final SqlColumn<Byte> enableEmotion = column("enable_emotion", JDBCType.TINYINT).withJavaProperty("enableEmotion");
+
+        public final SqlColumn<Byte> emotionPublic = column("emotion_public", JDBCType.TINYINT).withJavaProperty("emotionPublic");
+
+        public final SqlColumn<String> emotionModelId = column("emotion_model_id", JDBCType.VARCHAR).withJavaProperty("emotionModelId");
+
+        public final SqlColumn<String> emotionApiKeyName = column("emotion_api_key_name", JDBCType.VARCHAR).withJavaProperty("emotionApiKeyName");
+
         public final SqlColumn<Byte> enableTts = column("enable_tts", JDBCType.TINYINT).withJavaProperty("enableTts");
 
         public final SqlColumn<String> ttsSpeakerIdx = column("tts_speaker_idx", JDBCType.VARCHAR).withJavaProperty("ttsSpeakerIdx");
@@ -128,10 +148,6 @@ public final class CharacterBackendDynamicSqlSupport {
         public final SqlColumn<String> liveModelId = column("live_model_id", JDBCType.VARCHAR).withJavaProperty("liveModelId");
 
         public final SqlColumn<String> liveApiKeyName = column("live_api_key_name", JDBCType.VARCHAR).withJavaProperty("liveApiKeyName");
-
-        public final SqlColumn<String> liveApiKeyValue = column("live_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("liveApiKeyValue");
-
-        public final SqlColumn<String> liveParams = column("live_params", JDBCType.LONGVARCHAR).withJavaProperty("liveParams");
 
         public final SqlColumn<Long> liveInitQuota = column("live_init_quota", JDBCType.BIGINT).withJavaProperty("liveInitQuota");
 
@@ -148,6 +164,14 @@ public final class CharacterBackendDynamicSqlSupport {
         public final SqlColumn<String> imageApiKeyValue = column("image_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("imageApiKeyValue");
 
         public final SqlColumn<String> imageParams = column("image_params", JDBCType.LONGVARCHAR).withJavaProperty("imageParams");
+
+        public final SqlColumn<String> emotionApiKeyValue = column("emotion_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("emotionApiKeyValue");
+
+        public final SqlColumn<String> emotionParams = column("emotion_params", JDBCType.LONGVARCHAR).withJavaProperty("emotionParams");
+
+        public final SqlColumn<String> liveApiKeyValue = column("live_api_key_value", JDBCType.LONGVARCHAR).withJavaProperty("liveApiKeyValue");
+
+        public final SqlColumn<String> liveParams = column("live_params", JDBCType.LONGVARCHAR).withJavaProperty("liveParams");
 
         public CharacterBackend() {
             super("character_backend", CharacterBackend::new);

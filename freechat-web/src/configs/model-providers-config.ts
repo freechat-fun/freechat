@@ -122,10 +122,52 @@ const imageModelPresets = [
   },
 ];
 
+const defaultEmotionModels = {
+  dash_scope: '[dash_scope]decision-model|decision',
+  open_ai: '[open_ai]gpt-6-luna|decision',
+  google_ai: '[google_ai]gemini-decision-2|decision',
+};
+
+const defaultEmotionBaseURLs = {
+  dash_scope: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+  open_ai: 'https://api.openai.com/v1',
+  google_ai: 'https://generativelanguage.googleapis.com/v1beta',
+};
+
+const emotionModelPresets = [
+  {
+    modelId: '[dash_scope]decision-model|decision',
+    provider: 'dash_scope',
+    name: 'decision-model',
+    type: 'decision',
+  },
+  {
+    modelId: '[open_ai]gpt-6-luna|decision',
+    provider: 'open_ai',
+    name: 'gpt-6-luna',
+    type: 'decision',
+  },
+  {
+    modelId: '[google_ai]gemini-decision-2|decision',
+    provider: 'google_ai',
+    name: 'gemini-decision-2',
+    type: 'decision',
+  },
+  {
+    modelId: '[google_ai]gemini-decision-1|decision',
+    provider: 'google_ai',
+    name: 'gemini-decision-1',
+    type: 'decision',
+  },
+];
+
 export {
   providers,
   defaultModels,
   defaultBaseURLs,
   defaultImageModels,
   imageModelPresets,
+  defaultEmotionModels,
+  defaultEmotionBaseURLs,
+  emotionModelPresets,
 };

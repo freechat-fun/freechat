@@ -28,6 +28,7 @@ import { CharacterUpdateDTO } from '../models/CharacterUpdateDTO.js';
 import { ChatContentDTO } from '../models/ChatContentDTO.js';
 import { ChatContextDTO } from '../models/ChatContextDTO.js';
 import { ChatCreateDTO } from '../models/ChatCreateDTO.js';
+import { ChatEmotionStateDTO } from '../models/ChatEmotionStateDTO.js';
 import { ChatMessageDTO } from '../models/ChatMessageDTO.js';
 import { ChatMessageRecordDTO } from '../models/ChatMessageRecordDTO.js';
 import { ChatPromptContentDTO } from '../models/ChatPromptContentDTO.js';
@@ -2319,6 +2320,28 @@ export class PromiseChatApi {
     public deleteChat(chatId: string, _options?: PromiseConfigurationOptions): Promise<boolean> {
         const observableOptions = wrapOptions(_options);
         const result = this.api.deleteChat(chatId, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param chatId Chat session identifier
+     */
+    public getChatEmotionStateWithHttpInfo(chatId: string, _options?: PromiseConfigurationOptions): Promise<HttpInfo<ChatEmotionStateDTO | undefined>> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.getChatEmotionStateWithHttpInfo(chatId, observableOptions);
+        return result.toPromise();
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param chatId Chat session identifier
+     */
+    public getChatEmotionState(chatId: string, _options?: PromiseConfigurationOptions): Promise<ChatEmotionStateDTO | undefined> {
+        const observableOptions = wrapOptions(_options);
+        const result = this.api.getChatEmotionState(chatId, observableOptions);
         return result.toPromise();
     }
 

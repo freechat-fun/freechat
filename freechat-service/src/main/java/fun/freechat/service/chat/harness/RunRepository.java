@@ -149,6 +149,43 @@ public class RunRepository {
     }
 
     /**
+     * Verifies lease identity and expiration against live DB state and the DB UTC clock:
+     * active scope at the leased generation (and active foreground slot when applicable),
+     * {@code RUNNING} state without pending cancellation, matching {@code claimToken}/{@code claimEpoch},
+     * and non-expired {@code leaseUntil} and {@code deadline}.
+     */
+    public boolean isLeaseActive(RunLease lease) {
+        if (lease == null) {
+            return false;
+        }
+        ChatRunScope scope = scopes.find(lease.chatId()).orElse(null);
+        if (scope == null
+                || !RunScopeRepository.STATUS_ACTIVE.equals(scope.getStatus())
+                || !Objects.equals(scope.getGeneration(), lease.generation())) {
+            return false;
+        }
+        ChatRunRecord run = mapper.findRun(lease.runId()).orElse(null);
+        if (run == null
+                || !Objects.equals(run.getChatId(), lease.chatId())
+                || !Objects.equals(run.getGeneration(), lease.generation())
+                || !RunState.RUNNING.name().equals(run.getState())
+                || run.getCancelRequestedAt() != null
+                || !Objects.equals(run.getClaimToken(), lease.claimToken())
+                || !Objects.equals(run.getClaimEpoch(), lease.claimEpoch())) {
+            return false;
+        }
+        if (DriverKind.FOREGROUND.name().equals(run.getDriver())
+                && !Objects.equals(scope.getActiveRunId(), lease.runId())) {
+            return false;
+        }
+        LocalDateTime now = mapper.databaseNow();
+        if (run.getLeaseUntil() == null || !run.getLeaseUntil().isAfter(now)) {
+            return false;
+        }
+        return run.getDeadline() == null || run.getDeadline().isAfter(now);
+    }
+
+    /**
      * TX1 (Admit): initializes/locks {@code chat_run_scope}, enforces {@code UNIQUE(chat_id, generation, client_request_id)}
      * idempotency (returning existing run on identical {@code requestHash} or throwing {@link RunConflictException} on
      * hash mismatch), inserts {@code chat_run(QUEUED)}, and appends {@code run.queued} inside the same short transaction.

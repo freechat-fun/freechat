@@ -57,9 +57,12 @@ import org.springframework.stereotype.Service;
 public class CharacterServiceImpl implements CharacterService {
     private static final String CACHE_KEY_PREFIX = "CharacterService_";
     private static final String CACHE_KEY_SPEL_PREFIX = "'" + CACHE_KEY_PREFIX + "_character_' + ";
+    private static final String DETAILS_V2_CACHE_KEY_PREFIX = CACHE_KEY_PREFIX + "_character_v2_";
     private static final String BACKEND_CACHE_KEY_SPEL_PREFIX = "'" + CACHE_KEY_PREFIX + "_backend_' + ";
     private static final String DEFAULT_BACKEND_CACHE_KEY_SPEL_PREFIX =
             "'" + CACHE_KEY_PREFIX + "_default_backend_' + ";
+    private static final String BACKEND_ENC_V2_CACHE_KEY_PREFIX = CACHE_KEY_PREFIX + "_backend_enc_v2_";
+    private static final String DEFAULT_BACKEND_ENC_V2_CACHE_KEY_PREFIX = CACHE_KEY_PREFIX + "_default_backend_enc_v2_";
     private static final String BACKEND_CHARACTER_ID_CACHE_KEY_PREFIX = CACHE_KEY_PREFIX + "_backend_character_id_";
     private static final String BACKEND_CHARACTER_ID_CACHE_KEY_SPEL_PREFIX =
             "'" + BACKEND_CHARACTER_ID_CACHE_KEY_PREFIX + "' + ";
@@ -105,6 +108,13 @@ public class CharacterServiceImpl implements CharacterService {
 
     @Autowired(required = false)
     private AiApiKeyMapper aiApiKeyMapper;
+
+    @Autowired(required = false)
+    private org.springframework.cache.CacheManager cacheManager;
+
+    private org.springframework.cache.Cache longPeriodCache() {
+        return cacheManager != null ? cacheManager.getCache(LONG_PERIOD_CACHE_NAME) : null;
+    }
 
     private QueryExpressionDSL<SelectModel>.QueryExpressionWhereBuilder wrapQueryExpression(
             QueryExpressionDSL<SelectModel> c, String currentUserId) {
@@ -511,6 +521,7 @@ public class CharacterServiceImpl implements CharacterService {
                 }
             }
             session.commit();
+            evictCharacterDetailsCache(characterInfo.getCharacterId());
             return true;
         } catch (Exception e) {
             log.error("Failed to update character for {}", infoPair.getLeft().getName(), e);
@@ -537,6 +548,9 @@ public class CharacterServiceImpl implements CharacterService {
         LocalDateTime now = LocalDateTime.now();
         characterInfo.withGmtModified(LocalDateTime.now()).withVisibility(Visibility.HIDDEN.text());
         int rows = characterInfoMapper.updateByPrimaryKeySelective(characterInfo);
+        if (rows > 0) {
+            evictCharacterDetailsCache(characterId);
+        }
         return rows > 0;
     }
 
@@ -548,6 +562,9 @@ public class CharacterServiceImpl implements CharacterService {
         }
         int rows = characterInfoMapper.delete(
                 c -> c.where(Info.characterId, isEqualTo(characterId)).and(Info.userId, isEqualTo(user.getUserId())));
+        if (rows > 0) {
+            evictCharacterDetailsCache(characterId);
+        }
         return rows > 0;
     }
 
@@ -687,19 +704,97 @@ public class CharacterServiceImpl implements CharacterService {
     }
 
     @Override
-    @LongPeriodCache(keyBy = CACHE_KEY_SPEL_PREFIX + "#p0")
     public Triple<CharacterInfo, List<String>, List<CharacterBackend>> details(Long characterId, User user) {
-        var fields = select(Info.table.allColumns()).from(Info.table);
-        var statement = wrapQueryExpression(fields, user.getUserId())
-                .and(Info.characterId, isEqualTo(characterId))
-                .build()
-                .render(RenderingStrategies.MYBATIS3);
-        return characterInfoMapper
-                .selectOne(statement)
-                .filter(info -> filterVisibility(info, user))
-                .map(this::toInfoPair)
-                .map(this::toInfoTriple)
-                .orElse(null);
+        if (characterId == null || user == null) {
+            return null;
+        }
+        // Always authorize against the authoritative live DB CharacterInfo row so concurrent
+        // visibility revocations (public -> private/hidden) can never be bypassed by stale cache refill.
+        CharacterInfo info = characterInfoMapper.selectByPrimaryKey(characterId).orElse(null);
+        if (info == null || !filterVisibility(info, user)) {
+            return null;
+        }
+        return toInfoTriple(toInfoPair(info));
+    }
+
+    private void evictCharacterDetailsCache(Long characterId) {
+        if (characterId != null) {
+            var cache = longPeriodCache();
+            if (cache != null) {
+                cache.evict(CACHE_KEY_PREFIX + "_character_" + characterId);
+                cache.evict(DETAILS_V2_CACHE_KEY_PREFIX + characterId);
+            }
+        }
+    }
+
+    private void evictBackendCaches(String characterUid, String backendId) {
+        var cache = longPeriodCache();
+        if (cache == null) {
+            return;
+        }
+        if (StringUtils.isNotBlank(characterUid)) {
+            cache.evict(CACHE_KEY_PREFIX + "_default_backend_" + characterUid);
+            cache.evict(DEFAULT_BACKEND_ENC_V2_CACHE_KEY_PREFIX + characterUid);
+            var stmt = select(Info.characterId)
+                    .from(Info.table)
+                    .where(Info.characterUid, isEqualTo(characterUid))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+            characterInfoMapper.selectMany(stmt).forEach(info -> {
+                if (info.getCharacterId() != null) {
+                    cache.evict(CACHE_KEY_PREFIX + "_character_" + info.getCharacterId());
+                    cache.evict(DETAILS_V2_CACHE_KEY_PREFIX + info.getCharacterId());
+                }
+            });
+        }
+        if (StringUtils.isNotBlank(backendId)) {
+            cache.evict(CACHE_KEY_PREFIX + "_backend_" + backendId);
+            cache.evict(BACKEND_ENC_V2_CACHE_KEY_PREFIX + backendId);
+        }
+    }
+
+    private CharacterBackend copyAndDecryptBackend(CharacterBackend source) {
+        if (source == null) {
+            return null;
+        }
+        return new CharacterBackend()
+                .withBackendId(source.getBackendId())
+                .withGmtCreate(source.getGmtCreate())
+                .withGmtModified(source.getGmtModified())
+                .withCharacterUid(source.getCharacterUid())
+                .withIsDefault(source.getIsDefault())
+                .withChatPromptTaskId(source.getChatPromptTaskId())
+                .withGreetingPromptTaskId(source.getGreetingPromptTaskId())
+                .withModerationModelId(source.getModerationModelId())
+                .withModerationApiKeyName(source.getModerationApiKeyName())
+                .withModerationApiKeyValue(encryptionService.decrypt(source.getModerationApiKeyValue()))
+                .withModerationParams(source.getModerationParams())
+                .withForwardToUser(source.getForwardToUser())
+                .withMessageWindowSize(source.getMessageWindowSize())
+                .withLongTermMemoryWindowSize(source.getLongTermMemoryWindowSize())
+                .withProactiveChatWaitingTime(source.getProactiveChatWaitingTime())
+                .withInitQuota(source.getInitQuota())
+                .withQuotaType(source.getQuotaType())
+                .withEnableAlbumTool(source.getEnableAlbumTool())
+                .withImageModelId(source.getImageModelId())
+                .withImageApiKeyName(source.getImageApiKeyName())
+                .withImageApiKeyValue(encryptionService.decrypt(source.getImageApiKeyValue()))
+                .withImageParams(source.getImageParams())
+                .withEnableEmotion(source.getEnableEmotion())
+                .withEmotionPublic(source.getEmotionPublic())
+                .withEmotionModelId(source.getEmotionModelId())
+                .withEmotionApiKeyName(source.getEmotionApiKeyName())
+                .withEmotionApiKeyValue(encryptionService.decrypt(source.getEmotionApiKeyValue()))
+                .withEmotionParams(source.getEmotionParams())
+                .withEnableLive(source.getEnableLive())
+                .withLiveModelId(source.getLiveModelId())
+                .withLiveApiKeyName(source.getLiveApiKeyName())
+                .withLiveApiKeyValue(encryptionService.decrypt(source.getLiveApiKeyValue()))
+                .withLiveParams(source.getLiveParams())
+                .withLiveInitQuota(source.getLiveInitQuota())
+                .withLiveQuotaType(source.getLiveQuotaType())
+                .withTgBotId(source.getTgBotId())
+                .withTgBotToken(encryptionService.decrypt(source.getTgBotToken()));
     }
 
     @Override
@@ -819,6 +914,10 @@ public class CharacterServiceImpl implements CharacterService {
                 characterInfoMapper.updateByPrimaryKeySelective(info);
             }
             session.commit();
+            evictCharacterDetailsCache(characterId);
+            for (var prevVersionInfo : versionInfoList) {
+                evictCharacterDetailsCache(prevVersionInfo.getLeft());
+            }
         } catch (Exception e) {
             log.error("Failed to publish character", e);
             publishedInfoId = null;
@@ -1068,6 +1167,7 @@ public class CharacterServiceImpl implements CharacterService {
             LocalDateTime now = LocalDateTime.now();
             String plainModerationApiKey = characterBackend.getModerationApiKeyValue();
             String plainImageApiKey = characterBackend.getImageApiKeyValue();
+            String plainEmotionApiKey = characterBackend.getEmotionApiKeyValue();
             String plainLiveApiKey = characterBackend.getLiveApiKeyValue();
             String plainTgBotToken = characterBackend.getTgBotToken();
             int rows = characterBackendMapper.insertSelective(characterBackend
@@ -1075,9 +1175,11 @@ public class CharacterServiceImpl implements CharacterService {
                     .withGmtModified(now)
                     .withModerationParams(normalizeJsonParam(characterBackend.getModerationParams()))
                     .withImageParams(normalizeJsonParam(characterBackend.getImageParams()))
+                    .withEmotionParams(normalizeJsonParam(characterBackend.getEmotionParams()))
                     .withLiveParams(normalizeJsonParam(characterBackend.getLiveParams()))
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
+                    .withEmotionApiKeyValue(encryptionService.encrypt(plainEmotionApiKey))
                     .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))
                     .withTgBotToken(encryptionService.encrypt(plainTgBotToken))
                     .withProactiveChatWaitingTime(getOrDefault(characterBackend.getProactiveChatWaitingTime(), 0))
@@ -1085,12 +1187,14 @@ public class CharacterServiceImpl implements CharacterService {
 
             if (rows > 0) {
                 ensureDefaultBackend(characterBackend, now);
+                evictBackendCaches(characterBackend.getCharacterUid(), characterBackend.getBackendId());
                 eventPublisher.publishEvent(new CharacterBackendEvent(null, characterBackend.getBackendId()));
             } else {
                 characterBackend.setBackendId(null);
             }
             characterBackend.setModerationApiKeyValue(plainModerationApiKey);
             characterBackend.setImageApiKeyValue(plainImageApiKey);
+            characterBackend.setEmotionApiKeyValue(plainEmotionApiKey);
             characterBackend.setLiveApiKeyValue(plainLiveApiKey);
             characterBackend.setTgBotToken(plainTgBotToken);
         } catch (Exception e) {
@@ -1113,6 +1217,7 @@ public class CharacterServiceImpl implements CharacterService {
         int rows = characterBackendMapper.deleteByPrimaryKey(characterBackendId);
         if (rows > 0) {
             ensureDefaultBackend(characterUid, LocalDateTime.now());
+            evictBackendCaches(characterUid, characterBackendId);
             eventPublisher.publishEvent(new CharacterBackendEvent(null, characterBackendId));
             return true;
         }
@@ -1135,6 +1240,7 @@ public class CharacterServiceImpl implements CharacterService {
             String characterUid = characterBackend.getCharacterUid();
             String plainModerationApiKey = characterBackend.getModerationApiKeyValue();
             String plainImageApiKey = characterBackend.getImageApiKeyValue();
+            String plainEmotionApiKey = characterBackend.getEmotionApiKeyValue();
             String plainLiveApiKey = characterBackend.getLiveApiKeyValue();
             String plainTgBotToken = characterBackend.getTgBotToken();
             rows = characterBackendMapper.updateByPrimaryKeySelective(characterBackend
@@ -1142,9 +1248,11 @@ public class CharacterServiceImpl implements CharacterService {
                     .withCharacterUid(null)
                     .withModerationParams(normalizeJsonParam(characterBackend.getModerationParams()))
                     .withImageParams(normalizeJsonParam(characterBackend.getImageParams()))
+                    .withEmotionParams(normalizeJsonParam(characterBackend.getEmotionParams()))
                     .withLiveParams(normalizeJsonParam(characterBackend.getLiveParams()))
                     .withModerationApiKeyValue(encryptionService.encrypt(plainModerationApiKey))
                     .withImageApiKeyValue(encryptionService.encrypt(plainImageApiKey))
+                    .withEmotionApiKeyValue(encryptionService.encrypt(plainEmotionApiKey))
                     .withLiveApiKeyValue(encryptionService.encrypt(plainLiveApiKey))
                     .withTgBotToken(encryptionService.encrypt(plainTgBotToken)));
 
@@ -1152,9 +1260,11 @@ public class CharacterServiceImpl implements CharacterService {
                 characterBackend.setCharacterUid(characterUid);
                 characterBackend.setModerationApiKeyValue(plainModerationApiKey);
                 characterBackend.setImageApiKeyValue(plainImageApiKey);
+                characterBackend.setEmotionApiKeyValue(plainEmotionApiKey);
                 characterBackend.setLiveApiKeyValue(plainLiveApiKey);
                 characterBackend.setTgBotToken(plainTgBotToken);
                 ensureDefaultBackend(characterBackend, now);
+                evictBackendCaches(characterUid, characterBackend.getBackendId());
 
                 CharacterBackendEvent event = new CharacterBackendEvent(null, characterBackend.getBackendId());
                 eventPublisher.publishEvent(event);
@@ -1182,36 +1292,42 @@ public class CharacterServiceImpl implements CharacterService {
     }
 
     @Override
-    @LongPeriodCache(keyBy = DEFAULT_BACKEND_CACHE_KEY_SPEL_PREFIX + "#p0")
     public CharacterBackend getDefaultBackend(String characterUid) {
-        return characterBackendMapper
-                .selectOne(c -> c.where(CharacterBackendDynamicSqlSupport.characterUid, isEqualTo(characterUid))
-                        .and(CharacterBackendDynamicSqlSupport.isDefault, isEqualTo((byte) 1)))
-                .map(characterBackend -> characterBackend.withModerationApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
-                .map(characterBackend -> characterBackend.withImageApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
-                .map(characterBackend -> characterBackend.withLiveApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
-                .map(characterBackend ->
-                        characterBackend.withTgBotToken(encryptionService.decrypt(characterBackend.getTgBotToken())))
-                .orElse(null);
+        if (StringUtils.isBlank(characterUid)) {
+            return null;
+        }
+        String cacheKey = DEFAULT_BACKEND_ENC_V2_CACHE_KEY_PREFIX + characterUid;
+        var cache = longPeriodCache();
+        CharacterBackend encrypted = cache != null ? cache.get(cacheKey, CharacterBackend.class) : null;
+        if (encrypted == null) {
+            encrypted = characterBackendMapper
+                    .selectOne(c -> c.where(CharacterBackendDynamicSqlSupport.characterUid, isEqualTo(characterUid))
+                            .and(CharacterBackendDynamicSqlSupport.isDefault, isEqualTo((byte) 1)))
+                    .orElse(null);
+            if (encrypted != null && cache != null) {
+                cache.put(cacheKey, encrypted);
+            }
+        }
+        return copyAndDecryptBackend(encrypted);
     }
 
     @Override
-    @LongPeriodCache(keyBy = BACKEND_CACHE_KEY_SPEL_PREFIX + "#p0")
     public CharacterBackend getBackend(String characterBackendId) {
-        return characterBackendMapper
-                .selectByPrimaryKey(characterBackendId)
-                .map(characterBackend -> characterBackend.withModerationApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
-                .map(characterBackend -> characterBackend.withImageApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
-                .map(characterBackend -> characterBackend.withLiveApiKeyValue(
-                        encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
-                .map(characterBackend ->
-                        characterBackend.withTgBotToken(encryptionService.decrypt(characterBackend.getTgBotToken())))
-                .orElse(null);
+        if (StringUtils.isBlank(characterBackendId)) {
+            return null;
+        }
+        String cacheKey = BACKEND_ENC_V2_CACHE_KEY_PREFIX + characterBackendId;
+        var cache = longPeriodCache();
+        CharacterBackend encrypted = cache != null ? cache.get(cacheKey, CharacterBackend.class) : null;
+        if (encrypted == null) {
+            encrypted = characterBackendMapper
+                    .selectByPrimaryKey(characterBackendId)
+                    .orElse(null);
+            if (encrypted != null && cache != null) {
+                cache.put(cacheKey, encrypted);
+            }
+        }
+        return copyAndDecryptBackend(encrypted);
     }
 
     @Override
@@ -1235,6 +1351,8 @@ public class CharacterServiceImpl implements CharacterService {
                         encryptionService.decrypt(characterBackend.getModerationApiKeyValue())))
                 .map(characterBackend -> characterBackend.withImageApiKeyValue(
                         encryptionService.decrypt(characterBackend.getImageApiKeyValue())))
+                .map(characterBackend -> characterBackend.withEmotionApiKeyValue(
+                        encryptionService.decrypt(characterBackend.getEmotionApiKeyValue())))
                 .map(characterBackend -> characterBackend.withLiveApiKeyValue(
                         encryptionService.decrypt(characterBackend.getLiveApiKeyValue())))
                 .map(characterBackend ->

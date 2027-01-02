@@ -16,6 +16,7 @@ import fun.freechat.model.ChatHistory;
 import fun.freechat.service.cache.MiddlePeriodCache;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.*;
+import fun.freechat.service.chat.emotion.ChatEmotionService;
 import fun.freechat.service.chat.memory.MemoryLifecycleRepository;
 import fun.freechat.service.util.CacheUtils;
 import fun.freechat.service.util.InfoUtils;
@@ -77,7 +78,15 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
     @Autowired
     private ChatContextService chatContextService;
 
+    @Autowired(required = false)
+    private ChatEmotionService chatEmotionService;
+
+    @Autowired(required = false)
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+
     private Cache cache;
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> lastInsertedAiMessageIds =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     @Override
     public List<ChatMessage> getMessages(Object memoryId) {
@@ -101,6 +110,9 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
                 .withSystemMessageRef(snapshots.save((String) memoryId, systemMessage));
         chatHistoryMapper.insertSelective(history);
         if (history.getId() != null) {
+            if (lastMessage instanceof AiMessage ai && !ai.hasToolExecutionRequests()) {
+                lastInsertedAiMessageIds.put((String) memoryId, history.getId());
+            }
             cachedList.add(ChatMessageRecord.builder()
                     .id(history.getId())
                     .message(lastMessage)
@@ -120,6 +132,7 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
         lock.lock(); // Watchdog lease, with same-thread reentry from queue work. Never drain here.
         try {
             lifecycle.clear(chatId);
+            lastInsertedAiMessageIds.remove(chatId);
             evictMemoryCaches(chatId, List.of());
         } finally {
             lock.unlock();
@@ -135,6 +148,7 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
         ChatHistory history = messageToHistory(memoryId, message, usage);
         chatHistoryMapper.insertSelective(history);
         if (history.getId() != null) {
+            lastInsertedAiMessageIds.put((String) memoryId, history.getId());
             List<ChatMessageRecord> cachedList = getMessageRecords(memoryId);
             cachedList.add(ChatMessageRecord.builder()
                     .id(history.getId())
@@ -175,6 +189,30 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
     }
 
     @Override
+    public Long lastInsertedAiMessageId(String chatId, long afterHistoryId) {
+        if (StringUtils.isBlank(chatId)) {
+            return null;
+        }
+        Long id = lastInsertedAiMessageIds.get(chatId);
+        return id != null && id > afterHistoryId ? id : null;
+    }
+
+    @Override
+    public ChatMessageRecord get(Object memoryId, Long id) {
+        if (id == null || StringUtils.isBlank((String) memoryId)) {
+            return null;
+        }
+        return selectHistories(c -> c.where(ChatHistoryDynamicSqlSupport.id, isEqualTo(id))
+                        .and(ChatHistoryDynamicSqlSupport.memoryId, isEqualTo((String) memoryId))
+                        .and(ChatHistoryDynamicSqlSupport.enabled, isEqualTo((byte) 1))
+                        .and(ChatHistoryDynamicSqlSupport.message, isNotNull()))
+                .stream()
+                .findFirst()
+                .map(this::historyToFullMessageRecord)
+                .orElse(null);
+    }
+
+    @Override
     public List<ChatMessageRecord> listAllChatMessages(Object memoryId) {
         return loadHistories(memoryId).stream()
                 .map(this::historyToFullMessageRecord)
@@ -205,7 +243,10 @@ public class MysqlChatMemoryStoreImpl implements ChatMemoryService {
         var lock = queueManager.coordinationLock(chatId);
         lock.lock();
         try {
+            // MemoryLifecycleRepository.rollback atomically rolls back chat_history + emotion state
+            // inside the same REQUIRES_NEW transaction.
             List<Long> ids = lifecycle.rollback(chatId, count);
+            lastInsertedAiMessageIds.remove(chatId);
             evictMemoryCaches(chatId, ids);
             return ids;
         } finally {

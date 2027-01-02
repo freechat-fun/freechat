@@ -115,9 +115,17 @@ public class LongTermMemoryRuntimeConfig {
             ChatContextMapper contexts,
             PlatformTransactionManager transactions,
             LongTermMemoryProperties properties,
-            ObjectProvider<fun.freechat.service.chat.harness.RunScopeRepository> runScopes) {
+            ObjectProvider<fun.freechat.service.chat.harness.RunScopeRepository> runScopes,
+            ObjectProvider<fun.freechat.service.chat.emotion.ChatEmotionService> chatEmotionService) {
         return new MemoryLifecycleRepository(
-                coordination, states, histories, contexts, transactions, properties, runScopes.getIfAvailable());
+                coordination,
+                states,
+                histories,
+                contexts,
+                transactions,
+                properties,
+                runScopes.getIfAvailable(),
+                chatEmotionService.getIfAvailable());
     }
 
     @Bean
@@ -180,9 +188,21 @@ public class LongTermMemoryRuntimeConfig {
             MemoryHistoryReconciler reconciler,
             MemoryGarbageCollector garbage,
             RedissonClient redisson,
-            LongTermMemoryProperties properties) {
+            LongTermMemoryProperties properties,
+            org.springframework.beans.factory.ObjectProvider<fun.freechat.service.chat.emotion.ChatEmotionService>
+                    chatEmotionService) {
         return new MemoryMaintenance(
-                contexts, states, coordination, models, lifecycle, turns, reconciler, garbage, redisson, properties);
+                contexts,
+                states,
+                coordination,
+                models,
+                lifecycle,
+                turns,
+                reconciler,
+                garbage,
+                redisson,
+                properties,
+                chatEmotionService.getIfAvailable());
     }
 
     @Bean

@@ -67,6 +67,12 @@ public final class DeltaCoalescer {
         flushLocked();
     }
 
+    public synchronized void emitReplacement(String content) {
+        flushLocked();
+        long seq = deltaSeq.incrementAndGet();
+        emitter.accept(RunEventEnvelope.ephemeralReplacement(runId, chatId, driver, targetVersion, seq, content));
+    }
+
     private void flushLocked() {
         if (pendingEventType == null || buffer.isEmpty()) {
             pendingEventType = null;

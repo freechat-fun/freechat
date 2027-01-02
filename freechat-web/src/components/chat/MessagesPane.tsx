@@ -52,6 +52,7 @@ type MessagesPaneProps = {
   setFullscreenMode?: (fullscreenMode: boolean) => void;
   onOpen?: () => void;
   onReceivedMessage?: (result: LlmResultDTO) => void;
+  onEmotionRefresh?: () => void;
   sx?: SxProps<Theme>;
 };
 
@@ -71,6 +72,7 @@ function MessagesPaneSession(props: MessagesPaneProps) {
     setFullscreenMode,
     onOpen,
     onReceivedMessage,
+    onEmotionRefresh,
     sx,
   } = props;
   const { t } = useTranslation('chat');
@@ -352,12 +354,19 @@ function MessagesPaneSession(props: MessagesPaneProps) {
         setRunStatus('sending');
         setErrorMessage('');
         setMessageToSend(newMessageToSend);
+        onEmotionRefresh?.();
       })
       .catch(handleError);
   }
 
   function handleClearMemory(chatId: string): void {
-    chatApi?.clearMemory(chatId).then(setChatMessages).catch(handleError);
+    chatApi
+      ?.clearMemory(chatId)
+      .then((messages) => {
+        setChatMessages(messages);
+        onEmotionRefresh?.();
+      })
+      .catch(handleError);
   }
 
   function getDisplayMessages(): ChatMessageRecordDTO[] {

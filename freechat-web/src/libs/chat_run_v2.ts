@@ -15,6 +15,8 @@ export interface RunEventEnvelopeV2 {
   payload: Record<string, unknown>;
 }
 
+export type ResultMessageStatus = 'pending' | 'loaded' | 'unavailable';
+
 export interface RunV2State {
   chatId: string;
   runId: string;
@@ -25,6 +27,7 @@ export interface RunV2State {
   text: string;
   thinking: string;
   resultMessageId?: number;
+  resultMessageStatus: ResultMessageStatus;
   errorCode?: string;
   terminal: boolean;
   needsCatchUp: boolean;
@@ -70,6 +73,7 @@ export function createRunV2State(params: {
     durableCursor: initialCursor,
     text: '',
     thinking: '',
+    resultMessageStatus: 'pending',
     terminal: false,
     needsCatchUp: false,
     seenDurablePayloads: new Map(),
@@ -158,16 +162,28 @@ export function reduceRunEventV2(
     nextDeltas.add(envelope.seq);
     const delta =
       typeof envelope.payload.delta === 'string' ? envelope.payload.delta : '';
+    const replacedContent =
+      envelope.event === 'message.replaced' &&
+      typeof envelope.payload.content === 'string'
+        ? envelope.payload.content
+        : undefined;
     const nextState: RunV2State = {
       ...state,
       driver: envelope.driver || state.driver,
       targetVersion: envelope.target_version,
       seenDeltaSeqs: nextDeltas,
-      text: envelope.event === 'message.delta' ? state.text + delta : state.text,
+      text:
+        replacedContent !== undefined
+          ? replacedContent
+          : envelope.event === 'message.delta'
+            ? state.text + delta
+            : state.text,
       thinking:
-        envelope.event === 'reasoning.delta'
-          ? state.thinking + delta
-          : state.thinking,
+        replacedContent !== undefined
+          ? ''
+          : envelope.event === 'reasoning.delta'
+            ? state.thinking + delta
+            : state.thinking,
     };
     return { action: 'applied', state: nextState };
   }
@@ -240,6 +256,92 @@ export function buildV3RunEventsUrl(
   )}/events?afterSeq=${encodeURIComponent(cursor)}`;
 }
 
+export function reconcileTerminalMessageV2(
+  state: RunV2State,
+  persistedText: string
+): RunV2State {
+  return {
+    ...state,
+    text: persistedText,
+    thinking: '',
+    resultMessageStatus: 'loaded',
+    needsCatchUp: false,
+  };
+}
+
+export function markTerminalMessageUnavailableV2(state: RunV2State): RunV2State {
+  return {
+    ...state,
+    text: '',
+    thinking: '',
+    resultMessageStatus: 'unavailable',
+    needsCatchUp: true,
+  };
+}
+
+function extractMessageRecordText(
+  record: unknown,
+  expectedMessageId?: number
+): string | undefined {
+  if (!record || typeof record !== 'object') {
+    return undefined;
+  }
+  const msg = (record as { message?: unknown }).message;
+  if (!msg || typeof msg !== 'object') {
+    return undefined;
+  }
+  const msgObj = msg as {
+    messageId?: unknown;
+    text?: unknown;
+    contents?: Array<{ type?: string; content?: string }>;
+  };
+  if (expectedMessageId !== undefined) {
+    const rawId = msgObj.messageId;
+    const parsedId =
+      typeof rawId === 'number'
+        ? rawId
+        : typeof rawId === 'string' && /^\d+$/.test(rawId)
+          ? Number(rawId)
+          : NaN;
+    if (!Number.isFinite(parsedId) || parsedId !== expectedMessageId) {
+      return undefined;
+    }
+  }
+  if (typeof msgObj.text === 'string') {
+    return msgObj.text;
+  }
+  if (Array.isArray(msgObj.contents)) {
+    return msgObj.contents
+      .filter((c) => c && c.type === 'text' && typeof c.content === 'string')
+      .map((c) => c.content as string)
+      .join('');
+  }
+  return undefined;
+}
+
+export async function fetchPersistedMessageTextV2(
+  chatId: string,
+  messageId: number,
+  signal?: AbortSignal
+): Promise<string | undefined> {
+  const resp = await fetch(
+    `/api/v3/chat/message/${encodeURIComponent(chatId)}/${encodeURIComponent(
+      String(messageId)
+    )}`,
+    {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      signal,
+    }
+  );
+  if (!resp.ok) {
+    return undefined;
+  }
+  const record = (await resp.json()) as unknown;
+  return extractMessageRecordText(record, messageId);
+}
+
 export async function subscribeChatRunV2(options: {
   chatId: string;
   runId: string;
@@ -248,10 +350,16 @@ export async function subscribeChatRunV2(options: {
   onState: (state: RunV2State, envelope: RunEventEnvelopeV2) => void;
   onGap?: (state: RunV2State) => void;
   onError?: (error: Error) => void;
+  loadPersistedMessage?: (
+    chatId: string,
+    messageId: number,
+    signal?: AbortSignal
+  ) => Promise<string | undefined>;
 }): Promise<RunV2State> {
   let current =
     options.initialState ??
     createRunV2State({ chatId: options.chatId, runId: options.runId });
+  let deferredTerminalEnvelope: RunEventEnvelopeV2 | undefined;
 
   const url = buildV3RunEventsUrl(
     options.chatId,
@@ -278,7 +386,17 @@ export async function subscribeChatRunV2(options: {
       if (reduced.action === 'gap_detected') {
         options.onGap?.(current);
       } else if (reduced.action === 'applied') {
-        options.onState(current, envelope);
+        const shouldDeferTerminalNotification =
+          envelope.event === 'run.terminal' &&
+          current.state === 'SUCCEEDED' &&
+          current.resultMessageId !== undefined;
+        if (shouldDeferTerminalNotification) {
+          // Hold terminal notification until authoritative persisted message is loaded,
+          // so observers never receive a premature terminal state containing stale draft text.
+          deferredTerminalEnvelope = envelope;
+        } else {
+          options.onState(current, envelope);
+        }
       }
     },
     onerror(err) {
@@ -287,6 +405,29 @@ export async function subscribeChatRunV2(options: {
       throw error;
     },
   });
+
+  if (deferredTerminalEnvelope && current.resultMessageId !== undefined) {
+    let persistedText: string | undefined;
+    try {
+      const loader =
+        options.loadPersistedMessage ?? fetchPersistedMessageTextV2;
+      persistedText = await loader(
+        options.chatId,
+        current.resultMessageId,
+        options.signal
+      );
+    } catch {
+      persistedText = undefined;
+    }
+    if (persistedText !== undefined) {
+      current = reconcileTerminalMessageV2(current, persistedText);
+    } else {
+      // Run succeeded, but the authoritative persisted message could not be loaded (e.g. 404/network error).
+      // Express run success and final-message availability separately and never publish stale draft/thinking.
+      current = markTerminalMessageUnavailableV2(current);
+    }
+    options.onState(current, deferredTerminalEnvelope);
+  }
 
   return current;
 }

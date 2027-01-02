@@ -5,6 +5,7 @@ import dev.langchain4j.data.message.ChatMessageType;
 import dev.langchain4j.internal.Utils;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import fun.freechat.api.dto.ChatCreateDTO;
+import fun.freechat.api.dto.ChatEmotionStateDTO;
 import fun.freechat.api.dto.ChatMessageDTO;
 import fun.freechat.api.dto.ChatMessageRecordDTO;
 import fun.freechat.api.dto.ChatRunEventDTO;
@@ -116,6 +117,15 @@ public class ChatApi {
 
     @Autowired(required = false)
     private LiveCoordinator liveCoordinator;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.ChatEmotionService chatEmotionService;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionGuidanceRenderer emotionGuidanceRenderer;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionProperties emotionProperties;
 
     @ExceptionHandler(PreparationDeferredException.class)
     public ResponseEntity<Map<String, Object>> memoryPreparationDeferred() {
@@ -439,6 +449,16 @@ public class ChatApi {
                                     .map(ModelProvider::of)
                                     .map(ModelProvider::hasPublicEndpoint)
                                     .orElse(Boolean.FALSE);
+                    PromptTask chatTask = backend.map(CharacterBackend::getChatPromptTaskId)
+                            .map(promptTaskService::get)
+                            .orElse(null);
+                    boolean isEmotionEnabled = backend.map(b -> fun.freechat.api.util.EmotionApiHelper.isEmotionReady(
+                                    b, chatTask, emotionProperties))
+                            .orElse(false);
+                    boolean isEmotionPublic = backend.map(
+                                    b -> fun.freechat.api.util.EmotionApiHelper.isEmotionPublicAndReady(
+                                            b, chatTask, emotionProperties))
+                            .orElse(false);
                     return ChatSessionDTO.from(
                             chatInfo,
                             provider,
@@ -453,7 +473,9 @@ public class ChatApi {
                             isCustomizedLiveApiKeyEnabled,
                             isImageEnabled,
                             imageProvider,
-                            isCustomizedImageApiKeyEnabled);
+                            isCustomizedImageApiKeyEnabled,
+                            isEmotionEnabled,
+                            isEmotionPublic);
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -467,6 +489,53 @@ public class ChatApi {
     public String getDefault(
             @Parameter(description = "Character uid") @PathVariable("characterUid") @NotBlank String characterUid) {
         return chatService.getDefaultChatId(AccountUtils.currentUser(), characterUid);
+    }
+
+    @Operation(
+            operationId = "getChatEmotionState",
+            summary = "Get Chat Emotion State",
+            description =
+                    "Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Public emotion state snapshot",
+                content =
+                        @io.swagger.v3.oas.annotations.media.Content(
+                                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                schema =
+                                        @io.swagger.v3.oas.annotations.media.Schema(
+                                                implementation = ChatEmotionStateDTO.class))),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "204",
+                description = "Emotion is disabled, not ready, or not public",
+                content = @io.swagger.v3.oas.annotations.media.Content)
+    })
+    @GetMapping("/emotion/{chatId}")
+    @PreAuthorize("hasPermission(#p0, 'chatDefaultOp')")
+    public ResponseEntity<ChatEmotionStateDTO> getEmotionState(
+            @Parameter(description = "Chat session identifier") @PathVariable("chatId") @NotBlank String chatId) {
+        ChatContext context = chatContextService.get(chatId);
+        if (context == null || StringUtils.isBlank(context.getBackendId())) {
+            return ResponseEntity.noContent().build();
+        }
+        CharacterBackend backend = characterService.getBackend(context.getBackendId());
+        if (backend == null) {
+            return ResponseEntity.noContent().build();
+        }
+        PromptTask chatTask = StringUtils.isNotBlank(backend.getChatPromptTaskId())
+                ? promptTaskService.get(backend.getChatPromptTaskId())
+                : null;
+        if (!fun.freechat.api.util.EmotionApiHelper.isEmotionPublicAndReady(backend, chatTask, emotionProperties)) {
+            return ResponseEntity.noContent().build();
+        }
+        CharacterInfo characterInfo = Optional.ofNullable(backend.getCharacterUid())
+                .map(characterService::getLatestIdByUid)
+                .map(characterService::summary)
+                .orElse(null);
+        ChatEmotionStateDTO dto = fun.freechat.api.util.EmotionApiHelper.buildEmotionStateDto(
+                chatId, backend, characterInfo, chatEmotionService, emotionGuidanceRenderer);
+        return ResponseEntity.ok(dto);
     }
 
     @Operation(operationId = "clearMemory", summary = "Clear Memory", description = "Clear memory of the chat session.")
@@ -550,13 +619,8 @@ public class ChatApi {
         int messagesOffset = Math.max(0, offset.orElse(0));
 
         var messages = chatMemoryService.listAllChatMessages(chatId).stream()
-                .filter(message -> {
-                    ChatMessageType type = message.getMessage().type();
-                    return type == ChatMessageType.SYSTEM
-                            || type == ChatMessageType.USER
-                            || (type == ChatMessageType.AI
-                                    && !((AiMessage) message.getMessage()).hasToolExecutionRequests());
-                })
+                .filter(message -> message.getMessage() != null
+                        && (message.getMessage().type() == ChatMessageType.SYSTEM || isPublicChatMessage(message)))
                 .toList();
         if (CollectionUtils.isEmpty(messages) || messages.size() <= messagesOffset) {
             return Collections.emptyList();
@@ -591,6 +655,32 @@ public class ChatApi {
                 .toList();
     }
 
+    private static boolean isPublicChatMessage(ChatMessageRecord record) {
+        if (record == null || record.getMessage() == null) {
+            return false;
+        }
+        ChatMessageType type = record.getMessage().type();
+        return type == ChatMessageType.USER
+                || (type == ChatMessageType.AI && !((AiMessage) record.getMessage()).hasToolExecutionRequests());
+    }
+
+    @Operation(
+            operationId = "getChatMessage",
+            summary = "Get Single Chat Message",
+            description = "Point-lookup a single committed chat message by chatId and messageId.")
+    @GetMapping("/message/{chatId}/{messageId}")
+    @PreAuthorize("hasPermission(#p0, 'chatDefaultOp')")
+    public ChatMessageRecordDTO getMessage(
+            @Parameter(description = "Chat session identifier") @PathVariable("chatId") @NotBlank String chatId,
+            @Parameter(description = "Committed chat message identifier") @PathVariable("messageId") @Positive
+                    Long messageId) {
+        ChatMessageRecord record = chatMemoryService.get(chatId, messageId);
+        if (!isPublicChatMessage(record)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Chat message not found");
+        }
+        return ChatMessageRecordDTO.from(record, false);
+    }
+
     @Operation(
             operationId = "listDebugMessages",
             summary = "List Chat Debug Messages",
@@ -611,13 +701,8 @@ public class ChatApi {
         int messagesOffset = Math.max(0, offset.orElse(0));
 
         var messages = chatMemoryService.listAllChatMessages(chatId).stream()
-                .filter(message -> {
-                    ChatMessageType type = message.getMessage().type();
-                    return type == ChatMessageType.SYSTEM
-                            || type == ChatMessageType.USER
-                            || (type == ChatMessageType.AI
-                                    && !((AiMessage) message.getMessage()).hasToolExecutionRequests());
-                })
+                .filter(message -> message.getMessage() != null
+                        && (message.getMessage().type() == ChatMessageType.SYSTEM || isPublicChatMessage(message)))
                 .toList();
         if (CollectionUtils.isEmpty(messages) || messages.size() <= messagesOffset) {
             return Collections.emptyList();

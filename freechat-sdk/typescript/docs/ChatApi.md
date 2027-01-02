@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**clearMemory**](ChatApi.md#clearMemory) | **DELETE** /api/v3/chat/memory/{chatId} | Clear Memory
 [**deleteChat**](ChatApi.md#deleteChat) | **DELETE** /api/v3/chat/{chatId} | Delete Chat Session
+[**getChatEmotionState**](ChatApi.md#getChatEmotionState) | **GET** /api/v3/chat/emotion/{chatId} | Get Chat Emotion State
 [**getDefaultChatId**](ChatApi.md#getDefaultChatId) | **GET** /api/v3/chat/{characterUid} | Get Default Chat
 [**getMemoryUsage**](ChatApi.md#getMemoryUsage) | **GET** /api/v3/chat/memory/usage/{chatId} | Get Memory Usage
 [**listChats**](ChatApi.md#listChats) | **GET** /api/v3/chat | List Chats
@@ -112,6 +113,59 @@ Name | Type | Description  | Notes
 ### Return type
 
 **boolean**
+
+### Authorization
+
+[bearerAuth](README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](README.md#documentation-for-api-endpoints) [[Back to Model list]](README.md#documentation-for-models) [[Back to README]](README.md)
+
+# **getChatEmotionState**
+> ChatEmotionStateDTO getChatEmotionState()
+
+Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+
+### Example
+
+
+```typescript
+import { createConfiguration, ChatApi } from '';
+import type { ChatApiGetChatEmotionStateRequest } from '';
+
+const configuration = createConfiguration();
+const apiInstance = new ChatApi(configuration);
+
+const request: ChatApiGetChatEmotionStateRequest = {
+    // Chat session identifier
+  chatId: "chatId_example",
+};
+
+const data = await apiInstance.getChatEmotionState(request);
+console.log('API called successfully. Returned data:', data);
+```
+
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chatId** | [**string**] | Chat session identifier | defaults to undefined
+
+
+### Return type
+
+**ChatEmotionStateDTO**
 
 ### Authorization
 

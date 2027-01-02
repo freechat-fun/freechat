@@ -53,7 +53,9 @@ import {
   extractModelProvider,
 } from '../../libs/template_utils';
 import {
+  defaultEmotionModels,
   defaultImageModels,
+  emotionModelPresets,
   imageModelPresets,
   providers as modelProviders,
 } from '../../configs/model-providers-config';
@@ -68,6 +70,11 @@ import ImageModelSettings, {
   ImageParamsConfig,
   parseImageParams,
 } from './ImageModelSettings';
+import EmotionModelSettings from './EmotionModelSettings';
+import {
+  EmotionParamsConfig,
+  parseEmotionParams,
+} from './emotion-params';
 import LiveModelSettings from './LiveModelSettings';
 import {
   LiveBackendFields,
@@ -76,6 +83,15 @@ import {
   fetchLiveCapabilities,
   parseLiveParams,
 } from '../../libs/live_chat';
+
+type EmotionBackendFields = {
+  enableEmotion?: boolean;
+  emotionPublic?: boolean;
+  emotionModelId?: string;
+  emotionApiKeyName?: string;
+  emotionApiKeyValue?: string;
+  emotionParams?: string;
+};
 
 type CharacterBackendSettingsProps = StackProps & {
   backend?: CharacterBackendDetailsDTO;
@@ -152,6 +168,35 @@ const CharacterBackendSettings = forwardRef<
 
   const imageProvider = extractModelProvider(imageModelId) ?? 'dash_scope';
 
+  const emotionBackend = backend as
+    | (CharacterBackendDetailsDTO & EmotionBackendFields)
+    | undefined;
+  const [enableEmotion, setEnableEmotion] = useState(
+    Boolean(emotionBackend?.enableEmotion)
+  );
+  const [emotionPublic, setEmotionPublic] = useState(
+    Boolean(emotionBackend?.emotionPublic)
+  );
+  const [emotionModelId, setEmotionModelId] = useState(
+    emotionBackend?.emotionModelId ?? emotionModelPresets[0].modelId
+  );
+  const [emotionApiKeyName, setEmotionApiKeyName] = useState(
+    emotionBackend?.emotionApiKeyName ?? ''
+  );
+  const [emotionApiKeyValue, setEmotionApiKeyValue] = useState(
+    emotionBackend?.emotionApiKeyValue ?? ''
+  );
+  const [emotionApiKeyNames, setEmotionApiKeyNames] = useState<string[]>([]);
+  const [emotionParams, setEmotionParams] = useState<EmotionParamsConfig>(() =>
+    parseEmotionParams(emotionBackend?.emotionParams)
+  );
+  const [openEmotionApiKeySetting, setOpenEmotionApiKeySetting] =
+    useState(false);
+  const [openEmotionModelSetting, setOpenEmotionModelSetting] = useState(false);
+
+  const emotionProvider = extractModelProvider(emotionModelId) ?? 'dash_scope';
+  const hasCustomEmotionBaseUrl = Boolean(emotionParams.baseUrl?.trim());
+
   const [modelSetting, setModelSetting] = useState(false);
   const [openApiKeySetting, setOpenApiKeySetting] = useState(false);
 
@@ -203,6 +248,22 @@ const CharacterBackendSettings = forwardRef<
   }, [serverUrl]);
 
   useEffect(() => {
+    if (!emotionProvider) {
+      return;
+    }
+    aiServiceApi
+      ?.listAiApiKeys(emotionProvider)
+      .then((resp) =>
+        setEmotionApiKeyNames(
+          resp
+            .filter((key) => !!key.name && key.enabled)
+            .map((key) => key.name as string)
+        )
+      )
+      .catch(handleError);
+  }, [aiServiceApi, handleError, emotionProvider]);
+
+  useEffect(() => {
     if (!liveProvider) {
       return;
     }
@@ -249,6 +310,17 @@ const CharacterBackendSettings = forwardRef<
     setImageApiKeyName(backend?.imageApiKeyName ?? '');
     setImageApiKeyValue(backend?.imageApiKeyValue ?? '');
     setImageParams(parseImageParams(backend?.imageParams));
+    const emotionFields = backend as
+      | (CharacterBackendDetailsDTO & EmotionBackendFields)
+      | undefined;
+    setEnableEmotion(Boolean(emotionFields?.enableEmotion));
+    setEmotionPublic(Boolean(emotionFields?.emotionPublic));
+    setEmotionModelId(
+      emotionFields?.emotionModelId || emotionModelPresets[0].modelId
+    );
+    setEmotionApiKeyName(emotionFields?.emotionApiKeyName ?? '');
+    setEmotionApiKeyValue(emotionFields?.emotionApiKeyValue ?? '');
+    setEmotionParams(parseEmotionParams(emotionFields?.emotionParams));
     const liveFields = backend as (CharacterBackendDetailsDTO & LiveBackendFields) | undefined;
     const isLiveEnabled = Boolean(liveFields?.enableLive);
     setEnableLive(isLiveEnabled);
@@ -334,6 +406,20 @@ const CharacterBackendSettings = forwardRef<
       editBackend.quotaType = quotaType;
       editBackend.initQuota = initQuota * (quotaType === 'tokens' ? 1000 : 1);
     }
+
+    const editBackendWithEmotion = editBackend as CharacterBackendDetailsDTO &
+      EmotionBackendFields;
+    editBackendWithEmotion.enableEmotion = enableEmotion;
+    editBackendWithEmotion.emotionPublic = enableEmotion ? emotionPublic : false;
+    // Preserve configured model, API key, and params when toggling enableEmotion off
+    // so disabling and re-enabling does not wipe creator settings.
+    editBackendWithEmotion.emotionModelId = emotionModelId || '';
+    editBackendWithEmotion.emotionApiKeyName = emotionApiKeyName || '';
+    editBackendWithEmotion.emotionApiKeyValue = emotionApiKeyValue || '';
+    editBackendWithEmotion.emotionParams =
+      Object.keys(emotionParams).length > 0
+        ? JSON.stringify(emotionParams)
+        : '{}';
 
     const editBackendWithLive = editBackend as CharacterBackendDetailsDTO & LiveBackendFields;
     editBackendWithLive.enableLive = enableLive;
@@ -622,6 +708,144 @@ const CharacterBackendSettings = forwardRef<
                 disabled={!provider}
                 startIcon={<TuneRounded />}
                 onClick={() => setModelSetting(true)}
+              >
+                {t('button:Tune')}
+              </Button>
+            </DynamicFlexBox>
+          </GridBox>
+        </OptionCard>
+
+        <OptionCard data-testid="emotion-option-card">
+          <DynamicFlexBox>
+            <Typography variant="body2">
+              {t('Emotion')}
+            </Typography>
+            <OptionTooltip
+              title={t(
+                'Enable training-free homeostatic emotion state modeling using a decision model.'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <Switch
+              checked={enableEmotion}
+              sx={{ ml: 'auto' }}
+              slotProps={{ input: { 'aria-label': 'enable-emotion' } }}
+              onChange={() => {
+                const next = !enableEmotion;
+                setEnableEmotion(next);
+                if (next && !emotionModelId) {
+                  const preferred =
+                    defaultEmotionModels[
+                      provider as keyof typeof defaultEmotionModels
+                    ] ?? emotionModelPresets[0].modelId;
+                  setEmotionModelId(preferred);
+                }
+              }}
+            />
+          </DynamicFlexBox>
+
+          <DynamicFlexBox sx={{ mt: 1.5 }}>
+            <Typography variant="body2" color={enableEmotion ? 'text.primary' : 'text.disabled'}>
+              {t('Public Emotion State')}
+            </Typography>
+            <OptionTooltip
+              title={t(
+                'Allow chat users to view the character emotion dashboard and explanation in chat.'
+              )}
+            >
+              <HelpIcon />
+            </OptionTooltip>
+            <Switch
+              checked={emotionPublic}
+              disabled={!enableEmotion}
+              sx={{ ml: 'auto' }}
+              slotProps={{ input: { 'aria-label': 'emotion-public' } }}
+              onChange={() => setEmotionPublic(!emotionPublic)}
+            />
+          </DynamicFlexBox>
+
+          <GridBox sx={{ mt: 2 }}>
+            <Typography variant="body2">{t('Decision Model')}</Typography>
+            <FormControl
+              sx={{ flex: 1 }}
+              size="small"
+              disabled={!enableEmotion}
+            >
+              <Select
+                value={emotionModelId}
+                displayEmpty
+                onChange={(event: SelectChangeEvent) => {
+                  const nextModelId = event.target.value;
+                  const prevProvider = extractModelProvider(emotionModelId);
+                  const nextProvider = extractModelProvider(nextModelId);
+                  setEmotionModelId(nextModelId);
+                  if (prevProvider !== nextProvider) {
+                    setEmotionApiKeyName('');
+                    setEmotionApiKeyValue('');
+                    setEmotionParams({});
+                  }
+                }}
+              >
+                {emotionModelPresets.map((preset) => (
+                  <MenuItem key={preset.modelId} value={preset.modelId}>
+                    {preset.name} ({preset.provider})
+                  </MenuItem>
+                ))}
+                {emotionModelId &&
+                  !emotionModelPresets.some(
+                    (preset) => preset.modelId === emotionModelId
+                  ) && (
+                    <MenuItem value={emotionModelId}>
+                      {extractModelName(emotionModelId)} ({emotionProvider})
+                    </MenuItem>
+                  )}
+              </Select>
+              {enableEmotion &&
+                hasCustomEmotionBaseUrl &&
+                !emotionApiKeyName &&
+                !emotionApiKeyValue && (
+                  <FormHelperText error>
+                    {t(
+                      'Custom endpoint requires a dedicated Emotion API Key.'
+                    )}
+                  </FormHelperText>
+                )}
+              {enableEmotion &&
+                !hasCustomEmotionBaseUrl &&
+                emotionProvider === provider && (
+                  <FormHelperText>
+                    {t(
+                      'Same provider as chat model with default endpoint: leave Emotion API Key blank to inherit main key.'
+                    )}
+                  </FormHelperText>
+                )}
+            </FormControl>
+
+            <Typography variant="body2"> </Typography>
+            <DynamicFlexBox sx={{ mt: 1, justifyContent: 'space-between' }}>
+              <Button
+                size="small"
+                variant="outlined"
+                color={
+                  emotionApiKeyName ||
+                  emotionApiKeyValue ||
+                  (!hasCustomEmotionBaseUrl && emotionProvider === provider)
+                    ? 'inherit'
+                    : 'error'
+                }
+                disabled={!enableEmotion}
+                startIcon={<KeyRounded />}
+                onClick={() => setOpenEmotionApiKeySetting(true)}
+              >
+                {t('API Key')}
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={!enableEmotion || !emotionModelId}
+                startIcon={<TuneRounded />}
+                onClick={() => setOpenEmotionModelSetting(true)}
               >
                 {t('button:Tune')}
               </Button>
@@ -1019,6 +1243,29 @@ const CharacterBackendSettings = forwardRef<
         open={modelSetting && provider === 'ollama'}
         onClose={handleModelSettings}
         defaultParameters={parameters}
+      />
+      <AiApiKeySettings
+        defaultKeyName={emotionApiKeyName}
+        defaultKeyValue={emotionApiKeyValue}
+        keyNames={emotionApiKeyNames}
+        open={openEmotionApiKeySetting}
+        onClose={() => setOpenEmotionApiKeySetting(false)}
+        onConfirm={(keyName, keyValue) => {
+          setEmotionApiKeyName(keyName ?? '');
+          setEmotionApiKeyValue(keyValue ?? '');
+          setOpenEmotionApiKeySetting(false);
+        }}
+      />
+      <EmotionModelSettings
+        open={openEmotionModelSetting}
+        modelId={emotionModelId}
+        defaultParams={emotionParams}
+        onClose={() => setOpenEmotionModelSetting(false)}
+        onConfirm={(nextModelId, nextParams) => {
+          setEmotionModelId(nextModelId);
+          setEmotionParams(nextParams);
+          setOpenEmotionModelSetting(false);
+        }}
       />
       <AiApiKeySettings
         defaultKeyName={imageApiKeyName}

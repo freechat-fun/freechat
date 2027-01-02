@@ -79,6 +79,24 @@ public class CharacterBackendDetailsDTO extends TraceableDTO {
     @Schema(description = "Enable character album image retrieval tool")
     private Boolean enableAlbumTool;
 
+    @Schema(description = "Enable character homeostatic emotion feature")
+    private Boolean enableEmotion;
+
+    @Schema(description = "Whether emotion state & explanation are visible to chat users")
+    private Boolean emotionPublic;
+
+    @Schema(description = "Decision model identifier for emotion encoding")
+    private String emotionModelId;
+
+    @Schema(description = "Api key name for emotion decision model")
+    private String emotionApiKeyName;
+
+    @Schema(description = "Masked api key value for emotion decision model")
+    private String emotionApiKeyValue;
+
+    @Schema(description = "Parameters JSON for emotion decision model")
+    private String emotionParams;
+
     @Schema(description = "Enable realtime voice/video Live feature")
     private Boolean enableLive;
 
@@ -119,6 +137,9 @@ public class CharacterBackendDetailsDTO extends TraceableDTO {
         CharacterBackendDetailsDTO dto = CommonUtils.convert(backend, CharacterBackendDetailsDTO.class);
         dto.setIsDefault(isTrue(backend.getIsDefault()));
         dto.setEnableAlbumTool(isTrue(backend.getEnableAlbumTool()));
+        dto.setEnableEmotion(isTrue(backend.getEnableEmotion()));
+        dto.setEmotionPublic(isTrue(backend.getEmotionPublic()));
+        dto.setEmotionApiKeyValue(InfoUtils.desensitize(backend.getEmotionApiKeyValue()));
         dto.setEnableLive(isTrue(backend.getEnableLive()));
         dto.setLiveApiKeyValue(InfoUtils.desensitize(backend.getLiveApiKeyValue()));
         return dto;

@@ -42,7 +42,7 @@ export class ChatTasksApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/tasks/{chatId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -112,9 +112,9 @@ export class ChatTasksApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/tasks/{chatId}/{runId}/approvals/{toolCallId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{runId}', encodeURIComponent(String(runId)))
-            .replace('{toolCallId}', encodeURIComponent(String(toolCallId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'runId' + '}', encodeURIComponent(String(runId)))
+            .replace('{' + 'toolCallId' + '}', encodeURIComponent(String(toolCallId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -177,8 +177,8 @@ export class ChatTasksApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/tasks/{chatId}/{runId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{runId}', encodeURIComponent(String(runId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'runId' + '}', encodeURIComponent(String(runId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.PUT);

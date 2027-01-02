@@ -112,6 +112,27 @@ public record RunEventEnvelope(
                 node);
     }
 
+    public static RunEventEnvelope ephemeralReplacement(
+            String runId, String chatId, String driver, long targetVersion, long deltaSeq, String content) {
+        Objects.requireNonNull(runId, "runId is required");
+        Objects.requireNonNull(chatId, "chatId is required");
+        var node = MAPPER.createObjectNode();
+        node.put("content", content == null ? "" : content);
+        return new RunEventEnvelope(
+                VERSION,
+                "message.replaced",
+                runId,
+                chatId,
+                "d:" + deltaSeq,
+                false,
+                System.currentTimeMillis(),
+                driver,
+                targetVersion,
+                RunState.RUNNING.name(),
+                RunEventVisibility.PUBLIC.text(),
+                node);
+    }
+
     private static JsonNode parsePayload(String payloadJson) {
         if (payloadJson == null || payloadJson.isBlank()) {
             return MAPPER.createObjectNode();

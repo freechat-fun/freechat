@@ -51,6 +51,12 @@ public class CacheUtils implements ApplicationContextAware {
         cacheEvict(SHORT_PERIOD_CACHE_NAME, keys);
     }
 
+    public static Cache longPeriodCache() {
+        return Optional.ofNullable(defaultCacheManager)
+                .map(manager -> manager.getCache(LONG_PERIOD_CACHE_NAME))
+                .orElse(null);
+    }
+
     public static Cache inProcessLongPeriodCache() {
         return Optional.ofNullable(inProcessCacheManager)
                 .map(manager -> manager.getCache(LONG_PERIOD_CACHE_NAME))

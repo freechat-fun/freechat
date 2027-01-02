@@ -29,7 +29,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
 
 @Mapper
 public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteMapper, CommonInsertMapper<CharacterBackend>, CommonUpdateMapper {
-    BasicColumn[] selectList = BasicColumn.columnList(backendId, gmtCreate, gmtModified, characterUid, isDefault, chatPromptTaskId, greetingPromptTaskId, moderationModelId, moderationApiKeyName, imageModelId, imageApiKeyName, forwardToUser, messageWindowSize, longTermMemoryWindowSize, proactiveChatWaitingTime, initQuota, quotaType, enableAlbumTool, enableTts, ttsSpeakerIdx, ttsSpeakerWav, ttsSpeakerType, enableLive, liveModelId, liveApiKeyName, liveApiKeyValue, liveParams, liveInitQuota, liveQuotaType, tgBotId, tgBotToken, moderationApiKeyValue, moderationParams, imageApiKeyValue, imageParams);
+    BasicColumn[] selectList = BasicColumn.columnList(backendId, gmtCreate, gmtModified, characterUid, isDefault, chatPromptTaskId, greetingPromptTaskId, moderationModelId, moderationApiKeyName, imageModelId, imageApiKeyName, forwardToUser, messageWindowSize, longTermMemoryWindowSize, proactiveChatWaitingTime, initQuota, quotaType, enableAlbumTool, enableEmotion, emotionPublic, emotionModelId, emotionApiKeyName, enableTts, ttsSpeakerIdx, ttsSpeakerWav, ttsSpeakerType, enableLive, liveModelId, liveApiKeyName, liveInitQuota, liveQuotaType, tgBotId, tgBotToken, moderationApiKeyValue, moderationParams, imageApiKeyValue, imageParams, emotionApiKeyValue, emotionParams, liveApiKeyValue, liveParams);
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Results(id="CharacterBackendResult", value = {
@@ -51,6 +51,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
         @Result(column="init_quota", property="initQuota", jdbcType=JdbcType.BIGINT),
         @Result(column="quota_type", property="quotaType", jdbcType=JdbcType.VARCHAR),
         @Result(column="enable_album_tool", property="enableAlbumTool", jdbcType=JdbcType.TINYINT),
+        @Result(column="enable_emotion", property="enableEmotion", jdbcType=JdbcType.TINYINT),
+        @Result(column="emotion_public", property="emotionPublic", jdbcType=JdbcType.TINYINT),
+        @Result(column="emotion_model_id", property="emotionModelId", jdbcType=JdbcType.VARCHAR),
+        @Result(column="emotion_api_key_name", property="emotionApiKeyName", jdbcType=JdbcType.VARCHAR),
         @Result(column="enable_tts", property="enableTts", jdbcType=JdbcType.TINYINT),
         @Result(column="tts_speaker_idx", property="ttsSpeakerIdx", jdbcType=JdbcType.VARCHAR),
         @Result(column="tts_speaker_wav", property="ttsSpeakerWav", jdbcType=JdbcType.VARCHAR),
@@ -58,8 +62,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
         @Result(column="enable_live", property="enableLive", jdbcType=JdbcType.TINYINT),
         @Result(column="live_model_id", property="liveModelId", jdbcType=JdbcType.VARCHAR),
         @Result(column="live_api_key_name", property="liveApiKeyName", jdbcType=JdbcType.VARCHAR),
-        @Result(column="live_api_key_value", property="liveApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
-        @Result(column="live_params", property="liveParams", jdbcType=JdbcType.LONGVARCHAR),
         @Result(column="live_init_quota", property="liveInitQuota", jdbcType=JdbcType.BIGINT),
         @Result(column="live_quota_type", property="liveQuotaType", jdbcType=JdbcType.VARCHAR),
         @Result(column="tg_bot_id", property="tgBotId", jdbcType=JdbcType.BIGINT),
@@ -67,7 +69,11 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
         @Result(column="moderation_api_key_value", property="moderationApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
         @Result(column="moderation_params", property="moderationParams", jdbcType=JdbcType.LONGVARCHAR),
         @Result(column="image_api_key_value", property="imageApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
-        @Result(column="image_params", property="imageParams", jdbcType=JdbcType.LONGVARCHAR)
+        @Result(column="image_params", property="imageParams", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="emotion_api_key_value", property="emotionApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="emotion_params", property="emotionParams", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="live_api_key_value", property="liveApiKeyValue", jdbcType=JdbcType.LONGVARCHAR),
+        @Result(column="live_params", property="liveParams", jdbcType=JdbcType.LONGVARCHAR)
     })
     List<CharacterBackend> selectMany(SelectStatementProvider selectStatement);
 
@@ -109,6 +115,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(initQuota)
             .withMappedColumn(quotaType)
             .withMappedColumn(enableAlbumTool)
+            .withMappedColumn(enableEmotion)
+            .withMappedColumn(emotionPublic)
+            .withMappedColumn(emotionModelId)
+            .withMappedColumn(emotionApiKeyName)
             .withMappedColumn(enableTts)
             .withMappedColumn(ttsSpeakerIdx)
             .withMappedColumn(ttsSpeakerWav)
@@ -116,8 +126,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(enableLive)
             .withMappedColumn(liveModelId)
             .withMappedColumn(liveApiKeyName)
-            .withMappedColumn(liveApiKeyValue)
-            .withMappedColumn(liveParams)
             .withMappedColumn(liveInitQuota)
             .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgBotId)
@@ -126,6 +134,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(moderationParams)
             .withMappedColumn(imageApiKeyValue)
             .withMappedColumn(imageParams)
+            .withMappedColumn(emotionApiKeyValue)
+            .withMappedColumn(emotionParams)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveParams)
         );
     }
 
@@ -149,6 +161,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(initQuota)
             .withMappedColumn(quotaType)
             .withMappedColumn(enableAlbumTool)
+            .withMappedColumn(enableEmotion)
+            .withMappedColumn(emotionPublic)
+            .withMappedColumn(emotionModelId)
+            .withMappedColumn(emotionApiKeyName)
             .withMappedColumn(enableTts)
             .withMappedColumn(ttsSpeakerIdx)
             .withMappedColumn(ttsSpeakerWav)
@@ -156,8 +172,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(enableLive)
             .withMappedColumn(liveModelId)
             .withMappedColumn(liveApiKeyName)
-            .withMappedColumn(liveApiKeyValue)
-            .withMappedColumn(liveParams)
             .withMappedColumn(liveInitQuota)
             .withMappedColumn(liveQuotaType)
             .withMappedColumn(tgBotId)
@@ -166,6 +180,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumn(moderationParams)
             .withMappedColumn(imageApiKeyValue)
             .withMappedColumn(imageParams)
+            .withMappedColumn(emotionApiKeyValue)
+            .withMappedColumn(emotionParams)
+            .withMappedColumn(liveApiKeyValue)
+            .withMappedColumn(liveParams)
         );
     }
 
@@ -189,6 +207,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumnWhenPresent(initQuota, row::getInitQuota)
             .withMappedColumnWhenPresent(quotaType, row::getQuotaType)
             .withMappedColumnWhenPresent(enableAlbumTool, row::getEnableAlbumTool)
+            .withMappedColumnWhenPresent(enableEmotion, row::getEnableEmotion)
+            .withMappedColumnWhenPresent(emotionPublic, row::getEmotionPublic)
+            .withMappedColumnWhenPresent(emotionModelId, row::getEmotionModelId)
+            .withMappedColumnWhenPresent(emotionApiKeyName, row::getEmotionApiKeyName)
             .withMappedColumnWhenPresent(enableTts, row::getEnableTts)
             .withMappedColumnWhenPresent(ttsSpeakerIdx, row::getTtsSpeakerIdx)
             .withMappedColumnWhenPresent(ttsSpeakerWav, row::getTtsSpeakerWav)
@@ -196,8 +218,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumnWhenPresent(enableLive, row::getEnableLive)
             .withMappedColumnWhenPresent(liveModelId, row::getLiveModelId)
             .withMappedColumnWhenPresent(liveApiKeyName, row::getLiveApiKeyName)
-            .withMappedColumnWhenPresent(liveApiKeyValue, row::getLiveApiKeyValue)
-            .withMappedColumnWhenPresent(liveParams, row::getLiveParams)
             .withMappedColumnWhenPresent(liveInitQuota, row::getLiveInitQuota)
             .withMappedColumnWhenPresent(liveQuotaType, row::getLiveQuotaType)
             .withMappedColumnWhenPresent(tgBotId, row::getTgBotId)
@@ -206,6 +226,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .withMappedColumnWhenPresent(moderationParams, row::getModerationParams)
             .withMappedColumnWhenPresent(imageApiKeyValue, row::getImageApiKeyValue)
             .withMappedColumnWhenPresent(imageParams, row::getImageParams)
+            .withMappedColumnWhenPresent(emotionApiKeyValue, row::getEmotionApiKeyValue)
+            .withMappedColumnWhenPresent(emotionParams, row::getEmotionParams)
+            .withMappedColumnWhenPresent(liveApiKeyValue, row::getLiveApiKeyValue)
+            .withMappedColumnWhenPresent(liveParams, row::getLiveParams)
         );
     }
 
@@ -250,6 +274,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(initQuota).equalTo(row::getInitQuota)
                 .set(quotaType).equalTo(row::getQuotaType)
                 .set(enableAlbumTool).equalTo(row::getEnableAlbumTool)
+                .set(enableEmotion).equalTo(row::getEnableEmotion)
+                .set(emotionPublic).equalTo(row::getEmotionPublic)
+                .set(emotionModelId).equalTo(row::getEmotionModelId)
+                .set(emotionApiKeyName).equalTo(row::getEmotionApiKeyName)
                 .set(enableTts).equalTo(row::getEnableTts)
                 .set(ttsSpeakerIdx).equalTo(row::getTtsSpeakerIdx)
                 .set(ttsSpeakerWav).equalTo(row::getTtsSpeakerWav)
@@ -257,8 +285,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(enableLive).equalTo(row::getEnableLive)
                 .set(liveModelId).equalTo(row::getLiveModelId)
                 .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
-                .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
-                .set(liveParams).equalTo(row::getLiveParams)
                 .set(liveInitQuota).equalTo(row::getLiveInitQuota)
                 .set(liveQuotaType).equalTo(row::getLiveQuotaType)
                 .set(tgBotId).equalTo(row::getTgBotId)
@@ -266,7 +292,11 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(moderationApiKeyValue).equalTo(row::getModerationApiKeyValue)
                 .set(moderationParams).equalTo(row::getModerationParams)
                 .set(imageApiKeyValue).equalTo(row::getImageApiKeyValue)
-                .set(imageParams).equalTo(row::getImageParams);
+                .set(imageParams).equalTo(row::getImageParams)
+                .set(emotionApiKeyValue).equalTo(row::getEmotionApiKeyValue)
+                .set(emotionParams).equalTo(row::getEmotionParams)
+                .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+                .set(liveParams).equalTo(row::getLiveParams);
     }
 
     static UpdateDSL updateSelectiveColumns(CharacterBackend row, UpdateDSL dsl) {
@@ -288,6 +318,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(initQuota).equalToWhenPresent(row::getInitQuota)
                 .set(quotaType).equalToWhenPresent(row::getQuotaType)
                 .set(enableAlbumTool).equalToWhenPresent(row::getEnableAlbumTool)
+                .set(enableEmotion).equalToWhenPresent(row::getEnableEmotion)
+                .set(emotionPublic).equalToWhenPresent(row::getEmotionPublic)
+                .set(emotionModelId).equalToWhenPresent(row::getEmotionModelId)
+                .set(emotionApiKeyName).equalToWhenPresent(row::getEmotionApiKeyName)
                 .set(enableTts).equalToWhenPresent(row::getEnableTts)
                 .set(ttsSpeakerIdx).equalToWhenPresent(row::getTtsSpeakerIdx)
                 .set(ttsSpeakerWav).equalToWhenPresent(row::getTtsSpeakerWav)
@@ -295,8 +329,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(enableLive).equalToWhenPresent(row::getEnableLive)
                 .set(liveModelId).equalToWhenPresent(row::getLiveModelId)
                 .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
-                .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
-                .set(liveParams).equalToWhenPresent(row::getLiveParams)
                 .set(liveInitQuota).equalToWhenPresent(row::getLiveInitQuota)
                 .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
                 .set(tgBotId).equalToWhenPresent(row::getTgBotId)
@@ -304,7 +336,11 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
                 .set(moderationApiKeyValue).equalToWhenPresent(row::getModerationApiKeyValue)
                 .set(moderationParams).equalToWhenPresent(row::getModerationParams)
                 .set(imageApiKeyValue).equalToWhenPresent(row::getImageApiKeyValue)
-                .set(imageParams).equalToWhenPresent(row::getImageParams);
+                .set(imageParams).equalToWhenPresent(row::getImageParams)
+                .set(emotionApiKeyValue).equalToWhenPresent(row::getEmotionApiKeyValue)
+                .set(emotionParams).equalToWhenPresent(row::getEmotionParams)
+                .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+                .set(liveParams).equalToWhenPresent(row::getLiveParams);
     }
 
     default int updateByPrimaryKey(CharacterBackend row) {
@@ -326,6 +362,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(initQuota).equalTo(row::getInitQuota)
             .set(quotaType).equalTo(row::getQuotaType)
             .set(enableAlbumTool).equalTo(row::getEnableAlbumTool)
+            .set(enableEmotion).equalTo(row::getEnableEmotion)
+            .set(emotionPublic).equalTo(row::getEmotionPublic)
+            .set(emotionModelId).equalTo(row::getEmotionModelId)
+            .set(emotionApiKeyName).equalTo(row::getEmotionApiKeyName)
             .set(enableTts).equalTo(row::getEnableTts)
             .set(ttsSpeakerIdx).equalTo(row::getTtsSpeakerIdx)
             .set(ttsSpeakerWav).equalTo(row::getTtsSpeakerWav)
@@ -333,8 +373,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(enableLive).equalTo(row::getEnableLive)
             .set(liveModelId).equalTo(row::getLiveModelId)
             .set(liveApiKeyName).equalTo(row::getLiveApiKeyName)
-            .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
-            .set(liveParams).equalTo(row::getLiveParams)
             .set(liveInitQuota).equalTo(row::getLiveInitQuota)
             .set(liveQuotaType).equalTo(row::getLiveQuotaType)
             .set(tgBotId).equalTo(row::getTgBotId)
@@ -343,6 +381,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(moderationParams).equalTo(row::getModerationParams)
             .set(imageApiKeyValue).equalTo(row::getImageApiKeyValue)
             .set(imageParams).equalTo(row::getImageParams)
+            .set(emotionApiKeyValue).equalTo(row::getEmotionApiKeyValue)
+            .set(emotionParams).equalTo(row::getEmotionParams)
+            .set(liveApiKeyValue).equalTo(row::getLiveApiKeyValue)
+            .set(liveParams).equalTo(row::getLiveParams)
             .where(backendId, isEqualTo(row::getBackendId))
         );
     }
@@ -366,6 +408,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(initQuota).equalToWhenPresent(row::getInitQuota)
             .set(quotaType).equalToWhenPresent(row::getQuotaType)
             .set(enableAlbumTool).equalToWhenPresent(row::getEnableAlbumTool)
+            .set(enableEmotion).equalToWhenPresent(row::getEnableEmotion)
+            .set(emotionPublic).equalToWhenPresent(row::getEmotionPublic)
+            .set(emotionModelId).equalToWhenPresent(row::getEmotionModelId)
+            .set(emotionApiKeyName).equalToWhenPresent(row::getEmotionApiKeyName)
             .set(enableTts).equalToWhenPresent(row::getEnableTts)
             .set(ttsSpeakerIdx).equalToWhenPresent(row::getTtsSpeakerIdx)
             .set(ttsSpeakerWav).equalToWhenPresent(row::getTtsSpeakerWav)
@@ -373,8 +419,6 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(enableLive).equalToWhenPresent(row::getEnableLive)
             .set(liveModelId).equalToWhenPresent(row::getLiveModelId)
             .set(liveApiKeyName).equalToWhenPresent(row::getLiveApiKeyName)
-            .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
-            .set(liveParams).equalToWhenPresent(row::getLiveParams)
             .set(liveInitQuota).equalToWhenPresent(row::getLiveInitQuota)
             .set(liveQuotaType).equalToWhenPresent(row::getLiveQuotaType)
             .set(tgBotId).equalToWhenPresent(row::getTgBotId)
@@ -383,6 +427,10 @@ public interface CharacterBackendMapper extends CommonCountMapper, CommonDeleteM
             .set(moderationParams).equalToWhenPresent(row::getModerationParams)
             .set(imageApiKeyValue).equalToWhenPresent(row::getImageApiKeyValue)
             .set(imageParams).equalToWhenPresent(row::getImageParams)
+            .set(emotionApiKeyValue).equalToWhenPresent(row::getEmotionApiKeyValue)
+            .set(emotionParams).equalToWhenPresent(row::getEmotionParams)
+            .set(liveApiKeyValue).equalToWhenPresent(row::getLiveApiKeyValue)
+            .set(liveParams).equalToWhenPresent(row::getLiveParams)
             .where(backendId, isEqualTo(row::getBackendId))
         );
     }

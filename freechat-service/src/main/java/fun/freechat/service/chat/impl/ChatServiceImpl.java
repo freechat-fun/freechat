@@ -25,6 +25,12 @@ import fun.freechat.model.ChatContext;
 import fun.freechat.model.User;
 import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.*;
+import fun.freechat.service.chat.emotion.ChatEmotionService;
+import fun.freechat.service.chat.emotion.EmotionProperties;
+import fun.freechat.service.chat.emotion.EmotionSafetyGate;
+import fun.freechat.service.chat.emotion.EmotionTurnContext;
+import fun.freechat.service.chat.emotion.EmotionTurnCoordinator;
+import fun.freechat.service.chat.emotion.EmotionTurnOverlay;
 import fun.freechat.service.chat.harness.DiagnosticAwareException;
 import fun.freechat.service.chat.harness.DiagnosticRecord;
 import fun.freechat.service.chat.harness.DiagnosticSink;
@@ -94,6 +100,24 @@ public class ChatServiceImpl implements ChatService {
 
     @Autowired(required = false)
     private DiagnosticSink diagnosticSink;
+
+    @Autowired(required = false)
+    private EmotionTurnCoordinator emotionTurnCoordinator;
+
+    @Autowired(required = false)
+    private EmotionSafetyGate emotionSafetyGate;
+
+    @Autowired(required = false)
+    private ChatEmotionService chatEmotionService;
+
+    @Autowired(required = false)
+    private org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.harness.RunScopeRepository runScopeRepository;
+
+    @Autowired(required = false)
+    private EmotionProperties emotionProperties;
 
     @Override
     public String start(
@@ -165,6 +189,8 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public boolean delete(String chatId) {
         chatSessionService.reset(chatId);
+        // chatContextService.delete -> MemoryLifecycleRepository.delete runs under coordinationLock
+        // and atomically deletes chat context, history, and emotion state in a single transaction.
         return chatContextService.delete(chatId);
     }
 
@@ -204,23 +230,58 @@ public class ChatServiceImpl implements ChatService {
             return null;
         }
 
+        Runnable executionFence = buildQueueEntryFence(chatId, null);
         ChatTask<Pair<ChatResponse, Long>> task = queueManager
                 .getOrCreateQueue(chatId)
                 .submit(new ChatTask.Sync<>(() -> {
+                    if (executionFence != null) {
+                        executionFence.run();
+                    }
                     ChatSession base = currentSession(chatId);
                     if (base == null) {
                         return null;
                     }
                     try (LongTermChatMemoryStore.Binding binding =
                             longTermChatMemoryStore.open(chatId, base).orElse(null)) {
+                        if (executionFence != null) {
+                            executionFence.run();
+                        }
                         ChatSession session = binding == null ? base : binding.session();
                         Object memoryId = asMemoryId(chatId);
-                        var messages = handleMessages(message, context, memoryId, session);
+                        EmotionTurnContext emotionTurnContext =
+                                prepareEmotionTurn(chatId, session, memoryId, message, executionFence);
+                        if (executionFence != null) {
+                            executionFence.run();
+                        }
+                        var messages = handleMessages(message, context, memoryId, session, emotionTurnContext);
+                        long preReplyMaxHistoryId = latestCommittedHistoryId(chatId);
                         Future<Moderation> moderation = session.getModerationModel() == null
                                 ? null
                                 : chatSessionService.triggerModerationIfNeeded(session, messages);
-                        return new ChatExecution(session, memoryId)
+                        boolean bufferStream =
+                                emotionProperties != null && emotionProperties.isBufferStreamForSafetyGate();
+                        Pair<ChatResponse, Long> result = new ChatExecution(
+                                        session, memoryId, null, emotionTurnContext, emotionSafetyGate, bufferStream)
                                 .send(binding, () -> chatSessionService.verifyModerationIfNeeded(moderation));
+                        if (emotionTurnContext != null && emotionTurnCoordinator != null && result != null) {
+                            Long committedMessageId = result.getRight();
+                            if (committedMessageId == null
+                                    && result.getLeft() != null
+                                    && result.getLeft().aiMessage() != null) {
+                                committedMessageId =
+                                        chatMemoryService.lastInsertedAiMessageId(chatId, preReplyMaxHistoryId);
+                            }
+                            if (committedMessageId != null) {
+                                // Use a fresh per-turn UUID (never pooled worker thread TraceId) for idempotency.
+                                String turnRequestId =
+                                        java.util.UUID.randomUUID().toString();
+                                emotionTurnCoordinator.commitTurn(
+                                        emotionTurnContext, committedMessageId, turnRequestId);
+                            }
+                        }
+                        return result;
+                    } catch (java.util.concurrent.CancellationException cancelled) {
+                        throw cancelled;
                     } catch (fun.freechat.service.chat.memory.MemoryBounds.CapacityException exhausted) {
                         throw exhausted;
                     } catch (DiagnosticAwareException diagnosed) {
@@ -257,8 +318,9 @@ public class ChatServiceImpl implements ChatService {
             return ChatStreamHandle.empty();
         }
 
+        Runnable effectiveFence = buildQueueEntryFence(chatId, null);
         ChatTaskQueue queue = queueManager.getOrCreateQueue(chatId);
-        ChatTask.Stream task = new ChatTask.Stream(() -> buildStream(chatId, message, context, null));
+        ChatTask.Stream task = new ChatTask.Stream(() -> buildStream(chatId, message, context, null, effectiveFence));
         queue.submit(task);
         return task;
     }
@@ -266,15 +328,58 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public ChatRunHandle startRun(
             String chatId, ChatMessage message, String context, java.util.function.Consumer<ChatRunEvent> observer) {
+        return startRun(chatId, message, context, observer, null);
+    }
+
+    @Override
+    public ChatRunHandle startRun(
+            String chatId,
+            ChatMessage message,
+            String context,
+            java.util.function.Consumer<ChatRunEvent> observer,
+            Runnable executionFence) {
+        Runnable effectiveFence = buildQueueEntryFence(chatId, executionFence);
         return ChatRun.start(
                 chatId,
                 observer,
-                run -> buildStream(chatId, message, context, run),
+                run -> buildStream(chatId, message, context, run, effectiveFence),
                 task -> queueManager.getOrCreateQueue(chatId).submit(task));
     }
 
-    private TokenStream buildStream(String chatId, ChatMessage message, String context, ChatRun run) {
+    private Runnable buildQueueEntryFence(String chatId, Runnable customFence) {
+        if (customFence != null) {
+            return customFence;
+        }
+        if (runScopeRepository == null || StringUtils.isBlank(chatId)) {
+            return null;
+        }
+        Long admittedGeneration = runScopeRepository
+                .find(chatId)
+                .map(fun.freechat.model.ChatRunScope::getGeneration)
+                .orElse(null);
+        return () -> {
+            var current = runScopeRepository.find(chatId).orElse(null);
+            if (current == null) {
+                return;
+            }
+            if (!fun.freechat.service.chat.harness.RunScopeRepository.STATUS_ACTIVE.equals(current.getStatus())) {
+                throw new java.util.concurrent.CancellationException("Chat run scope is no longer active");
+            }
+            if (admittedGeneration != null && !Objects.equals(admittedGeneration, current.getGeneration())) {
+                throw new java.util.concurrent.CancellationException(
+                        "Chat scope generation changed before run execution");
+            }
+            if (admittedGeneration == null && current.getGeneration() != null && current.getGeneration() > 1L) {
+                throw new java.util.concurrent.CancellationException(
+                        "Chat scope generation advanced before run execution");
+            }
+        };
+    }
+
+    private TokenStream buildStream(
+            String chatId, ChatMessage message, String context, ChatRun run, Runnable executionFence) {
         if (run != null) run.checkActive();
+        if (executionFence != null) executionFence.run();
         ChatSession base = currentSession(chatId);
         if (base == null) {
             return null;
@@ -282,25 +387,52 @@ public class ChatServiceImpl implements ChatService {
         LongTermChatMemoryStore.Binding binding = null;
         try {
             if (run != null) run.checkActive();
+            if (executionFence != null) executionFence.run();
             binding = longTermChatMemoryStore.open(chatId, base).orElse(null);
             if (run != null) run.checkActive();
+            if (executionFence != null) executionFence.run();
             ChatSession session = binding == null ? base : binding.session();
             Object memoryId = asMemoryId(chatId);
-            var messages = handleMessages(message, context, memoryId, session);
+            // P1-06: Only prepare emotion turn on run-backed streams that own a confirmed commit hook.
+            Runnable cancelAndFence = () -> {
+                if (run != null) run.checkActive();
+                if (executionFence != null) executionFence.run();
+            };
+            EmotionTurnContext emotionTurnContext =
+                    run != null ? prepareEmotionTurn(chatId, session, memoryId, message, cancelAndFence) : null;
+            // Re-verify run cancellation AND scope execution fence BEFORE handleMessages writes user input.
+            cancelAndFence.run();
+            var messages = handleMessages(message, context, memoryId, session, emotionTurnContext);
+            long preReplyMaxHistoryId = latestCommittedHistoryId(chatId);
             Future<Moderation> moderation = session.getModerationModel() == null
                     ? null
                     : chatSessionService.triggerModerationIfNeeded(session, messages);
-            if (run != null) run.checkActive();
+            cancelAndFence.run();
             if (run != null && binding == null) {
                 run.onFinalResponse(response -> {
                     session.addMemoryUsage(1L, response.tokenUsage());
-                    return chatMemoryService.updateChatMessageTokenUsage(
-                            chatId, response.aiMessage(), response.tokenUsage());
+                    // Accounting only; committed reply ID is read directly from the DB insert key > watermark.
+                    chatMemoryService.updateChatMessageTokenUsage(chatId, response.aiMessage(), response.tokenUsage());
+                    return chatMemoryService.lastInsertedAiMessageId(chatId, preReplyMaxHistoryId);
                 });
             }
-            TokenStream stream = new ChatExecution(session, memoryId, run)
+            if (run != null && emotionTurnContext != null && emotionTurnCoordinator != null) {
+                run.addAfterCommitListener((resp, msgId) -> {
+                    if (msgId != null) {
+                        emotionTurnCoordinator.commitTurn(emotionTurnContext, msgId, run.runId());
+                    }
+                });
+            }
+            boolean bufferStream = emotionProperties != null && emotionProperties.isBufferStreamForSafetyGate();
+            TokenStream stream = new ChatExecution(
+                            session, memoryId, run, emotionTurnContext, emotionSafetyGate, bufferStream)
                     .stream(() -> chatSessionService.verifyModerationIfNeeded(moderation));
             return binding == null ? stream : new MemoryTokenStream(stream, binding.memory(), binding.lifetime());
+        } catch (java.util.concurrent.CancellationException cancelled) {
+            if (binding != null) {
+                binding.close();
+            }
+            throw cancelled;
         } catch (RuntimeException | Error failure) {
             if (!(failure instanceof fun.freechat.service.chat.memory.MemoryBounds.CapacityException)) {
                 log.error("Chat stream initialization failed for chat {}", chatId, failure);
@@ -333,6 +465,8 @@ public class ChatServiceImpl implements ChatService {
         var lock = queueManager.coordinationLock(chatId);
         lock.lock();
         try {
+            // chatMemoryService.deleteMessages -> MemoryLifecycleRepository.clear atomically clears
+            // chat_history and resets emotion state (or writes generation=1 sentinel) in one transaction.
             chatMemoryService.deleteMessages(chatId);
             if (systemPromptSnapshotStore != null) {
                 systemPromptSnapshotStore.evictChat(chatId);
@@ -449,12 +583,45 @@ public class ChatServiceImpl implements ChatService {
         return chatSessionService.createTemporary(assistantChatContext, assistantMemoryStore);
     }
 
+    private long latestCommittedHistoryId(String chatId) {
+        if (chatMemoryService == null || StringUtils.isBlank(chatId)) {
+            return 0L;
+        }
+        ChatMessageRecord latest = chatMemoryService.getLatestChatMessage(chatId);
+        return latest != null && latest.getId() != null ? latest.getId() : 0L;
+    }
+
+    private EmotionTurnContext prepareEmotionTurn(
+            String chatId, ChatSession session, Object memoryId, ChatMessage message, Runnable cancellationCheck) {
+        if (emotionTurnCoordinator == null || session == null || session.getEmotionRuntime() == null) {
+            return null;
+        }
+        ChatMemory chatMemory = session.getChatMemory(memoryId);
+        List<ChatMessage> committedHistory =
+                chatMemory != null ? new ArrayList<>(chatMemory.messages()) : Collections.emptyList();
+        EmotionTurnContext turnContext = emotionTurnCoordinator.prepareTurn(
+                chatId, session.getEmotionRuntime(), message, committedHistory, cancellationCheck);
+        if (turnContext != null && chatMemory instanceof MemoryInvocation preparedMemory) {
+            preparedMemory.chainRequestOverlay(new EmotionTurnOverlay(turnContext));
+        }
+        return turnContext;
+    }
+
     private static String assistantChatId(String chatId) {
         return chatId + "-assist";
     }
 
     private List<ChatMessage> handleMessages(
             ChatMessage message, String context, Object memoryId, ChatSession session) {
+        return handleMessages(message, context, memoryId, session, null);
+    }
+
+    private List<ChatMessage> handleMessages(
+            ChatMessage message,
+            String context,
+            Object memoryId,
+            ChatSession session,
+            EmotionTurnContext emotionTurnContext) {
         ChatMemory chatMemory = session.getChatMemory(memoryId);
         // Copy variables so cached base ChatSession maps are never mutated across invocations.
         Map<String, Object> variables =
@@ -478,7 +645,11 @@ public class ChatServiceImpl implements ChatService {
 
         SystemMessage systemMessage = preparePrompt(memoryId, session, variables, messageContext, relevantValue, asOf);
         chatMemory.add(systemMessage);
-        prepareInput(message, session, chatMemory, variables);
+        ChatMessage renderedInput = prepareInput(message, session, chatMemory, variables);
+        if (emotionTurnContext != null && renderedInput instanceof UserMessage renderedUserMessage) {
+            // P1-07: Bind overlay strictly to the post-template UserMessage added for this turn.
+            emotionTurnContext.bindTargetUserMessage(renderedUserMessage);
+        }
         return chatMemory.messages();
     }
 
@@ -591,7 +762,7 @@ public class ChatServiceImpl implements ChatService {
         return "en";
     }
 
-    private void prepareInput(
+    private ChatMessage prepareInput(
             ChatMessage message, ChatSession session, ChatMemory chatMemory, Map<String, Object> variables) {
         ChatPromptContent prompt = session.getPrompt();
         ChatMessage messageToSend = message;
@@ -607,6 +778,7 @@ public class ChatServiceImpl implements ChatService {
                 chatMemory.add(messageToSend);
             }
         }
+        return messageToSend;
     }
 
     private ChatSession currentSession(String chatId) {

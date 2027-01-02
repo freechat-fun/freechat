@@ -24,6 +24,7 @@ export * from '../models/CharacterUpdateDTO.js';
 export * from '../models/ChatContentDTO.js';
 export * from '../models/ChatContextDTO.js';
 export * from '../models/ChatCreateDTO.js';
+export * from '../models/ChatEmotionStateDTO.js';
 export * from '../models/ChatMessageDTO.js';
 export * from '../models/ChatMessageRecordDTO.js';
 export * from '../models/ChatPromptContentDTO.js';
@@ -114,6 +115,7 @@ import { CharacterUpdateDTO } from '../models/CharacterUpdateDTO.js';
 import { ChatContentDTO } from '../models/ChatContentDTO.js';
 import { ChatContextDTO } from '../models/ChatContextDTO.js';
 import { ChatCreateDTO } from '../models/ChatCreateDTO.js';
+import { ChatEmotionStateDTO } from '../models/ChatEmotionStateDTO.js';
 import { ChatMessageDTO } from '../models/ChatMessageDTO.js';
 import { ChatMessageRecordDTO } from '../models/ChatMessageRecordDTO.js';
 import { ChatPromptContentDTO } from '../models/ChatPromptContentDTO.js';
@@ -221,6 +223,7 @@ let typeMap: {[index: string]: any} = {
     "ChatContentDTO": ChatContentDTO,
     "ChatContextDTO": ChatContextDTO,
     "ChatCreateDTO": ChatCreateDTO,
+    "ChatEmotionStateDTO": ChatEmotionStateDTO,
     "ChatMessageDTO": ChatMessageDTO,
     "ChatMessageRecordDTO": ChatMessageRecordDTO,
     "ChatPromptContentDTO": ChatPromptContentDTO,
@@ -442,10 +445,7 @@ export class ObjectSerializer {
             let attributeTypes = typeMap[type].getAttributeTypeMap();
             let instance: {[index: string]: any} = {};
             for (let attributeType of attributeTypes) {
-                const value = Object.prototype.hasOwnProperty.call(data, attributeType.name)
-                    ? data[attributeType.name]
-                    : data[attributeType.baseName];
-                instance[attributeType.baseName] = ObjectSerializer.serialize(value, attributeType.type, attributeType.format);
+                instance[attributeType.baseName] = ObjectSerializer.serialize(data[attributeType.name], attributeType.type, attributeType.format);
             }
             return instance;
         }
