@@ -51,7 +51,12 @@ public class PromptApi {
                 AccountUtils.currentUser().getUserId(), InfoType.PROMPT, promptUid, StatsType.REFER_COUNT, 1L);
     }
 
-    @Operation(operationId = "searchPromptSummary", summary = "Search Prompt Summary", description = """
+    @Deprecated(since = "3.1.0")
+    @Operation(
+            operationId = "searchPromptSummary",
+            summary = "Search Prompt Summary",
+            deprecated = true,
+            description = """
                     Search prompts:
                     - Specifiable query fields, and relationship:
                       - Scope: private, public_org or public. Private can only search this account.
@@ -432,9 +437,11 @@ public class PromptApi {
         return promptService.delete(promptId, AccountUtils.currentUser());
     }
 
+    @Deprecated(since = "3.1.0")
     @Operation(
             operationId = "deletePromptByName",
             summary = "Delete Prompt by Name",
+            deprecated = true,
             description = "Delete prompt by name. return the list of successfully deleted promptIds.")
     @DeleteMapping("/name/{name}")
     public List<Long> deleteByName(
@@ -479,9 +486,11 @@ public class PromptApi {
         return PromptDetailsDTO.from(promptInfo);
     }
 
+    @Deprecated(since = "3.1.0")
     @Operation(
             operationId = "countPrompts",
             summary = "Calculate Number of Prompts",
+            deprecated = true,
             description = "Calculate the number of prompts according to the specified query conditions.")
     @PostMapping("/count")
     public Long count(

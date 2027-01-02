@@ -1,5 +1,4 @@
 {
-  "Do you really want to delete this prompt?": "你真的想删除这个提示词吗？",
   "Template": "模版",
   "Example": "示例",
   "Set API Key": "设置 API Key",
@@ -27,6 +26,5 @@
   "Sets the random number seed to use for generation. Setting this to a specific number will make the model generate the same text for the same prompt. (Default: 0)": "设置用于生成的随机数种子。将其设置为特定数字将使模型针对同一提示生成相同的文本。（默认值：0）",
   "Maximum number of tokens to predict when generating text. (Default: 128, -1 = infinite generation, -2 = fill context)": "生成文本时要预测的最大标记数。（默认值：128，-1 = 无限生成，-2 = 填充上下文）",
   "Sets the size of the context window used to generate the next token. (Default: 2048)": "设置用于生成下一个标记的上下文窗口的大小。（默认值：2048）",
-  "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.": "设置要使用的停止序列。遇到此模式时，LLM 将停止生成文本并返回。可以通过在模型文件中指定多个单独的停止参数来设置多个停止模式。",
-  "Guest accounts cannot create or manage prompts. Please sign in with a registered account.": "游客账号无法创建或管理提示词，请使用正式账号登录。"
+  "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.": "设置要使用的停止序列。遇到此模式时，LLM 将停止生成文本并返回。可以通过在模型文件中指定多个单独的停止参数来设置多个停止模式。"
 }

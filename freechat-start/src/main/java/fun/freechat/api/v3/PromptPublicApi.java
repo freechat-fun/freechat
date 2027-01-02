@@ -26,7 +26,12 @@ public class PromptPublicApi {
     @Autowired
     private PromptService promptService;
 
-    @Operation(operationId = "searchPublicPromptSummary", summary = "Search Public Prompt Summary", description = """
+    @Deprecated(since = "3.1.0")
+    @Operation(
+            operationId = "searchPublicPromptSummary",
+            summary = "Search Public Prompt Summary",
+            deprecated = true,
+            description = """
                     Search prompts:
                     - Specifiable query fields, and relationship:
                       - Scope: public(fixed).
