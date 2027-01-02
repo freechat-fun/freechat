@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { fetchEventSource } from 'fetch-sse-kit';
 import { useErrorMessageBusContext } from '../contexts';
 import { LlmResultDTO, TokenUsageDTO } from 'freechat-sdk';
 import { SxProps, Theme } from '@mui/material/styles';
