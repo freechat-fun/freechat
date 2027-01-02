@@ -3,7 +3,7 @@ import type {
   ChatMessageDTO,
   LlmResultDTO,
 } from 'freechat-sdk';
-import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { fetchEventSource } from 'fetch-sse-kit';
 
 export type ChatRunPhase =
   | 'sending'
