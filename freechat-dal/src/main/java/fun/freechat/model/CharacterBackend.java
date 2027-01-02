@@ -40,6 +40,14 @@ public class CharacterBackend implements Serializable {
 
     private Byte enableAlbumTool;
 
+    private Byte enableEmotion;
+
+    private Byte emotionPublic;
+
+    private String emotionModelId;
+
+    private String emotionApiKeyName;
+
     private Byte enableTts;
 
     private String ttsSpeakerIdx;
@@ -53,10 +61,6 @@ public class CharacterBackend implements Serializable {
     private String liveModelId;
 
     private String liveApiKeyName;
-
-    private String liveApiKeyValue;
-
-    private String liveParams;
 
     private Long liveInitQuota;
 
@@ -73,6 +77,14 @@ public class CharacterBackend implements Serializable {
     private String imageApiKeyValue;
 
     private String imageParams;
+
+    private String emotionApiKeyValue;
+
+    private String emotionParams;
+
+    private String liveApiKeyValue;
+
+    private String liveParams;
 
     private static final long serialVersionUID = 1L;
 
@@ -310,6 +322,58 @@ public class CharacterBackend implements Serializable {
         this.enableAlbumTool = enableAlbumTool;
     }
 
+    public Byte getEnableEmotion() {
+        return enableEmotion;
+    }
+
+    public CharacterBackend withEnableEmotion(Byte enableEmotion) {
+        this.setEnableEmotion(enableEmotion);
+        return this;
+    }
+
+    public void setEnableEmotion(Byte enableEmotion) {
+        this.enableEmotion = enableEmotion;
+    }
+
+    public Byte getEmotionPublic() {
+        return emotionPublic;
+    }
+
+    public CharacterBackend withEmotionPublic(Byte emotionPublic) {
+        this.setEmotionPublic(emotionPublic);
+        return this;
+    }
+
+    public void setEmotionPublic(Byte emotionPublic) {
+        this.emotionPublic = emotionPublic;
+    }
+
+    public String getEmotionModelId() {
+        return emotionModelId;
+    }
+
+    public CharacterBackend withEmotionModelId(String emotionModelId) {
+        this.setEmotionModelId(emotionModelId);
+        return this;
+    }
+
+    public void setEmotionModelId(String emotionModelId) {
+        this.emotionModelId = emotionModelId;
+    }
+
+    public String getEmotionApiKeyName() {
+        return emotionApiKeyName;
+    }
+
+    public CharacterBackend withEmotionApiKeyName(String emotionApiKeyName) {
+        this.setEmotionApiKeyName(emotionApiKeyName);
+        return this;
+    }
+
+    public void setEmotionApiKeyName(String emotionApiKeyName) {
+        this.emotionApiKeyName = emotionApiKeyName;
+    }
+
     public Byte getEnableTts() {
         return enableTts;
     }
@@ -360,6 +424,71 @@ public class CharacterBackend implements Serializable {
 
     public void setTtsSpeakerType(String ttsSpeakerType) {
         this.ttsSpeakerType = ttsSpeakerType;
+    }
+
+    public Byte getEnableLive() {
+        return enableLive;
+    }
+
+    public CharacterBackend withEnableLive(Byte enableLive) {
+        this.setEnableLive(enableLive);
+        return this;
+    }
+
+    public void setEnableLive(Byte enableLive) {
+        this.enableLive = enableLive;
+    }
+
+    public String getLiveModelId() {
+        return liveModelId;
+    }
+
+    public CharacterBackend withLiveModelId(String liveModelId) {
+        this.setLiveModelId(liveModelId);
+        return this;
+    }
+
+    public void setLiveModelId(String liveModelId) {
+        this.liveModelId = liveModelId;
+    }
+
+    public String getLiveApiKeyName() {
+        return liveApiKeyName;
+    }
+
+    public CharacterBackend withLiveApiKeyName(String liveApiKeyName) {
+        this.setLiveApiKeyName(liveApiKeyName);
+        return this;
+    }
+
+    public void setLiveApiKeyName(String liveApiKeyName) {
+        this.liveApiKeyName = liveApiKeyName;
+    }
+
+    public Long getLiveInitQuota() {
+        return liveInitQuota;
+    }
+
+    public CharacterBackend withLiveInitQuota(Long liveInitQuota) {
+        this.setLiveInitQuota(liveInitQuota);
+        return this;
+    }
+
+    public void setLiveInitQuota(Long liveInitQuota) {
+        this.liveInitQuota = liveInitQuota;
+    }
+
+    public String getLiveQuotaType() {
+        return liveQuotaType;
+    }
+
+    public CharacterBackend withLiveQuotaType(String liveQuotaType) {
+        this.setLiveQuotaType(liveQuotaType);
+        return this;
+    }
+
+    public void setLiveQuotaType(String liveQuotaType) {
+        this.liveQuotaType = liveQuotaType;
     }
 
     public Long getTgBotId() {
@@ -440,43 +569,30 @@ public class CharacterBackend implements Serializable {
         this.imageParams = imageParams;
     }
 
-    public Byte getEnableLive() {
-        return enableLive;
+    public String getEmotionApiKeyValue() {
+        return emotionApiKeyValue;
     }
 
-    public CharacterBackend withEnableLive(Byte enableLive) {
-        this.setEnableLive(enableLive);
+    public CharacterBackend withEmotionApiKeyValue(String emotionApiKeyValue) {
+        this.setEmotionApiKeyValue(emotionApiKeyValue);
         return this;
     }
 
-    public void setEnableLive(Byte enableLive) {
-        this.enableLive = enableLive;
+    public void setEmotionApiKeyValue(String emotionApiKeyValue) {
+        this.emotionApiKeyValue = emotionApiKeyValue;
     }
 
-    public String getLiveModelId() {
-        return liveModelId;
+    public String getEmotionParams() {
+        return emotionParams;
     }
 
-    public CharacterBackend withLiveModelId(String liveModelId) {
-        this.setLiveModelId(liveModelId);
+    public CharacterBackend withEmotionParams(String emotionParams) {
+        this.setEmotionParams(emotionParams);
         return this;
     }
 
-    public void setLiveModelId(String liveModelId) {
-        this.liveModelId = liveModelId;
-    }
-
-    public String getLiveApiKeyName() {
-        return liveApiKeyName;
-    }
-
-    public CharacterBackend withLiveApiKeyName(String liveApiKeyName) {
-        this.setLiveApiKeyName(liveApiKeyName);
-        return this;
-    }
-
-    public void setLiveApiKeyName(String liveApiKeyName) {
-        this.liveApiKeyName = liveApiKeyName;
+    public void setEmotionParams(String emotionParams) {
+        this.emotionParams = emotionParams;
     }
 
     public String getLiveApiKeyValue() {
@@ -503,32 +619,6 @@ public class CharacterBackend implements Serializable {
 
     public void setLiveParams(String liveParams) {
         this.liveParams = liveParams;
-    }
-
-    public Long getLiveInitQuota() {
-        return liveInitQuota;
-    }
-
-    public CharacterBackend withLiveInitQuota(Long liveInitQuota) {
-        this.setLiveInitQuota(liveInitQuota);
-        return this;
-    }
-
-    public void setLiveInitQuota(Long liveInitQuota) {
-        this.liveInitQuota = liveInitQuota;
-    }
-
-    public String getLiveQuotaType() {
-        return liveQuotaType;
-    }
-
-    public CharacterBackend withLiveQuotaType(String liveQuotaType) {
-        this.setLiveQuotaType(liveQuotaType);
-        return this;
-    }
-
-    public void setLiveQuotaType(String liveQuotaType) {
-        this.liveQuotaType = liveQuotaType;
     }
 
     @Override
@@ -561,23 +651,29 @@ public class CharacterBackend implements Serializable {
             && (this.getInitQuota() == null ? other.getInitQuota() == null : this.getInitQuota().equals(other.getInitQuota()))
             && (this.getQuotaType() == null ? other.getQuotaType() == null : this.getQuotaType().equals(other.getQuotaType()))
             && (this.getEnableAlbumTool() == null ? other.getEnableAlbumTool() == null : this.getEnableAlbumTool().equals(other.getEnableAlbumTool()))
+            && (this.getEnableEmotion() == null ? other.getEnableEmotion() == null : this.getEnableEmotion().equals(other.getEnableEmotion()))
+            && (this.getEmotionPublic() == null ? other.getEmotionPublic() == null : this.getEmotionPublic().equals(other.getEmotionPublic()))
+            && (this.getEmotionModelId() == null ? other.getEmotionModelId() == null : this.getEmotionModelId().equals(other.getEmotionModelId()))
+            && (this.getEmotionApiKeyName() == null ? other.getEmotionApiKeyName() == null : this.getEmotionApiKeyName().equals(other.getEmotionApiKeyName()))
             && (this.getEnableTts() == null ? other.getEnableTts() == null : this.getEnableTts().equals(other.getEnableTts()))
             && (this.getTtsSpeakerIdx() == null ? other.getTtsSpeakerIdx() == null : this.getTtsSpeakerIdx().equals(other.getTtsSpeakerIdx()))
             && (this.getTtsSpeakerWav() == null ? other.getTtsSpeakerWav() == null : this.getTtsSpeakerWav().equals(other.getTtsSpeakerWav()))
             && (this.getTtsSpeakerType() == null ? other.getTtsSpeakerType() == null : this.getTtsSpeakerType().equals(other.getTtsSpeakerType()))
+            && (this.getEnableLive() == null ? other.getEnableLive() == null : this.getEnableLive().equals(other.getEnableLive()))
+            && (this.getLiveModelId() == null ? other.getLiveModelId() == null : this.getLiveModelId().equals(other.getLiveModelId()))
+            && (this.getLiveApiKeyName() == null ? other.getLiveApiKeyName() == null : this.getLiveApiKeyName().equals(other.getLiveApiKeyName()))
+            && (this.getLiveInitQuota() == null ? other.getLiveInitQuota() == null : this.getLiveInitQuota().equals(other.getLiveInitQuota()))
+            && (this.getLiveQuotaType() == null ? other.getLiveQuotaType() == null : this.getLiveQuotaType().equals(other.getLiveQuotaType()))
             && (this.getTgBotId() == null ? other.getTgBotId() == null : this.getTgBotId().equals(other.getTgBotId()))
             && (this.getTgBotToken() == null ? other.getTgBotToken() == null : this.getTgBotToken().equals(other.getTgBotToken()))
             && (this.getModerationApiKeyValue() == null ? other.getModerationApiKeyValue() == null : this.getModerationApiKeyValue().equals(other.getModerationApiKeyValue()))
             && (this.getModerationParams() == null ? other.getModerationParams() == null : this.getModerationParams().equals(other.getModerationParams()))
             && (this.getImageApiKeyValue() == null ? other.getImageApiKeyValue() == null : this.getImageApiKeyValue().equals(other.getImageApiKeyValue()))
             && (this.getImageParams() == null ? other.getImageParams() == null : this.getImageParams().equals(other.getImageParams()))
-            && (this.getEnableLive() == null ? other.getEnableLive() == null : this.getEnableLive().equals(other.getEnableLive()))
-            && (this.getLiveModelId() == null ? other.getLiveModelId() == null : this.getLiveModelId().equals(other.getLiveModelId()))
-            && (this.getLiveApiKeyName() == null ? other.getLiveApiKeyName() == null : this.getLiveApiKeyName().equals(other.getLiveApiKeyName()))
+            && (this.getEmotionApiKeyValue() == null ? other.getEmotionApiKeyValue() == null : this.getEmotionApiKeyValue().equals(other.getEmotionApiKeyValue()))
+            && (this.getEmotionParams() == null ? other.getEmotionParams() == null : this.getEmotionParams().equals(other.getEmotionParams()))
             && (this.getLiveApiKeyValue() == null ? other.getLiveApiKeyValue() == null : this.getLiveApiKeyValue().equals(other.getLiveApiKeyValue()))
-            && (this.getLiveParams() == null ? other.getLiveParams() == null : this.getLiveParams().equals(other.getLiveParams()))
-            && (this.getLiveInitQuota() == null ? other.getLiveInitQuota() == null : this.getLiveInitQuota().equals(other.getLiveInitQuota()))
-            && (this.getLiveQuotaType() == null ? other.getLiveQuotaType() == null : this.getLiveQuotaType().equals(other.getLiveQuotaType()));
+            && (this.getLiveParams() == null ? other.getLiveParams() == null : this.getLiveParams().equals(other.getLiveParams()));
     }
 
     @Override
@@ -602,23 +698,29 @@ public class CharacterBackend implements Serializable {
         result = prime * result + ((getInitQuota() == null) ? 0 : getInitQuota().hashCode());
         result = prime * result + ((getQuotaType() == null) ? 0 : getQuotaType().hashCode());
         result = prime * result + ((getEnableAlbumTool() == null) ? 0 : getEnableAlbumTool().hashCode());
+        result = prime * result + ((getEnableEmotion() == null) ? 0 : getEnableEmotion().hashCode());
+        result = prime * result + ((getEmotionPublic() == null) ? 0 : getEmotionPublic().hashCode());
+        result = prime * result + ((getEmotionModelId() == null) ? 0 : getEmotionModelId().hashCode());
+        result = prime * result + ((getEmotionApiKeyName() == null) ? 0 : getEmotionApiKeyName().hashCode());
         result = prime * result + ((getEnableTts() == null) ? 0 : getEnableTts().hashCode());
         result = prime * result + ((getTtsSpeakerIdx() == null) ? 0 : getTtsSpeakerIdx().hashCode());
         result = prime * result + ((getTtsSpeakerWav() == null) ? 0 : getTtsSpeakerWav().hashCode());
         result = prime * result + ((getTtsSpeakerType() == null) ? 0 : getTtsSpeakerType().hashCode());
+        result = prime * result + ((getEnableLive() == null) ? 0 : getEnableLive().hashCode());
+        result = prime * result + ((getLiveModelId() == null) ? 0 : getLiveModelId().hashCode());
+        result = prime * result + ((getLiveApiKeyName() == null) ? 0 : getLiveApiKeyName().hashCode());
+        result = prime * result + ((getLiveInitQuota() == null) ? 0 : getLiveInitQuota().hashCode());
+        result = prime * result + ((getLiveQuotaType() == null) ? 0 : getLiveQuotaType().hashCode());
         result = prime * result + ((getTgBotId() == null) ? 0 : getTgBotId().hashCode());
         result = prime * result + ((getTgBotToken() == null) ? 0 : getTgBotToken().hashCode());
         result = prime * result + ((getModerationApiKeyValue() == null) ? 0 : getModerationApiKeyValue().hashCode());
         result = prime * result + ((getModerationParams() == null) ? 0 : getModerationParams().hashCode());
         result = prime * result + ((getImageApiKeyValue() == null) ? 0 : getImageApiKeyValue().hashCode());
         result = prime * result + ((getImageParams() == null) ? 0 : getImageParams().hashCode());
-        result = prime * result + ((getEnableLive() == null) ? 0 : getEnableLive().hashCode());
-        result = prime * result + ((getLiveModelId() == null) ? 0 : getLiveModelId().hashCode());
-        result = prime * result + ((getLiveApiKeyName() == null) ? 0 : getLiveApiKeyName().hashCode());
+        result = prime * result + ((getEmotionApiKeyValue() == null) ? 0 : getEmotionApiKeyValue().hashCode());
+        result = prime * result + ((getEmotionParams() == null) ? 0 : getEmotionParams().hashCode());
         result = prime * result + ((getLiveApiKeyValue() == null) ? 0 : getLiveApiKeyValue().hashCode());
         result = prime * result + ((getLiveParams() == null) ? 0 : getLiveParams().hashCode());
-        result = prime * result + ((getLiveInitQuota() == null) ? 0 : getLiveInitQuota().hashCode());
-        result = prime * result + ((getLiveQuotaType() == null) ? 0 : getLiveQuotaType().hashCode());
         return result;
     }
 
@@ -646,22 +748,29 @@ public class CharacterBackend implements Serializable {
         sb.append(", initQuota=").append(initQuota);
         sb.append(", quotaType=").append(quotaType);
         sb.append(", enableAlbumTool=").append(enableAlbumTool);
+        sb.append(", enableEmotion=").append(enableEmotion);
+        sb.append(", emotionPublic=").append(emotionPublic);
+        sb.append(", emotionModelId=").append(emotionModelId);
+        sb.append(", emotionApiKeyName=").append(emotionApiKeyName);
         sb.append(", enableTts=").append(enableTts);
         sb.append(", ttsSpeakerIdx=").append(ttsSpeakerIdx);
         sb.append(", ttsSpeakerWav=").append(ttsSpeakerWav);
         sb.append(", ttsSpeakerType=").append(ttsSpeakerType);
+        sb.append(", enableLive=").append(enableLive);
+        sb.append(", liveModelId=").append(liveModelId);
+        sb.append(", liveApiKeyName=").append(liveApiKeyName);
+        sb.append(", liveInitQuota=").append(liveInitQuota);
+        sb.append(", liveQuotaType=").append(liveQuotaType);
         sb.append(", tgBotId=").append(tgBotId);
         sb.append(", tgBotToken=").append(tgBotToken);
         sb.append(", moderationApiKeyValue=").append(moderationApiKeyValue);
         sb.append(", moderationParams=").append(moderationParams);
         sb.append(", imageApiKeyValue=").append(imageApiKeyValue);
         sb.append(", imageParams=").append(imageParams);
-        sb.append(", enableLive=").append(enableLive);
-        sb.append(", liveModelId=").append(liveModelId);
-        sb.append(", liveApiKeyName=").append(liveApiKeyName);
+        sb.append(", emotionApiKeyValue=").append(emotionApiKeyValue);
+        sb.append(", emotionParams=").append(emotionParams);
+        sb.append(", liveApiKeyValue=").append(liveApiKeyValue);
         sb.append(", liveParams=").append(liveParams);
-        sb.append(", liveInitQuota=").append(liveInitQuota);
-        sb.append(", liveQuotaType=").append(liveQuotaType);
         sb.append(", serialVersionUID=").append(serialVersionUID);
         sb.append("]");
         return sb.toString();

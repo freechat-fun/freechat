@@ -42,7 +42,7 @@ export class LiveChatApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/live/{chatId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -105,8 +105,8 @@ export class LiveChatApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/live/{chatId}/{liveId}/control'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{liveId}', encodeURIComponent(String(liveId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'liveId' + '}', encodeURIComponent(String(liveId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -166,8 +166,8 @@ export class LiveChatApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/live/{chatId}/{liveId}/events'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{liveId}', encodeURIComponent(String(liveId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'liveId' + '}', encodeURIComponent(String(liveId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);

@@ -298,67 +298,106 @@ public class ConversationCoordinator {
         AtomicReference<RunLease> leaseRef = new AtomicReference<>();
         AtomicBoolean settled = new AtomicBoolean(false);
 
+        // Claim execution ownership BEFORE invoking chatService.startRun so cancelled, superseded,
+        // or post-clear runs never execute or write history/emotion state.
+        var claimed = runs.claim(runId, properties.getLease(), "running", null, null, null, null);
+        if (claimed.isEmpty()) {
+            log.info("Skipping foreground dispatch for run {} (chat {}): execution claim not acquired", runId, chatId);
+            return;
+        }
+        var acquired = claimed.get();
+        RunLease acquiredLease = acquired.lease();
+        leaseRef.set(acquiredLease);
+        eventBus.publishLifecycle(RunEventEnvelope.fromDurableRecord(acquired.run(), acquired.event()));
+
+        // Unified queue-entry fence: re-verified inside the serialized chat queue worker BEFORE
+        // opening memory, preparing emotion, or writing user input so any lease expiry, reclaim,
+        // cancellation, or clear/rollback/delete between claim and worker start immediately aborts
+        // execution with zero side effects.
+        Runnable executionFence = () -> {
+            RunLease activeLease = leaseRef.get();
+            if (activeLease == null || !runs.isLeaseActive(activeLease)) {
+                throw new java.util.concurrent.CancellationException(
+                        "Execution lease is no longer active or has expired");
+            }
+        };
+
         try {
-            ChatRunHandle handle = chatService.startRun(chatId, message, context, legacyEvent -> {
-                String eventType = legacyEvent.event();
-                Map<String, Object> data = legacyEvent.data();
-                switch (eventType) {
-                    case "run.started" -> {
-                        var claimed = runs.claim(runId, properties.getLease(), "running", null, null, null, null);
-                        claimed.ifPresent(c -> {
-                            leaseRef.set(c.lease());
-                            eventBus.publishLifecycle(RunEventEnvelope.fromDurableRecord(c.run(), c.event()));
-                        });
-                    }
-                    case "message.delta" -> coalescer.append("message.delta", stringVal(data.get("delta")));
-                    case "reasoning.delta" -> coalescer.append("reasoning.delta", stringVal(data.get("delta")));
-                    case "tool.started" -> {
-                        coalescer.flush();
-                        String tool = stringVal(data.get("tool"));
-                        String toolCallId = firstNonBlank(
-                                stringVal(data.get("toolCallId")),
-                                stringVal(data.get("tool_call_id")),
-                                UUID.randomUUID().toString());
-                        appendAndPublishToolEvent(
-                                runId, "tool:" + toolCallId + ":started", "tool.started", tool, toolCallId, null);
-                    }
-                    case "tool.completed" -> {
-                        String tool = stringVal(data.get("tool"));
-                        String toolCallId = firstNonBlank(
-                                stringVal(data.get("toolCallId")),
-                                stringVal(data.get("tool_call_id")),
-                                UUID.randomUUID().toString());
-                        appendAndPublishToolEvent(
-                                runId,
-                                "tool:" + toolCallId + ":completed",
-                                "tool.completed",
-                                tool,
-                                toolCallId,
-                                data.get("error"));
-                    }
-                    case "run.completed" -> {
-                        coalescer.flush();
-                        Long messageId = data.get("messageId") instanceof Number n ? n.longValue() : null;
-                        finishRun(runId, chatId, leaseRef.get(), RunState.SUCCEEDED, messageId, null, settled);
-                    }
-                    case "run.failed" -> {
-                        coalescer.flush();
-                        String code = firstNonBlank(stringVal(data.get("errorCode")), "RUN_FAILED");
-                        finishRun(runId, chatId, leaseRef.get(), RunState.FAILED, null, code, settled);
-                    }
-                    case "run.cancelled" -> {
-                        coalescer.flush();
-                        finishRun(runId, chatId, leaseRef.get(), RunState.CANCELLED, null, "CANCELLED", settled);
-                    }
-                    default -> {
-                        // Other legacy intermediate status events are optional for v2 durable stream.
-                    }
-                }
-            });
+            ChatRunHandle handle = chatService.startRun(
+                    chatId,
+                    message,
+                    context,
+                    legacyEvent -> {
+                        String eventType = legacyEvent.event();
+                        Map<String, Object> data = legacyEvent.data();
+                        switch (eventType) {
+                            case "run.started" -> {
+                                // Execution lease was already claimed and published prior to dispatch.
+                            }
+                            case "message.delta" -> coalescer.append("message.delta", stringVal(data.get("delta")));
+                            case "reasoning.delta" -> coalescer.append("reasoning.delta", stringVal(data.get("delta")));
+                            case "message.replaced" -> {
+                                String replacement = stringVal(data.get("content"));
+                                if (replacement != null) {
+                                    coalescer.emitReplacement(replacement);
+                                }
+                            }
+                            case "tool.started" -> {
+                                coalescer.flush();
+                                String tool = stringVal(data.get("tool"));
+                                String toolCallId = firstNonBlank(
+                                        stringVal(data.get("toolCallId")),
+                                        stringVal(data.get("tool_call_id")),
+                                        UUID.randomUUID().toString());
+                                appendAndPublishToolEvent(
+                                        runId,
+                                        "tool:" + toolCallId + ":started",
+                                        "tool.started",
+                                        tool,
+                                        toolCallId,
+                                        null);
+                            }
+                            case "tool.completed" -> {
+                                String tool = stringVal(data.get("tool"));
+                                String toolCallId = firstNonBlank(
+                                        stringVal(data.get("toolCallId")),
+                                        stringVal(data.get("tool_call_id")),
+                                        UUID.randomUUID().toString());
+                                appendAndPublishToolEvent(
+                                        runId,
+                                        "tool:" + toolCallId + ":completed",
+                                        "tool.completed",
+                                        tool,
+                                        toolCallId,
+                                        data.get("error"));
+                            }
+                            case "run.completed" -> {
+                                coalescer.flush();
+                                Long messageId = data.get("messageId") instanceof Number n ? n.longValue() : null;
+                                finishRun(runId, chatId, leaseRef.get(), RunState.SUCCEEDED, messageId, null, settled);
+                            }
+                            case "run.failed" -> {
+                                coalescer.flush();
+                                String code = firstNonBlank(stringVal(data.get("errorCode")), "RUN_FAILED");
+                                finishRun(runId, chatId, leaseRef.get(), RunState.FAILED, null, code, settled);
+                            }
+                            case "run.cancelled" -> {
+                                coalescer.flush();
+                                finishRun(
+                                        runId, chatId, leaseRef.get(), RunState.CANCELLED, null, "CANCELLED", settled);
+                            }
+                            default -> {
+                                // Other legacy intermediate status events are optional for v2 durable stream.
+                            }
+                        }
+                    },
+                    executionFence);
             activeCancellers.put(runId, handle::cancel);
         } catch (RuntimeException ex) {
             log.error("Failed to dispatch foreground run {}", runId, ex);
-            if (runs.failQueuedAfterSubmitFailure(
+            if (leaseRef.get() != null) {
+                finishRun(runId, chatId, leaseRef.get(), RunState.FAILED, null, "SUBMIT_FAILED", settled);
+            } else if (runs.failQueuedAfterSubmitFailure(
                     runId, "SUBMIT_FAILED", properties.getEvents().getRetention())) {
                 runs.find(runId).ifPresent(r -> publishLatestDurableEvent(r, RunRepository.EVENT_TERMINAL));
             }

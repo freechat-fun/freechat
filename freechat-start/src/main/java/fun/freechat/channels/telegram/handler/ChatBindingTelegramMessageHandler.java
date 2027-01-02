@@ -1,9 +1,13 @@
 package fun.freechat.channels.telegram.handler;
 
+import static fun.freechat.util.ByteUtils.isTrue;
+
 import dev.langchain4j.data.message.UserMessage;
 import fun.freechat.channels.spi.ChannelFailure;
 import fun.freechat.channels.spi.ChannelTurnContext;
+import fun.freechat.model.CharacterBackend;
 import fun.freechat.service.channel.ChannelTaskScheduler;
+import fun.freechat.service.character.CharacterService;
 import fun.freechat.service.chat.ChatRunHandle;
 import fun.freechat.service.chat.ChatService;
 import fun.freechat.service.chat.TgChatBindingService;
@@ -14,6 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.User;
@@ -28,6 +33,9 @@ public class ChatBindingTelegramMessageHandler implements TelegramMessageHandler
     private final TgChatBindingService tgChatBindingService;
     private final TgMessageService tgMessageService;
     private final ChatService chatService;
+
+    @Autowired(required = false)
+    private CharacterService characterService;
 
     @Override
     public CompletionStage<Void> handle(String backendId, Update update, ChannelTurnContext turn) {
@@ -67,9 +75,15 @@ public class ChatBindingTelegramMessageHandler implements TelegramMessageHandler
             return CompletableFuture.completedFuture(null);
         }
 
+        boolean bufferUntilComplete = false;
+        if (characterService != null) {
+            CharacterBackend backend = characterService.getBackend(backendId);
+            bufferUntilComplete = backend != null && isTrue(backend.getEnableEmotion());
+        }
+
         TelegramStreamingReplyEmitter emitter;
         try {
-            emitter = new TelegramStreamingReplyEmitter(turn);
+            emitter = new TelegramStreamingReplyEmitter(turn, bufferUntilComplete);
         } catch (Exception failure) {
             return CompletableFuture.failedFuture(ChannelTaskScheduler.failure(failure));
         }

@@ -12,6 +12,7 @@ import fun.freechat.mapper.ChatMemoryStateMapper;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.ChatHistory;
 import fun.freechat.model.ChatMemoryState;
+import fun.freechat.service.chat.emotion.ChatEmotionService;
 import fun.freechat.service.chat.harness.RunScopeRepository;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,6 +30,7 @@ public final class MemoryLifecycleRepository {
     private final TransactionTemplate transactions;
     private final LongTermMemoryProperties properties;
     private final RunScopeRepository runScopes;
+    private final ChatEmotionService chatEmotionService;
 
     public MemoryLifecycleRepository(
             ChatMemoryCoordinationMapper coordination,
@@ -37,7 +39,7 @@ public final class MemoryLifecycleRepository {
             ChatContextMapper contexts,
             PlatformTransactionManager transactions,
             LongTermMemoryProperties properties) {
-        this(coordination, states, histories, contexts, transactions, properties, null);
+        this(coordination, states, histories, contexts, transactions, properties, null, null);
     }
 
     public MemoryLifecycleRepository(
@@ -48,12 +50,25 @@ public final class MemoryLifecycleRepository {
             PlatformTransactionManager transactions,
             LongTermMemoryProperties properties,
             RunScopeRepository runScopes) {
+        this(coordination, states, histories, contexts, transactions, properties, runScopes, null);
+    }
+
+    public MemoryLifecycleRepository(
+            ChatMemoryCoordinationMapper coordination,
+            ChatMemoryStateMapper states,
+            ChatHistoryMapper histories,
+            ChatContextMapper contexts,
+            PlatformTransactionManager transactions,
+            LongTermMemoryProperties properties,
+            RunScopeRepository runScopes,
+            ChatEmotionService chatEmotionService) {
         this.coordination = coordination;
         this.states = states;
         this.histories = histories;
         this.contexts = contexts;
         this.properties = properties;
         this.runScopes = runScopes;
+        this.chatEmotionService = chatEmotionService;
         this.transactions = new TransactionTemplate(transactions);
         this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.transactions.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -239,6 +254,19 @@ public final class MemoryLifecycleRepository {
                 save(state, now);
             }
             advanceRunScopeGeneration(chatId, null);
+            if (chatEmotionService != null) {
+                Long remainingMaxId = histories
+                        .select(query -> query.where(ChatHistoryDynamicSqlSupport.memoryId, isEqualTo(chatId))
+                                .and(ChatHistoryDynamicSqlSupport.enabled, isEqualTo((byte) 1))
+                                .and(ChatHistoryDynamicSqlSupport.message, isNotNull())
+                                .orderBy(ChatHistoryDynamicSqlSupport.id.descending())
+                                .limit(1))
+                        .stream()
+                        .map(ChatHistory::getId)
+                        .findFirst()
+                        .orElse(null);
+                chatEmotionService.onHistoryRollback(chatId, ids, remainingMaxId);
+            }
             return ids;
         });
     }
@@ -259,6 +287,16 @@ public final class MemoryLifecycleRepository {
         MemoryScopeLedger.markLegacy(coordination, chatId, now, properties.getGcGracePeriod());
         disableHistory(chatId);
         advanceRunScopeGeneration(chatId, deleted ? RunScopeRepository.STATUS_DELETED : null);
+        if (chatEmotionService != null) {
+            if (deleted) {
+                chatEmotionService.deleteChat(chatId);
+            } else {
+                String backendId = contexts.selectByPrimaryKey(chatId)
+                        .map(ChatContext::getBackendId)
+                        .orElse(null);
+                chatEmotionService.resetChat(chatId, backendId, null);
+            }
+        }
         if (state == null) {
             return;
         }

@@ -37,6 +37,9 @@ public abstract sealed class ChatTask<T> permits ChatTask.Sync, ChatTask.Stream 
         void execute() {
             try {
                 future.complete(work.get());
+            } catch (java.util.concurrent.CancellationException cancelled) {
+                log.info("Chat task cancelled before execution: {}", cancelled.getMessage());
+                future.completeExceptionally(cancelled);
             } catch (PreparationDeferredException deferred) {
                 log.warn("Chat memory preparation deferred", deferred);
                 future.completeExceptionally(deferred);
@@ -122,6 +125,10 @@ public abstract sealed class ChatTask<T> permits ChatTask.Sync, ChatTask.Stream 
                 requestCancellation();
                 Thread.currentThread().interrupt();
                 future.completeExceptionally(new IllegalStateException("Chat stream interrupted"));
+            } catch (java.util.concurrent.CancellationException cancelled) {
+                log.info("Chat stream cancelled before execution: {}", cancelled.getMessage());
+                requestCancellation();
+                future.completeExceptionally(cancelled);
             } catch (PreparationDeferredException deferred) {
                 log.warn("Chat memory preparation deferred", deferred);
                 future.completeExceptionally(deferred);

@@ -15,6 +15,7 @@ import fun.freechat.mapper.ChatMemoryStateDynamicSqlSupport;
 import fun.freechat.mapper.ChatMemoryStateMapper;
 import fun.freechat.model.ChatContext;
 import fun.freechat.model.ChatMemoryState;
+import fun.freechat.service.chat.emotion.ChatEmotionService;
 import fun.freechat.service.enums.EmbeddingStoreType;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,6 +40,7 @@ public final class MemoryMaintenance {
     private final MemoryGarbageCollector garbage;
     private final RedissonClient redisson;
     private final LongTermMemoryProperties properties;
+    private final ChatEmotionService chatEmotionService;
 
     public MemoryMaintenance(
             ChatContextMapper contexts,
@@ -51,6 +53,21 @@ public final class MemoryMaintenance {
             MemoryGarbageCollector garbage,
             RedissonClient redisson,
             LongTermMemoryProperties properties) {
+        this(contexts, states, coordination, models, lifecycle, turns, reconciler, garbage, redisson, properties, null);
+    }
+
+    public MemoryMaintenance(
+            ChatContextMapper contexts,
+            ChatMemoryStateMapper states,
+            ChatMemoryCoordinationMapper coordination,
+            MemoryModelResolver models,
+            MemoryLifecycleRepository lifecycle,
+            MemoryTurnRepository turns,
+            MemoryHistoryReconciler reconciler,
+            MemoryGarbageCollector garbage,
+            RedissonClient redisson,
+            LongTermMemoryProperties properties,
+            ChatEmotionService chatEmotionService) {
         this.contexts = Objects.requireNonNull(contexts);
         this.states = Objects.requireNonNull(states);
         this.coordination = Objects.requireNonNull(coordination);
@@ -61,6 +78,7 @@ public final class MemoryMaintenance {
         this.garbage = Objects.requireNonNull(garbage);
         this.redisson = Objects.requireNonNull(redisson);
         this.properties = Objects.requireNonNull(properties);
+        this.chatEmotionService = chatEmotionService;
     }
 
     public void scan() {
@@ -102,6 +120,9 @@ public final class MemoryMaintenance {
             if (context == null) {
                 if (previous != null) {
                     lifecycle.delete(chatId);
+                }
+                if (chatEmotionService != null) {
+                    chatEmotionService.deleteChat(chatId);
                 }
                 return;
             }

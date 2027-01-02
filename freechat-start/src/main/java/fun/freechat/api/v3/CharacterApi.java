@@ -158,6 +158,12 @@ public class CharacterApi {
     @Autowired
     private PromptTaskService promptTaskService;
 
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionEndpointValidator emotionEndpointValidator;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionProperties emotionProperties;
+
     @Autowired
     private RagTaskService ragTaskService;
 
@@ -690,6 +696,8 @@ public class CharacterApi {
         }
         normalizeTgBotFields(characterBackend);
         validateLiveBackendFields(characterBackend);
+        EmotionApiHelper.validateEmotionBackendFields(
+                characterBackend, null, emotionEndpointValidator, emotionProperties);
         Integer messageWindowSize = characterBackend.getMessageWindowSize();
         if (messageWindowSize == null) {
             characterBackend.setMessageWindowSize(defaultMessageWindowSize);
@@ -737,6 +745,8 @@ public class CharacterApi {
         updatedBackend.setBackendId(characterBackend.getBackendId());
         normalizeTgBotFields(updatedBackend);
         validateLiveBackendFields(updatedBackend);
+        EmotionApiHelper.validateEmotionBackendFields(
+                updatedBackend, characterBackend, emotionEndpointValidator, emotionProperties);
 
         Integer messageWindowSize = updatedBackend.getMessageWindowSize();
         if (messageWindowSize != null

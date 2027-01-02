@@ -13,6 +13,7 @@ import {
   TokenUsageDTO,
 } from 'freechat-sdk';
 import { ChatInfoPane, ChatsPane, MessagesPane } from '../../components/chat';
+import type { ChatEmotionStateData } from '../../components/chat/ChatEmotionPane';
 import { ConfirmModal } from '../../components';
 import { useTranslation } from 'react-i18next';
 import { DeleteForeverRounded } from '@mui/icons-material';
@@ -57,9 +58,66 @@ export default function Chats() {
   const [liveApiKeyValue, setLiveApiKeyValue] = useState('');
   const [imageApiKeyValue, setImageApiKeyValue] = useState('');
   const [memoryUsage, setMemoryUsage] = useState<MemoryUsageDTO>();
+  const [emotionState, setEmotionState] = useState<ChatEmotionStateData | null>(
+    null
+  );
   const [fullscreenMode, setFullscreenMode] = useState(false);
 
   const openChatsPane = useRef(!id);
+  const emotionRequestSeqRef = useRef(0);
+  const activeChatIdRef = useRef<string | undefined>(selectedChatId);
+
+  useEffect(() => {
+    activeChatIdRef.current = selectedChatId;
+    setEmotionState(null);
+  }, [selectedChatId]);
+
+  const fetchEmotionState = useCallback(
+    (chatId?: string, session?: ChatSessionDTO) => {
+      if (!chatId || chatId !== activeChatIdRef.current) {
+        return;
+      }
+      const seq = ++emotionRequestSeqRef.current;
+      const extSession = session as
+        | (ChatSessionDTO & {
+            isEmotionEnabled?: boolean;
+            isEmotionPublic?: boolean;
+          })
+        | undefined;
+      if (
+        !chatApi ||
+        !extSession?.isEmotionEnabled ||
+        !extSession?.isEmotionPublic
+      ) {
+        setEmotionState(null);
+        return;
+      }
+      chatApi
+        .getChatEmotionState(chatId)
+        .then((data) => {
+          if (
+            seq !== emotionRequestSeqRef.current ||
+            chatId !== activeChatIdRef.current
+          ) {
+            return;
+          }
+          if (!data) {
+            setEmotionState(null);
+            return;
+          }
+          setEmotionState(data as unknown as ChatEmotionStateData);
+        })
+        .catch(() => {
+          if (
+            seq === emotionRequestSeqRef.current &&
+            chatId === activeChatIdRef.current
+          ) {
+            setEmotionState(null);
+          }
+        });
+    },
+    [chatApi]
+  );
 
   function loadSessions(): void {
     if (!chatApi) {
@@ -75,7 +133,8 @@ export default function Chats() {
         const rawByChatId = new Map<string, Record<string, unknown>>();
         if (Array.isArray(rawSessions)) {
           for (const raw of rawSessions) {
-            const cid = (raw?.context as { chatId?: string } | undefined)?.chatId;
+            const cid = (raw?.context as { chatId?: string } | undefined)
+              ?.chatId;
             if (cid) {
               rawByChatId.set(cid, raw as Record<string, unknown>);
             }
@@ -93,9 +152,10 @@ export default function Chats() {
           const enriched = Object.assign(s, {
             isImageEnabled: raw.isImageEnabled as boolean | undefined,
             imageProvider: raw.imageProvider as string | undefined,
-            isCustomizedImageApiKeyEnabled: raw.isCustomizedImageApiKeyEnabled as
-              | boolean
-              | undefined,
+            isCustomizedImageApiKeyEnabled:
+              raw.isCustomizedImageApiKeyEnabled as boolean | undefined,
+            isEmotionEnabled: raw.isEmotionEnabled as boolean | undefined,
+            isEmotionPublic: raw.isEmotionPublic as boolean | undefined,
           });
           if (enriched.context && rawCtx) {
             Object.assign(enriched.context, {
@@ -124,7 +184,8 @@ export default function Chats() {
     if (selectedChatId) {
       chatApi?.getMemoryUsage(selectedChatId).then(setMemoryUsage);
     }
-  }, [chatApi, selectedChatId, sessions]);
+    fetchEmotionState(selectedChatId, newSelectedSession);
+  }, [chatApi, selectedChatId, sessions, fetchEmotionState]);
 
   useEffect(() => {
     loadSessions();
@@ -292,6 +353,7 @@ export default function Chats() {
     newMemoryUsage.tokenUsage = newTokenUsage;
 
     setMemoryUsage(newMemoryUsage);
+    fetchEmotionState(selectedChatId, selectedSession);
   }
 
   function handleChatDelete(chatId?: string): void {
@@ -379,6 +441,12 @@ export default function Chats() {
         setFullscreenMode={setFullscreenMode}
         onOpen={handleMessagesPaneOpen}
         onReceivedMessage={handleReceivedMessage}
+        onEmotionRefresh={() => {
+          const boundChatId = selectedSession?.context?.chatId;
+          if (boundChatId && boundChatId === activeChatIdRef.current) {
+            fetchEmotionState(boundChatId, selectedSession);
+          }
+        }}
       />
 
       <Box
@@ -398,6 +466,9 @@ export default function Chats() {
         <ChatInfoPane
           session={selectedSession}
           memoryUsage={memoryUsage}
+          emotionState={
+            emotionState?.chatId === selectedChatId ? emotionState : null
+          }
           apiKeyValue={apiKeyValue}
           onApiKeyChanged={handleApiKeyChanged}
           liveApiKeyValue={liveApiKeyValue}

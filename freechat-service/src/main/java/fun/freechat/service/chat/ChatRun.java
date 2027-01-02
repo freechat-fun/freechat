@@ -168,6 +168,22 @@ public final class ChatRun implements ChatRunHandle {
         emit("reasoning.delta", Map.of("delta", delta));
     }
 
+    public synchronized void messageReplaced(String content) {
+        if (!live() || content == null) return;
+        partial = true;
+        if (activeTools == 0) status("responding");
+        emit("message.replaced", Map.of("content", content));
+    }
+
+    private final java.util.List<java.util.function.BiConsumer<ChatResponse, Long>> afterCommitListeners =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public void addAfterCommitListener(java.util.function.BiConsumer<ChatResponse, Long> listener) {
+        if (listener != null) {
+            afterCommitListeners.add(listener);
+        }
+    }
+
     /** Legacy accounting only. MemoryTokenStream already owns durable IDs and cumulative usage. */
     public void onFinalResponse(Function<ChatResponse, Long> finalizer) {
         this.finalizer = Objects.requireNonNull(finalizer);
@@ -190,6 +206,13 @@ public final class ChatRun implements ChatRunHandle {
             Long legacyId = finalizer.apply(response);
             if (!accepted) return;
             if (messageId == null) messageId = legacyId;
+            for (var listener : afterCommitListeners) {
+                try {
+                    listener.accept(response, messageId);
+                } catch (Throwable ignored) {
+                    // Emotion or post-commit hooks must never fail main chat completion.
+                }
+            }
             Map<String, Object> data = new HashMap<>();
             data.put("response", response);
             if (messageId != null) data.put("messageId", messageId);
@@ -217,6 +240,11 @@ public final class ChatRun implements ChatRunHandle {
                         || failure instanceof java.util.concurrent.ExecutionException)
                 && failure.getCause() != null) {
             failure = failure.getCause();
+        }
+        if (failure instanceof java.util.concurrent.CancellationException) {
+            outcome = "run.cancelled";
+            result = Map.of("completed", false, "partial", partial, "interrupted", true);
+            return;
         }
         boolean deferred = failure instanceof PreparationDeferredException;
         Map<String, Object> data = new HashMap<>();

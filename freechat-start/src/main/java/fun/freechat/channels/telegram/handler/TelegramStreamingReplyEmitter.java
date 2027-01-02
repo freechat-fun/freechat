@@ -33,7 +33,7 @@ public final class TelegramStreamingReplyEmitter {
         IMAGE
     }
 
-    private record Operation(Kind kind, String messageId, ChannelText text, int splitAt, String url) {}
+    private record Operation(Kind kind, String messageId, ChannelText text, int splitAt, String url, long epoch) {}
 
     public record ImageReceipt(String messageId, String url) {}
 
@@ -53,6 +53,7 @@ public final class TelegramStreamingReplyEmitter {
 
     private final Object monitor = new Object();
     private final ChannelTurnContext turn;
+    private final boolean bufferUntilComplete;
     private final CompletableFuture<Void> started = new CompletableFuture<>();
     private final CompletableFuture<Reply> completion = new CompletableFuture<>();
     private final StringBuilder fullText = new StringBuilder();
@@ -81,9 +82,15 @@ public final class TelegramStreamingReplyEmitter {
     private int confirmedTextEnd;
     private String confirmedTextMessageId;
     private boolean finalTextConfirmed;
+    private long contentEpoch;
 
     public TelegramStreamingReplyEmitter(ChannelTurnContext turn) {
+        this(turn, false);
+    }
+
+    public TelegramStreamingReplyEmitter(ChannelTurnContext turn, boolean bufferUntilComplete) {
         this.turn = turn;
+        this.bufferUntilComplete = bufferUntilComplete;
         turn.onCancel(() -> fail(new ChannelFailure(ChannelFailure.Kind.CANCELLED)));
     }
 
@@ -125,19 +132,41 @@ public final class TelegramStreamingReplyEmitter {
                     append(delta);
                 }
             }
+            case "message.replaced" -> {
+                if (event.data().get("content") instanceof String content) {
+                    replaceContent(content);
+                }
+            }
             case "run.completed" -> {
-                boolean needsBody;
+                String authoritativeFinal =
+                        event.data().get("response") instanceof ChatResponse response && response.aiMessage() != null
+                                ? response.aiMessage().text()
+                                : null;
+                boolean applyAuthoritative = false;
+                boolean needsBody = false;
                 synchronized (monitor) {
-                    needsBody = images.isEmpty() && fullText.toString().isBlank();
-                    if (needsBody) {
+                    if (bufferUntilComplete && authoritativeFinal != null) {
+                        // In review-before-send mode nothing has been delivered yet; always adopt the
+                        // authoritative audited final response text instead of any pre-audit draft tokens.
+                        contentEpoch++;
                         fullText.setLength(0);
+                        images.clear();
+                        segmentStart = 0;
                         receivedLength = 0;
+                        confirmedTextEnd = 0;
+                        lastFlushed = "";
+                        finalTextConfirmed = false;
+                        applyAuthoritative = true;
+                    } else {
+                        needsBody = images.isEmpty() && fullText.toString().isBlank();
+                        if (needsBody) {
+                            fullText.setLength(0);
+                            receivedLength = 0;
+                        }
                     }
                 }
-                if (needsBody
-                        && event.data().get("response") instanceof ChatResponse response
-                        && response.aiMessage() != null) {
-                    append(response.aiMessage().text());
+                if ((applyAuthoritative || needsBody) && authoritativeFinal != null) {
+                    append(authoritativeFinal);
                 }
                 complete();
             }
@@ -204,6 +233,29 @@ public final class TelegramStreamingReplyEmitter {
         }
     }
 
+    /** Replaces accumulated draft in-place when safety gate intercepts a streaming reply. */
+    public void replaceContent(String replacement) {
+        if (replacement == null) {
+            return;
+        }
+        synchronized (monitor) {
+            if (state != State.STREAMING) {
+                return;
+            }
+            contentEpoch++;
+            fullText.setLength(0);
+            fullText.append(replacement);
+            images.clear();
+            segmentStart = 0;
+            receivedLength = replacement.length();
+            lastFlushed = "";
+            confirmedTextEnd = 0;
+            finalTextConfirmed = false;
+            partialReady = false;
+        }
+        drive();
+    }
+
     /** Idempotent: freezes the plan, including image order, and always returns the same future. */
     public CompletableFuture<Reply> complete() {
         synchronized (monitor) {
@@ -264,7 +316,8 @@ public final class TelegramStreamingReplyEmitter {
     }
 
     private Reply snapshot() {
-        return new Reply(fullText.substring(0, confirmedTextEnd), confirmedTextMessageId, sentImages);
+        int safeEnd = Math.max(0, Math.min(confirmedTextEnd, fullText.length()));
+        return new Reply(fullText.substring(0, safeEnd), confirmedTextMessageId, sentImages);
     }
 
     // Reserve a single operation under the monitor; invoke all external code outside it.
@@ -280,7 +333,7 @@ public final class TelegramStreamingReplyEmitter {
                 operation = nextOperation();
             } else if (errorNotice != null && !errorNoticeRequested && !turn.isCancelled()) {
                 errorNoticeRequested = true;
-                operation = new Operation(Kind.ERROR, null, ChannelText.plain(errorNotice), -1, null);
+                operation = new Operation(Kind.ERROR, null, ChannelText.plain(errorNotice), -1, null, contentEpoch);
             } else {
                 operation = null;
             }
@@ -289,7 +342,8 @@ public final class TelegramStreamingReplyEmitter {
             } else if (state == State.FINALIZING) {
                 state = State.TERMINAL;
                 finish = true;
-            } else if (!timerArmed
+            } else if (!bufferUntilComplete
+                    && !timerArmed
                     && textFailure == null
                     && visibleEnd() > segmentStart
                     && !fullText.substring(segmentStart, visibleEnd()).isBlank()
@@ -324,11 +378,11 @@ public final class TelegramStreamingReplyEmitter {
     private Operation nextOperation() {
         if (textFailure != null) {
             return state == State.FINALIZING && imageIndex < images.size()
-                    ? new Operation(Kind.IMAGE, null, null, -1, images.get(imageIndex))
+                    ? new Operation(Kind.IMAGE, null, null, -1, images.get(imageIndex), contentEpoch)
                     : null;
         }
         boolean isFinal = state == State.FINALIZING;
-        if (!isFinal && !partialReady) {
+        if (!isFinal && (bufferUntilComplete || !partialReady)) {
             return null;
         }
         int end = isFinal ? fullText.length() : visibleEnd();
@@ -362,16 +416,21 @@ public final class TelegramStreamingReplyEmitter {
                 }
                 // Formatting itself is part of the final plan, even if the visible text is unchanged.
                 return new Operation(
-                        Kind.FINAL, messageId, new ChannelText(markdown, ChannelText.Format.MARKDOWN), -1, null);
+                        Kind.FINAL,
+                        messageId,
+                        new ChannelText(markdown, ChannelText.Format.MARKDOWN),
+                        -1,
+                        null,
+                        contentEpoch);
             }
         }
         if (isFinal) {
             return imageIndex < images.size()
-                    ? new Operation(Kind.IMAGE, null, null, -1, images.get(imageIndex))
+                    ? new Operation(Kind.IMAGE, null, null, -1, images.get(imageIndex), contentEpoch)
                     : null;
         }
         if (!segment.isBlank() && !segment.equals(lastFlushed)) {
-            return new Operation(Kind.PARTIAL, messageId, ChannelText.plain(segment), -1, null);
+            return new Operation(Kind.PARTIAL, messageId, ChannelText.plain(segment), -1, null, contentEpoch);
         }
         partialReady = false;
         return null;
@@ -382,7 +441,12 @@ public final class TelegramStreamingReplyEmitter {
             splitAt--;
         }
         return new Operation(
-                Kind.FREEZE, messageId, ChannelText.plain(fullText.substring(segmentStart, splitAt)), splitAt, null);
+                Kind.FREEZE,
+                messageId,
+                ChannelText.plain(fullText.substring(segmentStart, splitAt)),
+                splitAt,
+                null,
+                contentEpoch);
     }
 
     private void submit(Operation operation) {
@@ -457,6 +521,12 @@ public final class TelegramStreamingReplyEmitter {
                 return;
             }
             messageId = receipt.messageId();
+        }
+        // Isolate stale receipts from an earlier contentEpoch (before replaceContent) so late
+        // confirmations never corrupt confirmedTextEnd or segmentStart for the replacement text.
+        if (operation.epoch() != contentEpoch && operation.kind() != Kind.ERROR) {
+            partialReady = false;
+            return;
         }
         switch (operation.kind()) {
             case ERROR -> {

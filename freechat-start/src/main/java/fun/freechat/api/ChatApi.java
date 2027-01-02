@@ -5,6 +5,7 @@ import dev.langchain4j.data.message.ChatMessageType;
 import dev.langchain4j.internal.Utils;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import fun.freechat.api.dto.ChatCreateDTO;
+import fun.freechat.api.dto.ChatEmotionStateDTO;
 import fun.freechat.api.dto.ChatMessageDTO;
 import fun.freechat.api.dto.ChatMessageRecordDTO;
 import fun.freechat.api.dto.ChatRunEventDTO;
@@ -118,6 +119,15 @@ public class ChatApi {
 
     @Autowired(required = false)
     private fun.freechat.service.chat.live.LiveCoordinator liveCoordinator;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.ChatEmotionService chatEmotionService;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionGuidanceRenderer emotionGuidanceRenderer;
+
+    @Autowired(required = false)
+    private fun.freechat.service.chat.emotion.EmotionProperties emotionProperties;
 
     @ExceptionHandler(PreparationDeferredException.class)
     public ResponseEntity<Map<String, Object>> memoryPreparationDeferred() {
@@ -441,6 +451,16 @@ public class ChatApi {
                                     .map(ModelProvider::of)
                                     .map(ModelProvider::hasPublicEndpoint)
                                     .orElse(Boolean.FALSE);
+                    PromptTask chatTask = backend.map(CharacterBackend::getChatPromptTaskId)
+                            .map(promptTaskService::get)
+                            .orElse(null);
+                    boolean isEmotionEnabled = backend.map(b -> fun.freechat.api.util.EmotionApiHelper.isEmotionReady(
+                                    b, chatTask, emotionProperties))
+                            .orElse(false);
+                    boolean isEmotionPublic = backend.map(
+                                    b -> fun.freechat.api.util.EmotionApiHelper.isEmotionPublicAndReady(
+                                            b, chatTask, emotionProperties))
+                            .orElse(false);
                     return ChatSessionDTO.from(
                             chatInfo,
                             provider,
@@ -455,7 +475,9 @@ public class ChatApi {
                             isCustomizedLiveApiKeyEnabled,
                             isImageEnabled,
                             imageProvider,
-                            isCustomizedImageApiKeyEnabled);
+                            isCustomizedImageApiKeyEnabled,
+                            isEmotionEnabled,
+                            isEmotionPublic);
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -469,6 +491,38 @@ public class ChatApi {
     public String getDefault(
             @Parameter(description = "Character uid") @PathVariable("characterUid") @NotBlank String characterUid) {
         return chatService.getDefaultChatId(AccountUtils.currentUser(), characterUid);
+    }
+
+    @Operation(
+            operationId = "getChatEmotionState",
+            summary = "Get Chat Emotion State",
+            description =
+                    "Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.")
+    @GetMapping("/emotion/{chatId}")
+    @PreAuthorize("hasPermission(#p0, 'chatDefaultOp')")
+    public ResponseEntity<ChatEmotionStateDTO> getEmotionState(
+            @Parameter(description = "Chat session identifier") @PathVariable("chatId") @NotBlank String chatId) {
+        ChatContext context = chatContextService.get(chatId);
+        if (context == null || StringUtils.isBlank(context.getBackendId())) {
+            return ResponseEntity.noContent().build();
+        }
+        CharacterBackend backend = characterService.getBackend(context.getBackendId());
+        if (backend == null) {
+            return ResponseEntity.noContent().build();
+        }
+        PromptTask chatTask = StringUtils.isNotBlank(backend.getChatPromptTaskId())
+                ? promptTaskService.get(backend.getChatPromptTaskId())
+                : null;
+        if (!fun.freechat.api.util.EmotionApiHelper.isEmotionPublicAndReady(backend, chatTask, emotionProperties)) {
+            return ResponseEntity.noContent().build();
+        }
+        CharacterInfo characterInfo = Optional.ofNullable(backend.getCharacterUid())
+                .map(characterService::getLatestIdByUid)
+                .map(characterService::summary)
+                .orElse(null);
+        ChatEmotionStateDTO dto = fun.freechat.api.util.EmotionApiHelper.buildEmotionStateDto(
+                chatId, backend, characterInfo, chatEmotionService, emotionGuidanceRenderer);
+        return ResponseEntity.ok(dto);
     }
 
     @Operation(operationId = "clearMemory", summary = "Clear Memory", description = "Clear memory of the chat session.")

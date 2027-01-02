@@ -40,6 +40,7 @@ public class ChatSession {
     private final fun.freechat.service.skills.SkillInvocation skillInvocation;
     private final fun.freechat.service.connectors.ConnectorBinder connectorBinder;
     private final fun.freechat.service.connectors.ConnectorInvocation connectorInvocation;
+    private final fun.freechat.service.chat.emotion.EmotionRuntime emotionRuntime;
 
     @Setter
     private MemoryUsage memoryUsage;
@@ -63,7 +64,8 @@ public class ChatSession {
             fun.freechat.service.skills.SkillBinder skillBinder,
             fun.freechat.service.skills.SkillInvocation skillInvocation,
             fun.freechat.service.connectors.ConnectorBinder connectorBinder,
-            fun.freechat.service.connectors.ConnectorInvocation connectorInvocation) {
+            fun.freechat.service.connectors.ConnectorInvocation connectorInvocation,
+            fun.freechat.service.chat.emotion.EmotionRuntime emotionRuntime) {
         aiServiceContext = AiServiceContext.create(ChatService.class);
         aiServiceContext.chatModel = chatModel;
         aiServiceContext.streamingChatModel = streamingChatModel;
@@ -89,6 +91,7 @@ public class ChatSession {
         this.skillInvocation = skillInvocation;
         this.connectorBinder = connectorBinder;
         this.connectorInvocation = connectorInvocation;
+        this.emotionRuntime = emotionRuntime;
 
         if (CollectionUtils.isNotEmpty(objectsWithTools)) {
             this.tools(objectsWithTools);
@@ -189,6 +192,7 @@ public class ChatSession {
             ChatSession invocation = ChatSession.builder()
                     .skillInvocation(skills)
                     .connectorInvocation(connectors)
+                    .emotionRuntime(emotionRuntime)
                     .chatModel(getChatModel())
                     .streamingChatModel(streaming)
                     .imageChatModel(imageChatModel)

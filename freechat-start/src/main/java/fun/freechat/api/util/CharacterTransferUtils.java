@@ -3,6 +3,8 @@ package fun.freechat.api.util;
 import fun.freechat.api.dto.*;
 import fun.freechat.api.dto.conf.CharacterConfigurationDTO;
 import fun.freechat.model.PromptTask;
+import fun.freechat.service.chat.emotion.EmotionEndpointValidator;
+import fun.freechat.service.chat.emotion.EmotionParams;
 import fun.freechat.service.enums.ChatVar;
 import fun.freechat.service.skills.CharacterSkillConfiguration;
 import fun.freechat.service.util.InfoUtils;
@@ -73,10 +75,32 @@ public final class CharacterTransferUtils {
         backend.setImageApiKeyValue(null);
         backend.setModerationApiKeyName(null);
         backend.setImageApiKeyName(null);
+        backend.setEmotionApiKeyValue(null);
+        backend.setEmotionApiKeyName(null);
         backend.setLiveApiKeyValue(null);
         backend.setLiveApiKeyName(null);
         backend.setTgBotId(null);
         backend.setTgBotToken(null);
+        if (StringUtils.isNotBlank(backend.getEmotionParams())) {
+            Map<String, Object> raw = object(backend.getEmotionParams());
+            Map<String, Object> safe = new LinkedHashMap<>();
+            if (raw.get("baseUrl") instanceof String rawBaseUrl) {
+                String cleaned = EmotionEndpointValidator.sanitizeUrlForExport(rawBaseUrl);
+                if (StringUtils.isNotBlank(cleaned)) {
+                    safe.put("baseUrl", cleaned);
+                }
+            }
+            if (raw.get("roleProfileId") instanceof String roleId && StringUtils.isNotBlank(roleId)) {
+                safe.put("roleProfileId", roleId.trim());
+            }
+            if (raw.get("protocol") instanceof String proto && StringUtils.isNotBlank(proto)) {
+                safe.put("protocol", proto.trim());
+            }
+            if (raw.get("timeoutMs") instanceof Number timeout) {
+                safe.put("timeoutMs", timeout.intValue());
+            }
+            backend.setEmotionParams(safe.isEmpty() ? null : json(safe));
+        }
     }
 
     public static void sanitize(PromptCreateDTO prompt) {
@@ -151,6 +175,7 @@ public final class CharacterTransferUtils {
         int defaults = 0;
         for (var backend : conf.getBackends()) {
             if (backend == null || backend.getBackend() == null) throw invalid();
+            validateAndForceEmotionOnImport(backend.getBackend());
             sanitize(backend.getBackend());
             choice(backend.getBackend().getQuotaType(), Set.of("messages", "tokens", "none"));
             choice(backend.getBackend().getLiveQuotaType(), Set.of("seconds", "none"));
@@ -207,6 +232,38 @@ public final class CharacterTransferUtils {
                         || task.getMaxSegmentSize() != null
                                 && task.getMaxOverlapSize() != null
                                 && task.getMaxOverlapSize() >= task.getMaxSegmentSize()) throw invalid();
+            }
+        }
+    }
+
+    private static void validateAndForceEmotionOnImport(CharacterBackendDTO dto) {
+        // P0-3: imported backends always start with enableEmotion = false until importer configures credentials
+        dto.setEnableEmotion(false);
+        if (StringUtils.isBlank(dto.getEmotionParams())) {
+            return;
+        }
+        EmotionParams parsed;
+        try {
+            parsed = EmotionParams.parseStrict(dto.getEmotionParams(), InfoUtils.defaultMapper());
+        } catch (IllegalArgumentException e) {
+            throw invalid();
+        }
+        if (parsed.timeoutMs() != null && (parsed.timeoutMs() < 1000 || parsed.timeoutMs() > 15000)) {
+            throw invalid();
+        }
+        if (StringUtils.isNotBlank(parsed.baseUrl())) {
+            try {
+                String candidate = parsed.baseUrl().contains("://") ? parsed.baseUrl() : "https://" + parsed.baseUrl();
+                URI uri = URI.create(candidate);
+                if (!"https".equalsIgnoreCase(uri.getScheme())
+                        || StringUtils.isBlank(uri.getHost())
+                        || StringUtils.isNotEmpty(uri.getRawUserInfo())
+                        || uri.getRawQuery() != null
+                        || uri.getRawFragment() != null) {
+                    throw invalid();
+                }
+            } catch (IllegalArgumentException e) {
+                throw invalid();
             }
         }
     }

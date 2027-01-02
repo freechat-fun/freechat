@@ -487,6 +487,28 @@ export default function CharacterEditor({ id }: CharacterEditorProps) {
     request.initQuota = backend.initQuota;
     request.enableAlbumTool = backend.enableAlbumTool;
     request.tgBotToken = backend.tgBotToken;
+    const emotionFields = backend as CharacterBackendDetailsDTO & {
+      enableEmotion?: boolean;
+      emotionPublic?: boolean;
+      emotionModelId?: string;
+      emotionApiKeyName?: string;
+      emotionApiKeyValue?: string;
+      emotionParams?: string;
+    };
+    const requestWithEmotion = request as CharacterBackendDTO & {
+      enableEmotion?: boolean;
+      emotionPublic?: boolean;
+      emotionModelId?: string;
+      emotionApiKeyName?: string;
+      emotionApiKeyValue?: string;
+      emotionParams?: string;
+    };
+    requestWithEmotion.enableEmotion = emotionFields.enableEmotion;
+    requestWithEmotion.emotionPublic = emotionFields.emotionPublic;
+    requestWithEmotion.emotionModelId = emotionFields.emotionModelId;
+    requestWithEmotion.emotionApiKeyName = emotionFields.emotionApiKeyName;
+    requestWithEmotion.emotionApiKeyValue = emotionFields.emotionApiKeyValue;
+    requestWithEmotion.emotionParams = emotionFields.emotionParams;
     request.enableLive = backend.enableLive;
     request.liveModelId = backend.liveModelId;
     request.liveApiKeyName = backend.liveApiKeyName;

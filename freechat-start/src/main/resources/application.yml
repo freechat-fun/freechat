@@ -135,6 +135,21 @@ chat:
     maxConcurrentPerUser: 1
     videoQuotaMultiplier: 1.0
     storeRawMedia: false
+  emotion:
+    enabled: true
+    allowCustomEndpoints: true
+    defaultTimeoutMs: 4500
+    deadlineMs: 5000
+    maxTimeoutMs: 15000
+    minTimeoutMs: 1000
+    maxConcurrentEncodes: 32
+    maxHistoryContextMessages: 4
+    maxContextMessageChars: 600
+    maxUserInputChars: 1500
+    bufferStreamForSafetyGate: false
+    historyRetentionDays: 30
+    historyMaxRowsPerChat: 1000
+    allowedHosts: ""
 embedding:
   milvus:
     retrieveEmbeddingsOnSearch: false

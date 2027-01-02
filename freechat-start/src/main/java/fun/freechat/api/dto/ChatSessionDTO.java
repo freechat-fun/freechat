@@ -72,6 +72,12 @@ public class ChatSessionDTO {
     @Schema(description = "Whether chatter can supply their own Image API Key (BYOK)")
     private Boolean isCustomizedImageApiKeyEnabled;
 
+    @Schema(description = "Whether character homeostatic emotion is enabled and ready")
+    private Boolean isEmotionEnabled;
+
+    @Schema(description = "Whether character emotion state & explanation are publicly visible in chat")
+    private Boolean isEmotionPublic;
+
     public static ChatSessionDTO from(
             Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
             String provider,
@@ -140,6 +146,42 @@ public class ChatSessionDTO {
             Boolean isImageEnabled,
             String imageProvider,
             Boolean isCustomizedImageApiKeyEnabled) {
+        return from(
+                chatItem,
+                provider,
+                proactiveChatWaitingTime,
+                senderStatus,
+                isDebugEnabled,
+                isCustomizedApiKeyEnabled,
+                isLiveEnabled,
+                liveProvider,
+                liveVideoEnabled,
+                liveScreenEnabled,
+                isCustomizedLiveApiKeyEnabled,
+                isImageEnabled,
+                imageProvider,
+                isCustomizedImageApiKeyEnabled,
+                false,
+                false);
+    }
+
+    public static ChatSessionDTO from(
+            Triple<ChatContext, CharacterInfo, ChatMessageRecord> chatItem,
+            String provider,
+            Integer proactiveChatWaitingTime,
+            String senderStatus,
+            Boolean isDebugEnabled,
+            Boolean isCustomizedApiKeyEnabled,
+            Boolean isLiveEnabled,
+            String liveProvider,
+            Boolean liveVideoEnabled,
+            Boolean liveScreenEnabled,
+            Boolean isCustomizedLiveApiKeyEnabled,
+            Boolean isImageEnabled,
+            String imageProvider,
+            Boolean isCustomizedImageApiKeyEnabled,
+            Boolean isEmotionEnabled,
+            Boolean isEmotionPublic) {
         if (chatItem == null || chatItem.getLeft() == null) {
             return null;
         }
@@ -166,6 +208,8 @@ public class ChatSessionDTO {
                 .isImageEnabled(isImageEnabled)
                 .imageProvider(imageProvider)
                 .isCustomizedImageApiKeyEnabled(isCustomizedImageApiKeyEnabled)
+                .isEmotionEnabled(isEmotionEnabled)
+                .isEmotionPublic(isEmotionPublic)
                 .build();
     }
 }

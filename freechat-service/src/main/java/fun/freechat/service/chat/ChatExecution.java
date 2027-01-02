@@ -21,6 +21,10 @@ import dev.langchain4j.service.tool.ToolArgumentsErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutionErrorHandler;
 import dev.langchain4j.service.tool.ToolExecutor;
 import fun.freechat.langchain4j.memory.chat.SystemAlwaysOnTopMessageWindowChatMemory;
+import fun.freechat.service.chat.emotion.EmotionSafetyGate;
+import fun.freechat.service.chat.emotion.EmotionStreamingChatModel;
+import fun.freechat.service.chat.emotion.EmotionTurnContext;
+import fun.freechat.service.chat.emotion.EmotionTurnOverlay;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,19 +42,35 @@ public final class ChatExecution {
     private final Map<ToolSpecification, ToolExecutor> tools;
     private final fun.freechat.service.skills.SkillInvocation skills;
     private final ChatSession.InvocationTools invocation;
+    private final EmotionTurnContext emotionTurnContext;
+    private final EmotionSafetyGate emotionSafetyGate;
+    private final boolean bufferStreamForSafetyGate;
     private final AtomicBoolean toolRoundFailed = new AtomicBoolean();
     private ChatResponse pending;
     private Long messageId;
 
     public ChatExecution(ChatSession session, Object memoryId) {
-        this(session, memoryId, null);
+        this(session, memoryId, null, null, null, false);
     }
 
     public ChatExecution(ChatSession session, Object memoryId, ChatRun run) {
+        this(session, memoryId, run, null, null, false);
+    }
+
+    public ChatExecution(
+            ChatSession session,
+            Object memoryId,
+            ChatRun run,
+            EmotionTurnContext emotionTurnContext,
+            EmotionSafetyGate emotionSafetyGate,
+            boolean bufferStreamForSafetyGate) {
         this.run = run;
         this.session = session;
         this.memoryId = memoryId;
         this.memory = session.getChatMemory(memoryId);
+        this.emotionTurnContext = emotionTurnContext;
+        this.emotionSafetyGate = emotionSafetyGate;
+        this.bufferStreamForSafetyGate = bufferStreamForSafetyGate;
         this.invocation = session.bindInvocation();
         var connectors = invocation.connectors();
         this.tools = new LinkedHashMap<>(invocation.tools());
@@ -97,8 +117,19 @@ public final class ChatExecution {
                     }
                     if (invocation.connectors() != null) invocation.connectors().check();
                     ChatRequest prepared = skills == null ? request : skills.request(request);
+                    if (memory instanceof fun.freechat.service.chat.memory.MemoryInvocation memoryInvocation) {
+                        // Unify sync and streaming request assembly so chained overlays (including emotion guidance)
+                        // and preflight checks apply identically under long-term memory!
+                        prepared = memoryInvocation.modelRequest(prepared);
+                    } else if (emotionTurnContext != null) {
+                        EmotionTurnOverlay overlay = new EmotionTurnOverlay(emotionTurnContext);
+                        prepared = prepared.toBuilder()
+                                .messages(overlay.apply(prepared.messages()))
+                                .build();
+                    }
                     if (run != null) run.waitingModel();
-                    ChatResponse response = delegate.chat(prepared);
+                    ChatResponse rawResponse = delegate.chat(prepared);
+                    ChatResponse response = sanitizeSyncResponse(rawResponse);
                     return guard(() -> {
                         if (binding != null
                                 && !binding.memory().response(UUID.randomUUID().toString(), response)) {
@@ -149,6 +180,54 @@ public final class ChatExecution {
         }
     }
 
+    private ChatResponse sanitizeSyncResponse(ChatResponse response) {
+        if (response == null
+                || emotionTurnContext == null
+                || emotionSafetyGate == null
+                || response.aiMessage() == null) {
+            return response;
+        }
+        AiMessage ai = response.aiMessage();
+        if (ai.hasToolExecutionRequests()) {
+            String cleanText = ai.text() != null ? EmotionSafetyGate.stripInlineLeakageTags(ai.text()) : null;
+            String cleanThinking =
+                    ai.thinking() != null ? EmotionSafetyGate.stripInlineLeakageTags(ai.thinking()) : null;
+            if (!java.util.Objects.equals(cleanText, ai.text())
+                    || !java.util.Objects.equals(cleanThinking, ai.thinking())) {
+                AiMessage clean = AiMessage.builder()
+                        .text(cleanText)
+                        .thinking(cleanThinking)
+                        .toolExecutionRequests(ai.toolExecutionRequests())
+                        .attributes(ai.attributes())
+                        .build();
+                return response.toBuilder().aiMessage(clean).build();
+            }
+            return response;
+        }
+        String cleanThinking = ai.thinking() != null ? EmotionSafetyGate.stripInlineLeakageTags(ai.thinking()) : null;
+        boolean thinkingLeaked = ai.thinking() != null && !java.util.Objects.equals(cleanThinking, ai.thinking());
+        EmotionSafetyGate.SafetyVerdict verdict =
+                emotionSafetyGate.inspectAndSanitize(ai.text(), emotionTurnContext.guidanceLang(), thinkingLeaked);
+        if (!verdict.intercepted()) {
+            if (thinkingLeaked) {
+                AiMessage clean = AiMessage.builder()
+                        .text(verdict.finalReply())
+                        .thinking(cleanThinking)
+                        .attributes(ai.attributes())
+                        .build();
+                return response.toBuilder().aiMessage(clean).build();
+            }
+            return response;
+        }
+        emotionTurnContext.markSafetyIntercepted(verdict.reason());
+        AiMessage clean = AiMessage.builder()
+                .text(verdict.finalReply())
+                .thinking(null)
+                .attributes(ai.attributes())
+                .build();
+        return response.toBuilder().aiMessage(clean).build();
+    }
+
     public TokenStream stream() {
         return stream(() -> {});
     }
@@ -156,6 +235,28 @@ public final class ChatExecution {
     public TokenStream stream(Runnable verifyModeration) {
         try {
             var model = session.getStreamingChatModel();
+            if (emotionTurnContext != null && emotionSafetyGate != null) {
+                java.util.function.Consumer<String> onReplaced = run != null ? run::messageReplaced : null;
+                Runnable cancelCheck = run != null ? run::checkActive : null;
+                boolean applyOverlayDirectly = !(memory instanceof fun.freechat.service.chat.memory.MemoryInvocation);
+                model = model instanceof fun.freechat.service.chat.memory.MemoryStreamingModel memoryModel
+                        ? memoryModel.observeModel(delegate -> new EmotionStreamingChatModel(
+                                delegate,
+                                emotionTurnContext,
+                                emotionSafetyGate,
+                                bufferStreamForSafetyGate,
+                                onReplaced,
+                                false,
+                                cancelCheck))
+                        : new EmotionStreamingChatModel(
+                                model,
+                                emotionTurnContext,
+                                emotionSafetyGate,
+                                bufferStreamForSafetyGate,
+                                onReplaced,
+                                applyOverlayDirectly,
+                                cancelCheck);
+            }
             if (run != null) {
                 model = model instanceof fun.freechat.service.chat.memory.MemoryStreamingModel memoryModel
                         ? memoryModel.observeModel(delegate -> new RunStreamingModel(delegate, run))

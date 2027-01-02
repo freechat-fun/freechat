@@ -38,6 +38,15 @@ public interface ChatService {
     ChatRunHandle startRun(
             String chatId, ChatMessage message, String context, java.util.function.Consumer<ChatRunEvent> observer);
 
+    default ChatRunHandle startRun(
+            String chatId,
+            ChatMessage message,
+            String context,
+            java.util.function.Consumer<ChatRunEvent> observer,
+            Runnable executionFence) {
+        return startRun(chatId, message, context, observer);
+    }
+
     ChatRunHandle startAssistantRun(
             String chatId, String assistantUid, java.util.function.Consumer<ChatRunEvent> observer);
 

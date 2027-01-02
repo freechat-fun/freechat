@@ -28,6 +28,7 @@ import { CharacterUpdateDTO } from '../models/CharacterUpdateDTO.js';
 import { ChatContentDTO } from '../models/ChatContentDTO.js';
 import { ChatContextDTO } from '../models/ChatContextDTO.js';
 import { ChatCreateDTO } from '../models/ChatCreateDTO.js';
+import { ChatEmotionStateDTO } from '../models/ChatEmotionStateDTO.js';
 import { ChatMessageDTO } from '../models/ChatMessageDTO.js';
 import { ChatMessageRecordDTO } from '../models/ChatMessageRecordDTO.js';
 import { ChatPromptContentDTO } from '../models/ChatPromptContentDTO.js';
@@ -2827,6 +2828,16 @@ export interface ChatApiDeleteChatRequest {
     chatId: string
 }
 
+export interface ChatApiGetChatEmotionStateRequest {
+    /**
+     * Chat session identifier
+     * Defaults to: undefined
+     * @type string
+     * @memberof ChatApigetChatEmotionState
+     */
+    chatId: string
+}
+
 export interface ChatApiGetDefaultChatIdRequest {
     /**
      * Character uid
@@ -3102,6 +3113,24 @@ export class ObjectChatApi {
      */
     public deleteChat(param: ChatApiDeleteChatRequest, options?: ConfigurationOptions): Promise<boolean> {
         return this.api.deleteChat(param.chatId,  options).toPromise();
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param param the request object
+     */
+    public getChatEmotionStateWithHttpInfo(param: ChatApiGetChatEmotionStateRequest, options?: ConfigurationOptions): Promise<HttpInfo<ChatEmotionStateDTO | undefined>> {
+        return this.api.getChatEmotionStateWithHttpInfo(param.chatId,  options).toPromise();
+    }
+
+    /**
+     * Get public virtual character emotion state and explanation for the chat session. Returns 204 when emotion is disabled, not ready, or not public.
+     * Get Chat Emotion State
+     * @param param the request object
+     */
+    public getChatEmotionState(param: ChatApiGetChatEmotionStateRequest, options?: ConfigurationOptions): Promise<ChatEmotionStateDTO | undefined> {
+        return this.api.getChatEmotionState(param.chatId,  options).toPromise();
     }
 
     /**

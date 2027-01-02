@@ -42,6 +42,7 @@ export type ChatRunEvent = Envelope &
         phase: Exclude<ChatRunPhase, 'sending' | 'queued' | 'preparing'>;
       }
     | { event: 'message.delta' | 'reasoning.delta'; delta: string }
+    | { event: 'message.replaced'; content: string }
     | {
         event: 'tool.started' | 'tool.completed';
         tool: string;
@@ -129,6 +130,7 @@ const events = new Set([
   'run.started',
   'run.status',
   'message.delta',
+  'message.replaced',
   'reasoning.delta',
   'tool.started',
   'tool.completed',
@@ -232,6 +234,12 @@ export function createChatRun(sessionId: string) {
           if (typeof value.delta !== 'string') return invalid();
           const field = value.event === 'message.delta' ? 'text' : 'thinking';
           snapshot = { ...snapshot, [field]: snapshot[field] + value.delta };
+          snapshot.result = resultWithText(snapshot.text, snapshot.thinking);
+          break;
+        }
+        case 'message.replaced': {
+          if (typeof value.content !== 'string') return invalid();
+          snapshot = { ...snapshot, text: value.content };
           snapshot.result = resultWithText(snapshot.text, snapshot.thinking);
           break;
         }

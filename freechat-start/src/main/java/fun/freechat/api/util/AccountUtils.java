@@ -116,6 +116,9 @@ public class AccountUtils implements ApplicationContextAware {
     }
 
     public static String userIdToName(String userId) {
+        if (userService == null) {
+            return userId;
+        }
         return Optional.ofNullable(userId)
                 .map(userService::loadByUserId)
                 .map(User::getUsername)

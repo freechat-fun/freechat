@@ -71,6 +71,12 @@
 
         <table tableName="chat_memory_commit" />
 
+        <table tableName="chat_emotion_state" />
+
+        <table tableName="chat_emotion_history">
+            <generatedKey column="id" sqlStatement="Mysql" identity="true"/>
+        </table>
+
         <table tableName="skill_info" />
 
         <table tableName="skill_draft" />

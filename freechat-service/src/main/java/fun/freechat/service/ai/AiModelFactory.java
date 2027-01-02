@@ -15,13 +15,22 @@ import dev.langchain4j.data.message.Content;
 import dev.langchain4j.data.message.ImageContent;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.http.client.HttpClientBuilder;
+import dev.langchain4j.http.client.HttpRequest;
+import dev.langchain4j.http.client.SuccessfulHttpResponse;
+import dev.langchain4j.http.client.jdk.JdkHttpClient;
+import dev.langchain4j.http.client.jdk.JdkHttpClientBuilder;
+import dev.langchain4j.http.client.sse.ServerSentEventListener;
+import dev.langchain4j.http.client.sse.ServerSentEventParser;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.request.ResponseFormat;
 import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.decision.DecisionModel;
 import dev.langchain4j.model.googleai.GeminiThinkingConfig;
 import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiDecisionModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiImageModel;
 import dev.langchain4j.model.googleai.GoogleAiGeminiStreamingChatModel;
 import dev.langchain4j.model.image.ImageModel;
@@ -33,6 +42,7 @@ import dev.langchain4j.model.ollama.OllamaStreamingChatModel;
 import dev.langchain4j.model.ollama.OllamaStreamingLanguageModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.model.openai.OpenAiChatRequestParameters;
+import dev.langchain4j.model.openai.OpenAiDecisionModel;
 import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
 import dev.langchain4j.model.openai.OpenAiImageModel;
 import dev.langchain4j.model.openai.OpenAiLanguageModel;
@@ -40,11 +50,13 @@ import dev.langchain4j.model.openai.OpenAiModerationModel;
 import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import dev.langchain4j.model.openai.OpenAiStreamingLanguageModel;
 import dev.langchain4j.model.output.Response;
+import fun.freechat.langchain4j.model.dashscope.DashScopeDecisionModel;
 import fun.freechat.service.common.FileStore;
 import fun.freechat.service.util.StoreUtils;
 import fun.freechat.util.HttpUtils;
 import java.io.IOException;
 import java.net.URI;
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
@@ -54,6 +66,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Consumer;
 import org.apache.commons.lang3.StringUtils;
 
 public class AiModelFactory {
@@ -753,6 +766,178 @@ public class AiModelFactory {
                 call.cancel(true);
             }
         }
+    }
+
+    public static DecisionModel createOpenAiDecisionModel(
+            String apiKey, String modelName, Map<String, Object> parameters, Duration timeout) {
+        return createOpenAiDecisionModel(apiKey, modelName, parameters, timeout, null);
+    }
+
+    public static DecisionModel createOpenAiDecisionModel(
+            String apiKey,
+            String modelName,
+            Map<String, Object> parameters,
+            Duration timeout,
+            Consumer<URI> preConnectValidator) {
+        Duration effectiveTimeout = requireTimeout(timeout);
+        String baseUrl = getString(parameters, "baseUrl");
+        OpenAiDecisionModel.OpenAiDecisionModelBuilder builder = OpenAiDecisionModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .timeout(effectiveTimeout)
+                .maxRetries(0)
+                .logRequests(false)
+                .logResponses(false)
+                .httpClientBuilder(validatingNoRedirectHttpClientBuilder(effectiveTimeout, preConnectValidator));
+        if (StringUtils.isNotBlank(baseUrl)) {
+            builder.baseUrl(baseUrl);
+        }
+        return builder.build();
+    }
+
+    public static DecisionModel createGoogleAiDecisionModel(
+            String apiKey, String modelName, Map<String, Object> parameters, Duration timeout) {
+        return createGoogleAiDecisionModel(apiKey, modelName, parameters, timeout, null);
+    }
+
+    public static DecisionModel createGoogleAiDecisionModel(
+            String apiKey,
+            String modelName,
+            Map<String, Object> parameters,
+            Duration timeout,
+            Consumer<URI> preConnectValidator) {
+        Duration effectiveTimeout = requireTimeout(timeout);
+        String baseUrl = getString(parameters, "baseUrl");
+        GoogleAiGeminiDecisionModel.GoogleAiGeminiDecisionModelBuilder builder = GoogleAiGeminiDecisionModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .timeout(effectiveTimeout)
+                .maxRetries(0)
+                .logRequests(false)
+                .logResponses(false)
+                .httpClientBuilder(validatingNoRedirectHttpClientBuilder(effectiveTimeout, preConnectValidator));
+        if (StringUtils.isNotBlank(baseUrl)) {
+            builder.baseUrl(baseUrl);
+        }
+        return builder.build();
+    }
+
+    public static DecisionModel createDashScopeDecisionModel(
+            String apiKey,
+            String modelName,
+            Map<String, Object> parameters,
+            Duration timeout,
+            Consumer<URI> preConnectValidator) {
+        Duration effectiveTimeout = requireTimeout(timeout);
+        String baseUrl = getString(parameters, "baseUrl");
+        DashScopeDecisionModel.Builder builder = DashScopeDecisionModel.builder()
+                .apiKey(apiKey)
+                .modelName(modelName)
+                .timeout(effectiveTimeout)
+                .preConnectValidator(preConnectValidator);
+        if (StringUtils.isNotBlank(baseUrl)) {
+            builder.baseUrl(baseUrl);
+        }
+        return builder.build();
+    }
+
+    public static OpenAiChatModel createEmotionOpenAiChatModel(
+            String apiKey, String modelName, Map<String, Object> parameters, Duration timeout) {
+        return createEmotionOpenAiChatModel(apiKey, modelName, parameters, timeout, null);
+    }
+
+    public static OpenAiChatModel createEmotionOpenAiChatModel(
+            String apiKey,
+            String modelName,
+            Map<String, Object> parameters,
+            Duration timeout,
+            Consumer<URI> preConnectValidator) {
+        Duration effectiveTimeout = requireTimeout(timeout);
+        String baseUrl = getString(parameters, "baseUrl");
+        if (StringUtils.isBlank(baseUrl)) {
+            throw new IllegalArgumentException(
+                    "Explicit baseUrl is required for emotion OpenAI-compatible chat model to prevent cross-provider credential leakage");
+        }
+        OpenAiChatRequestParameters modelParameters = OpenAiChatRequestParameters.builder()
+                .modelName(modelName)
+                .temperature(0.0)
+                .maxCompletionTokens(256)
+                .responseFormat(ResponseFormat.JSON)
+                .build();
+
+        return OpenAiChatModel.builder()
+                .apiKey(apiKey)
+                .baseUrl(baseUrl.trim())
+                .timeout(effectiveTimeout)
+                .maxRetries(0)
+                .logRequests(false)
+                .logResponses(false)
+                .httpClientBuilder(validatingNoRedirectHttpClientBuilder(effectiveTimeout, preConnectValidator))
+                .defaultRequestParameters(modelParameters)
+                .build();
+    }
+
+    private static HttpClientBuilder validatingNoRedirectHttpClientBuilder(
+            Duration timeout, Consumer<URI> preConnectValidator) {
+        JdkHttpClientBuilder delegate = noRedirectHttpClientBuilder(timeout);
+        if (preConnectValidator == null) {
+            return delegate;
+        }
+        return new HttpClientBuilder() {
+            private Duration connectTimeout = delegate.connectTimeout();
+            private Duration readTimeout = delegate.readTimeout();
+
+            @Override
+            public Duration connectTimeout() {
+                return connectTimeout;
+            }
+
+            @Override
+            public HttpClientBuilder connectTimeout(Duration timeout) {
+                this.connectTimeout = timeout;
+                delegate.connectTimeout(timeout);
+                return this;
+            }
+
+            @Override
+            public Duration readTimeout() {
+                return readTimeout;
+            }
+
+            @Override
+            public HttpClientBuilder readTimeout(Duration timeout) {
+                this.readTimeout = timeout;
+                delegate.readTimeout(timeout);
+                return this;
+            }
+
+            @Override
+            public dev.langchain4j.http.client.HttpClient build() {
+                dev.langchain4j.http.client.HttpClient client = delegate.build();
+                return new dev.langchain4j.http.client.HttpClient() {
+                    @Override
+                    public SuccessfulHttpResponse execute(HttpRequest request) {
+                        preConnectValidator.accept(URI.create(request.url()));
+                        return client.execute(request);
+                    }
+
+                    @Override
+                    public void execute(
+                            HttpRequest request, ServerSentEventParser parser, ServerSentEventListener listener) {
+                        preConnectValidator.accept(URI.create(request.url()));
+                        client.execute(request, parser, listener);
+                    }
+                };
+            }
+        };
+    }
+
+    private static JdkHttpClientBuilder noRedirectHttpClientBuilder(Duration timeout) {
+        Duration connectTimeout = timeout.compareTo(Duration.ofSeconds(5L)) < 0 ? timeout : Duration.ofSeconds(5L);
+        return JdkHttpClient.builder()
+                .httpClientBuilder(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER))
+                .connectTimeout(connectTimeout)
+                .readTimeout(timeout);
     }
 
     private static Float getFloat(Map<String, Object> parameters, String key) {

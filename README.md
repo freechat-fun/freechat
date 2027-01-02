@@ -18,6 +18,7 @@ It is recommended to run [Ollama](https://ollama.com/) + FreeChat locally to tes
 - **Offers a comprehensive range of Open APIs (v3)**, with [more than 180 methods](https://freechat.fun/w/docs) and Java/Python/TypeScript SDKs, enabling easy construction of systems for end-users.
 - Supports **full-duplex realtime voice & video calls (Live)** with streaming captions, camera/screen sharing, and interruption across **OpenAI Realtime**, **Google Gemini Live**, and **DashScope Realtime**.
 - Supports **standalone image generation models** (DashScope Qwen-Image, OpenAI GPT-Image, Google Gemini Image) for dynamic character photo generation and mixed text-and-image replies.
+- Supports a **plug-and-play emotion system** powered by an independent **decision model** (e.g., DashScope `decision-model`), giving characters evolving moods, natural boundaries, cache-friendly replies, and an optional live mood panel on Web & Telegram.
 - Supports **tools, skills**, and **connectors (MCP)**.
 - Supports setting **RAG** (Retrieval Augmented Generation) for characters.
 - Supports **long-term memory and preset memory** for characters.
@@ -68,6 +69,24 @@ flowchart TD
 ```
 
 After setting up an unified persona and knowledge for a character, different backends can be configured. For example, different model may be adopted for different users based on cost considerations.
+
+## Emotion Design
+```mermaid
+flowchart LR
+    U(User Message) --> D(Decision Model<br/>Reads Emotional Tone)
+    D --> H(Emotion Engine<br/>6 Mood Signals & Closeness)
+    H --> I(Natural Tone Note<br/>Attached to Current Turn)
+    I --> M(Main Chat Model)
+    M --> G(Safety Check &<br/>Natural Cool-Down)
+    G -.->|If Made Public| V(Web Mood Panel &<br/>Telegram /emotion)
+```
+
+FreeChat gives virtual characters real emotional rhythm without needing to train or fine-tune any AI model:
+
+- **Six Evolving Mood Signals**: Instead of stiff mood labels, each conversation smoothly tracks six emotion indicators inspired by human psychology—*joy (dopamine), stress (cortisol), warmth (oxytocin), energy (arousal), feeling neglected (attachment gap), and self-worth*. Feelings rise naturally during a chat, fade gently over time, and gradually grow long-term closeness based on the character's personality preset.
+- **Fast, Independent Decision Model**: Understanding the user's emotional tone is separated from writing the reply. A lightweight decision model (such as DashScope `decision-model`, or a standard OpenAI-compatible model) senses warmth, friction, or neglect quickly within a bounded timeout, with its own API key and endpoint, and quietly falls back to neutral if unavailable.
+- **Friendly to Model Caching**: Each turn's mood is turned into a short, natural tone note in the character's own language (**English, Chinese, Japanese, or Tamil**) and attached temporarily to the end of the user's latest message. Because the character's fixed persona prompt stays unchanged, AI prompt caching stays effective to save latency and cost, and saved chat history stays clean.
+- **Healthy Boundaries & Optional Mood Panel**: Built-in safety checks keep internal mood notes out of saved replies and prevent unhealthy guilt-tripping or blind people-pleasing (with review-before-send enabled by default on Telegram and optional full-buffering on Web), so characters stay warm yet self-respecting. Creators can also choose whether to show the live 6-bar mood panel and plain-language explanation to users on both Web and Telegram (`/emotion`).
 
 ## How to Play
 ### Online Website

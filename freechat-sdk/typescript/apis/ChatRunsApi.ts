@@ -42,7 +42,7 @@ export class ChatRunsApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/runs/{chatId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -100,8 +100,8 @@ export class ChatRunsApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/runs/{chatId}/{runId}/cancel'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{runId}', encodeURIComponent(String(runId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'runId' + '}', encodeURIComponent(String(runId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.POST);
@@ -157,8 +157,8 @@ export class ChatRunsApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/runs/{chatId}/{runId}'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{runId}', encodeURIComponent(String(runId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'runId' + '}', encodeURIComponent(String(runId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);
@@ -207,8 +207,8 @@ export class ChatRunsApiRequestFactory extends BaseAPIRequestFactory {
 
         // Path Params
         const localVarPath = '/api/v3/chat/runs/{chatId}/{runId}/events'
-            .replace('{chatId}', encodeURIComponent(String(chatId)))
-            .replace('{runId}', encodeURIComponent(String(runId)));
+            .replace('{' + 'chatId' + '}', encodeURIComponent(String(chatId)))
+            .replace('{' + 'runId' + '}', encodeURIComponent(String(runId)));
 
         // Make Request Context
         const requestContext = _config.baseServer.makeRequestContext(localVarPath, HttpMethod.GET);

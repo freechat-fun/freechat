@@ -25,12 +25,14 @@ import {
   SaveAltRounded,
 } from '@mui/icons-material';
 import { getLocaleLabel } from '../../configs/i18n-config';
-import { ChatInfoUsage } from '.';
+import { ChatEmotionPane, ChatInfoUsage } from '.';
+import type { ChatEmotionStateData } from './ChatEmotionPane';
 import { toggleChatInfoPane } from '../../libs/chat_utils';
 
 type ChatInfoPaneProps = {
   session?: ChatSessionDTO;
   memoryUsage?: MemoryUsageDTO;
+  emotionState?: ChatEmotionStateData | null;
   apiKeyValue?: string;
   onApiKeyChanged?: (key: string) => void;
   liveApiKeyValue?: string;
@@ -52,6 +54,7 @@ export default function ChatInfoPane(props: ChatInfoPaneProps) {
   const {
     session,
     memoryUsage,
+    emotionState,
     apiKeyValue,
     onApiKeyChanged,
     liveApiKeyValue,
@@ -287,6 +290,29 @@ export default function ChatInfoPane(props: ChatInfoPaneProps) {
           {t('button:Save')}
         </Button>
       </Box>
+
+      {(
+        session as
+          | (ChatSessionDTO & {
+              isEmotionEnabled?: boolean;
+              isEmotionPublic?: boolean;
+            })
+          | undefined
+      )?.isEmotionEnabled &&
+        (
+          session as
+            | (ChatSessionDTO & {
+                isEmotionEnabled?: boolean;
+                isEmotionPublic?: boolean;
+              })
+            | undefined
+        )?.isEmotionPublic &&
+        emotionState && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <ChatEmotionPane state={emotionState} />
+          </>
+        )}
     </Stack>
   );
 }

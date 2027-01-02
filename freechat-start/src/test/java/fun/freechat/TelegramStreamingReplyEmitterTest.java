@@ -345,6 +345,36 @@ class TelegramStreamingReplyEmitterTest {
     }
 
     @Test
+    void bufferUntilCompleteAdoptsAuditedFinalResponseOverDraftDeltas() {
+        FakeTurn turn = new FakeTurn();
+        TelegramStreamingReplyEmitter emitter = new TelegramStreamingReplyEmitter(turn, true);
+        emitter.start().join();
+        emitter.onRunEvent(new ChatRunEvent(
+                "message.delta",
+                "run-1",
+                "chat-1",
+                1L,
+                java.time.Instant.now(),
+                java.util.Map.of("delta", "draft leaked text")));
+        assertTrue(turn.out.calls.isEmpty());
+        dev.langchain4j.model.chat.response.ChatResponse audited =
+                dev.langchain4j.model.chat.response.ChatResponse.builder()
+                        .aiMessage(dev.langchain4j.data.message.AiMessage.from("audited safe reply"))
+                        .build();
+        emitter.onRunEvent(new ChatRunEvent(
+                "run.completed",
+                "run-1",
+                "chat-1",
+                2L,
+                java.time.Instant.now(),
+                java.util.Map.of("response", audited)));
+        assertEquals(1, turn.out.calls.size());
+        assertEquals("audited safe reply", turn.out.last().text.text());
+        turn.out.last().accept("msg-1");
+        assertEquals("audited safe reply", emitter.completion().join().text());
+    }
+
+    @Test
     void markdownBalancingAlsoRespectsMessageLimit() {
         FakeTurn turn = new FakeTurn();
         TelegramStreamingReplyEmitter emitter = started(turn);
