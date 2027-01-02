@@ -18,7 +18,7 @@ It is recommended to run [Ollama](https://ollama.com/) + FreeChat locally to tes
 - **Offers a comprehensive range of Open APIs (v3)**, with [more than 180 methods](https://freechat.fun/w/docs) and Java/Python/TypeScript SDKs, enabling easy construction of systems for end-users.
 - Supports **full-duplex realtime voice & video calls (Live)** with streaming captions, camera/screen sharing, and interruption across **OpenAI Realtime**, **Google Gemini Live**, and **DashScope Realtime**.
 - Supports **standalone image generation models** (DashScope Qwen-Image, OpenAI GPT-Image, Google Gemini Image) for dynamic character photo generation and mixed text-and-image replies.
-- Supports a **plug-and-play emotion system** powered by an independent **decision model** (e.g., DashScope `decision-model`), giving characters evolving moods, natural boundaries, cache-friendly replies, and an optional live mood panel on Web & Telegram.
+- Supports a **plug-and-play emotion system** (based on [FreeChat Homeostatic Emotion](https://github.com/freechat-fun/freechat-homeostatic-emotion)), giving characters moment-to-moment moods, lasting emotional depth, and distinct personality dynamics—friendly to prompt caching, guarded by healthy boundaries, and optionally visible on Web & Telegram.
 - Supports **tools, skills**, and **connectors (MCP)**.
 - Supports setting **RAG** (Retrieval Augmented Generation) for characters.
 - Supports **long-term memory and preset memory** for characters.
@@ -73,20 +73,20 @@ After setting up an unified persona and knowledge for a character, different bac
 ## Emotion Design
 ```mermaid
 flowchart LR
-    U(User Message) --> D(Decision Model<br/>Reads Emotional Tone)
-    D --> H(Emotion Engine<br/>6 Mood Signals & Closeness)
+    U(User Message) --> D(Lightweight Decision Model<br/>Senses Warmth, Friction, or Neglect)
+    D --> H(Homeostatic Emotion Engine<br/>Live Moods + Lasting Depth<br/>Shaped by Personality Dynamics)
     H --> I(Natural Tone Note<br/>Attached to Current Turn)
     I --> M(Main Chat Model)
-    M --> G(Safety Check &<br/>Natural Cool-Down)
+    M --> G(Boundary Check &<br/>Natural Cool-Down)
     G -.->|If Made Public| V(Web Mood Panel &<br/>Telegram /emotion)
 ```
 
-FreeChat gives virtual characters real emotional rhythm without needing to train or fine-tune any AI model:
+Built on the homeostatic emotion design from [FreeChat Homeostatic Emotion](https://github.com/freechat-fun/freechat-homeostatic-emotion), FreeChat gives virtual characters real emotional continuity, lasting relationship depth, and distinct personalities—without training or fine-tuning any chat model:
 
-- **Six Evolving Mood Signals**: Instead of stiff mood labels, each conversation smoothly tracks six emotion indicators inspired by human psychology—*joy (dopamine), stress (cortisol), warmth (oxytocin), energy (arousal), feeling neglected (attachment gap), and self-worth*. Feelings rise naturally during a chat, fade gently over time, and gradually grow long-term closeness based on the character's personality preset.
-- **Fast, Independent Decision Model**: Understanding the user's emotional tone is separated from writing the reply. A lightweight decision model (such as DashScope `decision-model`, or a standard OpenAI-compatible model) senses warmth, friction, or neglect quickly within a bounded timeout, with its own API key and endpoint, and quietly falls back to neutral if unavailable.
-- **Friendly to Model Caching**: Each turn's mood is turned into a short, natural tone note in the character's own language (**English, Chinese, Japanese, or Tamil**) and attached temporarily to the end of the user's latest message. Because the character's fixed persona prompt stays unchanged, AI prompt caching stays effective to save latency and cost, and saved chat history stays clean.
-- **Healthy Boundaries & Optional Mood Panel**: Built-in safety checks keep internal mood notes out of saved replies and prevent unhealthy guilt-tripping or blind people-pleasing (with review-before-send enabled by default on Telegram and optional full-buffering on Web), so characters stay warm yet self-respecting. Creators can also choose whether to show the live 6-bar mood panel and plain-language explanation to users on both Web and Telegram (`/emotion`).
+- **Live Moods Plus Lasting Emotional Depth**: Human feelings move on two clocks. Alongside six moment-to-moment mood signals that rise during conversation and settle over time (*joy, stress, warmth, energy, feeling missed, and self-worth*), each chat builds three lasting relationship foundations that never reset with silence—**closeness & trust, lingering caution, and romantic pull**. Two quiet days barely register for a new acquaintance yet genuinely register for a close companion; after an argument, deep closeness and lingering caution coexist, and casual small talk will not erase a hurt until sincere care softens it.
+- **Personality Built Into How Feelings Change**: Personality lives in how a character reacts, warms up, and forgives—not just in adjectives inside a prompt. Four clear personality presets—**Expressive & Upbeat**, **Slow-Burn & Devoted**, **Calm & Restrained**, and **Sensitive & Guarded**—govern how quickly closeness grows, how sharply a brush-off stings, and how long a grudge lingers, so different characters respond in unmistakably different ways to the exact same message.
+- **Independent Lightweight Sensing & Cache-Friendly Replies**: Reading emotional tone is separated from writing the reply via an independently configured lightweight decision model (with its own provider, API key, and endpoint, falling back gracefully on timeout so chats never stall). Each turn's state is translated into a brief, natural tone note in the character's language (**English, Chinese, Japanese, or Tamil**) and attached temporarily to the end of the latest user message, keeping the fixed persona prompt untouched for AI prompt caching and keeping saved chat history clean.
+- **Healthy Boundaries & Optional Live Mood Panel**: Built-in safety checks keep internal tone notes out of saved replies and guard against guilt-tripping or blind people-pleasing (with review-before-send enabled by default on Telegram and streaming reconciliation or optional buffering on Web). Creators choose per character whether to expose the live emotion panel—showing the personality preset, mood bars, and plain-language explanation on both Web (desktop & mobile) and Telegram (`/emotion`).
 
 ## How to Play
 ### Online Website
