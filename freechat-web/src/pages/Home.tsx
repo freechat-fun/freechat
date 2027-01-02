@@ -4,27 +4,18 @@ import {
   Box,
   Paper,
   Stack,
-  Tab,
-  Tabs,
   Typography,
 } from '@mui/material';
 import { LinePlaceholder } from '../components';
-import { PromptGallery } from '../components/prompt';
 import {
   CharacterGallery,
   CharacterRecommendationViews,
 } from '../components/character';
 import { useColorScheme } from '@mui/material';
-import { useState } from 'react';
 
 export default function Home() {
   const { t } = useTranslation('sidebar');
   const { mode } = useColorScheme();
-  const [tabValue, setTabValue] = useState(0);
-
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue);
-  };
 
   return (
     <>
@@ -84,44 +75,7 @@ export default function Home() {
         <CharacterRecommendationViews sx={{ mb: 6, width: '80%' }} />
 
         <Box sx={{ width: '100%' }}>
-          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-            <Tabs
-              value={tabValue}
-              onChange={handleTabChange}
-              sx={{
-                '& .MuiTabs-indicator': {
-                  backgroundColor: 'primary.main',
-                },
-                '& .MuiTab-root': {
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  color: 'text.secondary',
-                  '&.Mui-selected': {
-                    color: 'text.primary',
-                  },
-                },
-              }}
-            >
-              <Tab label={t('Characters')} />
-              <Tab label={t('Prompts')} />
-            </Tabs>
-          </Box>
-          <Box
-            role="tabpanel"
-            hidden={tabValue !== 0}
-            id="character-tabpanel"
-            aria-labelledby="character-tab"
-          >
-            {tabValue === 0 && <CharacterGallery all={false} />}
-          </Box>
-          <Box
-            role="tabpanel"
-            hidden={tabValue !== 1}
-            id="prompt-tabpanel"
-            aria-labelledby="prompt-tab"
-          >
-            {tabValue === 1 && <PromptGallery />}
-          </Box>
+          <CharacterGallery all={false} />
         </Box>
       </Stack>
 

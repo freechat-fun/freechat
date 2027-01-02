@@ -1,5 +1,4 @@
 {
-  "Do you really want to delete this prompt?": "Do you really want to delete this prompt?",
   "Template": "Template",
   "Example": "Example",
   "Set API Key": "Set API Key",
@@ -27,6 +26,5 @@
   "Sets the random number seed to use for generation. Setting this to a specific number will make the model generate the same text for the same prompt. (Default: 0)": "Sets the random number seed to use for generation. Setting this to a specific number will make the model generate the same text for the same prompt. (Default: 0)",
   "Maximum number of tokens to predict when generating text. (Default: 128, -1 = infinite generation, -2 = fill context)": "Maximum number of tokens to predict when generating text. (Default: 128, -1 = infinite generation, -2 = fill context)",
   "Sets the size of the context window used to generate the next token. (Default: 2048)": "Sets the size of the context window used to generate the next token. (Default: 2048)",
-  "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.": "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.",
-  "Guest accounts cannot create or manage prompts. Please sign in with a registered account.": "Guest accounts cannot create or manage prompts. Please sign in with a registered account."
+  "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile.": "Sets the stop sequences to use. When this pattern is encountered the LLM will stop generating text and return. Multiple stop patterns may be set by specifying multiple separate stop parameters in a modelfile."
 }

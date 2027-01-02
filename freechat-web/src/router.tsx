@@ -6,7 +6,6 @@ import Credentials from './pages/account/Credentials';
 import SidebarFrame from './pages/SidebarFrame';
 import ComingSoon from './pages/ComingSoon';
 import NotFound from './pages/NotFound';
-import Prompts from './pages/prompt/Prompts';
 import PromptInfo from './pages/prompt/PromptInfo';
 import PromptEdit from './pages/prompt/PromptEdit';
 import OpenApi from './pages/docs/OpenApi';
@@ -37,10 +36,6 @@ const sidebarRoutes = [
   {
     path: 'w/chat/:id?/:mode?',
     element: <Chats />,
-  },
-  {
-    path: 'w/prompts',
-    element: <Prompts />,
   },
   {
     path: 'w/skills',

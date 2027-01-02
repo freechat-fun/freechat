@@ -12,7 +12,6 @@ import {
 } from '@mui/material';
 import {
   AndroidRounded,
-  ArticleRounded,
   AutoStoriesRounded,
   CableRounded,
   GitHub,
@@ -169,17 +168,6 @@ export default function ThinSidebar() {
                 disabled={!isAuthorized() || isGuest()}
               >
                 <AndroidRounded />
-              </ItemButton>
-            </ItemTooltip>
-          </ListItem>
-
-          <ListItem disablePadding>
-            <ItemTooltip title={t('Prompts')}>
-              <ItemButton
-                href="/w/prompts"
-                disabled={!isAuthorized() || isGuest()}
-              >
-                <ArticleRounded />
               </ItemButton>
             </ItemTooltip>
           </ListItem>
